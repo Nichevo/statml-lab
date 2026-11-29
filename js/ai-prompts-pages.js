@@ -693,6 +693,20 @@
       p: ["Choosing by IRR between mutually exclusive projects"],
     },
     // ---------------- Machine learning
+    "count-regression": {
+      k: "regression",
+      thing: "count regression model",
+      t: "Model a count outcome (units sold, orders, breakdowns, complaints) against its drivers with Poisson and negative binomial regression, and give me forecasts with honest ranges.",
+      q: ["What is being counted, over what period, and how many zeros are there?", "Which drivers are available (size, price, promotions, season, exposure such as days open or machines in use)?", "Will the result be used for the average (budgets) or for a range (stock, staffing)?"],
+      m: [
+        "Fit Poisson regression with a log link (a GLM, Nelder and Wedderburn 1972); add log(exposure) as an offset when periods or units differ in size.",
+        "Test for overdispersion (Pearson statistic ÷ df, or the Cameron-Trivedi regression test); if it is well above 1, fit a negative binomial and compare by AIC.",
+        "If there are many more zeros than either model predicts, try a zero-inflated or hurdle model.",
+        "Report effects as percentage changes (e^b − 1) with confidence intervals, and check 90% prediction-interval coverage on held-out data.",
+      ],
+      p: ["Using ordinary regression on small counts (negative forecasts, wrong spread)", "Trusting Poisson standard errors when the data are overdispersed", "Forgetting the exposure offset"],
+      o: ["A table of effects as % changes with intervals, and a coverage check of the prediction ranges"],
+    },
     "logistic-regression": {
       k: "ml",
       thing: "logistic regression classifier",
