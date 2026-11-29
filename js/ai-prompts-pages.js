@@ -596,6 +596,20 @@
       ],
       p: ["Ordering the mean forecast", "A distribution from censored past sales"],
     },
+    "decision-focused": {
+      k: "supply",
+      thing: "decision-focused order model",
+      t: "Build a model that learns order quantities directly from features by minimising the newsvendor cost, and compare it with our current forecast-plus-safety-stock approach.",
+      q: ["What are the underage (lost margin, goodwill) and overage (waste, markdown, holding) costs per unit, and do they differ by product?", "Which features are known when the order is placed (weather forecast, day of week, promotions, events)?", "How many past days or weeks of demand do we have per product, and are any of them censored by stockouts?"],
+      m: [
+        "Set τ = Cu / (Cu + Co) and fit quantile regression (or a gradient-boosted model with pinball loss) at τ, so the model learns the order quantity in one step (Ban and Rudin 2019).",
+        "Benchmark against the current rule: mean forecast + z × one residual SD. Score both on a hold-out period by average newsvendor cost and by the share of days without a stockout.",
+        "Check for uneven spread (busy days more uncertain) and skew; these are where learning the decision gains most.",
+        "Try a weighted sample approach (Bertsimas and Kallus 2020): weight past days by similarity (from a random forest or nearest neighbours) and take the weighted τ-quantile.",
+      ],
+      p: ["Training on sales capped by stockouts as if they were demand", "Too little data per situation to estimate a high quantile", "Forgetting to retrain when prices or costs change the critical ratio"],
+      o: ["A comparison table of cost per day and service level for both approaches, by product group"],
+    },
     "forecast-value": {
       k: "finance",
       thing: "value-of-forecast-accuracy model",
