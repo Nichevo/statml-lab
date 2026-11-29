@@ -34,6 +34,7 @@
       <details><summary><span class="qn">Q${i + 1}</span>${q}</summary><div>${a}</div></details>`).join("")}</div></section>`;
     if (ex.deeper && ex.deeper.length) h += `<section class="deeper"><h2>Go deeper</h2><ul>${ex.deeper.map(([t, u, d]) => `
       <li><a href="${u}" target="_blank" rel="noopener">${t}</a>${d ? ` <span>${d}</span>` : ""}${Lab.paperSummaries && Lab.paperSummaries[u] ? `<div class="psum">${Lab.paperSummaries[u]}</div>` : ""}</li>`).join("")}</ul></section>`;
+    if (Lab.aiPromptSection) h += Lab.aiPromptSection(ex);
     return h;
   };
 
