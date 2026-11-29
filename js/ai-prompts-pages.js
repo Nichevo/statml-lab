@@ -293,6 +293,20 @@
       v: ["Hold out whole promotions (not random weeks) and check uplift forecasts against them."],
       p: ["Counting all promo-week sales as uplift", "Stockouts during promotions capping measured uplift"],
     },
+    "deep-learning-forecasting": {
+      k: "forecast",
+      thing: "deep learning vs simple baselines forecasting comparison",
+      t: "Decide whether deep learning (N-BEATS, Temporal Fusion Transformer, PatchTST or a pretrained foundation model) is worth it for our forecasts, by testing it against strong simple baselines on our own data.",
+      q: ["How many series do we forecast, how long is their history, and at what frequency and horizon?", "Which drivers are known in advance (prices, promotions, holidays, weather) and are they recorded reliably?", "Who will run and maintain the model, and what compute and retraining cadence can we support?"],
+      m: [
+        "Set up a rolling-origin backtest that mirrors how forecasts are used; score with a scaled measure such as MASE or RMSSE and with the business cost of errors.",
+        "Baselines first: seasonal naive, ETS or Theta per series, a linear model on the recent window (DLinear/NLinear, Zeng et al. 2023), and a global LightGBM model across all series.",
+        "Then the deep models: N-BEATS for univariate series, TFT when known future inputs matter, PatchTST for long horizons, and a zero-shot foundation model.",
+        "Report accuracy, bias, run time and cost side by side, by segment (fast vs slow movers, new vs mature items).",
+      ],
+      p: ["Comparing a deep model only with other deep models", "Too few series or too short a history for the model's size", "Leakage from features not known at forecast time"],
+      o: ["A one-page recommendation with the accuracy and cost table and the segments where each method wins"],
+    },
     "rnn-lstm": {
       k: "forecast",
       thing: "recurrent neural network forecasting model",
