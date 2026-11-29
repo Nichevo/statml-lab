@@ -8,6 +8,7 @@ Lab.register({
     ["How many distinct tours are there through n stops plus a depot, if direction doesn't matter?", "n! ÷ 2. With 10 stops that's 3,628,800 ÷ 2 = 1,814,400. Every extra stop multiplies the count again."],
     ["What does a 2-opt move do?", "It removes two edges of the tour and reconnects the pieces the other way, which reverses the section in between. If that's shorter, keep it. Repeating until no such move helps removes every crossing."],
     ["Why can nearest neighbour give a poor tour?", "It's greedy: it always grabs the closest unvisited stop, which strands far-away stops until the end and forces long return legs and crossings."],
+    ["In the savings method, what is the saving for joining stops i and j on one truck?", "s(i,j) = d(depot,i) + d(depot,j) − d(i,j): the two trips back to the depot you no longer drive, minus the new leg between them. Join the biggest savings first, as long as the truck still has room."],
     ["Real delivery routing adds what to the TSP?", "Vehicle capacity, several vehicles, time windows, driver hours, traffic and service times. That's the vehicle routing problem (VRP). The same build-then-improve heuristics are used."],
   ],
   diy: {
@@ -19,18 +20,21 @@ Lab.register({
       ["Nearest neighbour: from the current stop, the closest unvisited one.", "=MATCH(MIN(IF(unvisited,row_of_distances)),row_of_distances,0)"],
       ["2-opt check for edges A→B and C→D: reversing the segment helps if this is negative.", "=d(A,C)+d(B,D)-d(A,B)-d(C,D)"],
       ["Or use Solver's Evolutionary method with an 'alldifferent' constraint on E2:E11.", ""],
+      ["Several trucks (Clarke-Wright savings): with the depot as stop 0 in the distance matrix, list every pair i < j with its saving, sort largest first, then merge routes down the list while the load fits.", "saving: =INDEX(D,1,i+1)+INDEX(D,1,j+1)-INDEX(D,i+1,j+1)\nsort: =SORT(pairs_table, 3, -1)"],
     ],
   },
   deeper: [
     ["Travelling salesman problem — Wikipedia", "https://en.wikipedia.org/wiki/Travelling_salesman_problem", "history, complexity and methods"],
     ["2-opt — Wikipedia", "https://en.wikipedia.org/wiki/2-opt", "the improvement move used here"],
     ["Vehicle routing problem — Wikipedia", "https://en.wikipedia.org/wiki/Vehicle_routing_problem", "TSP with trucks, capacities and time windows"],
+    ["Clarke & Wright (1964), Scheduling of vehicles from a central depot to a number of delivery points, Operations Research 12(4)", "https://doi.org/10.1287/opre.12.4.568", "the savings method for several trucks"],
     ["Google OR-Tools: routing", "https://developers.google.com/optimization/routing", "free solver with worked examples"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 48 L28 14 L54 22 L84 10 L76 50 L44 56 Z"/><rect x="8" y="44" width="8" height="8" fill="currentColor"/><circle cx="28" cy="14" r="3" fill="currentColor"/><circle cx="54" cy="22" r="3" fill="currentColor"/><circle cx="84" cy="10" r="3" fill="currentColor"/><circle cx="76" cy="50" r="3" fill="currentColor"/><circle cx="44" cy="56" r="3" fill="currentColor"/></svg>`,
 
   mount(root) {
     const { Plot, watch, css, rng, dragPoints } = Lab;
+    const COLS = ["--accent", "--warm", "--good", "--violet", "--bad", "--muted"];
     let method = "2opt", seed = 3, pts = [], steps = [], stepIdx = 0;
 
     root.innerHTML = Lab.page(this, {
@@ -43,6 +47,14 @@ Lab.register({
         <div class="plot" style="padding:14px">
           <h4 class="ts-h">Methods compared on these stops</h4>
           <div style="overflow-x:auto"><table id="cmp" style="width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 class="ts-h">Several trucks: the savings method</h4>
+          <p class="hint" style="margin:0 0 8px">Same stops, but each now needs 1 to 4 pallets (the number by each stop) and a truck holds only so many. Clarke and Wright (1964): start with one truck per stop, then join the pairs that save the most distance while the load fits.</p>
+          <div class="ctrl" style="max-width:420px"><label for="cap">Truck capacity <output id="capV"></output></label><input type="range" id="cap" min="4" max="40" step="1" value="12"></div>
+          <canvas id="sav" style="width:100%;height:300px" aria-label="Routes for several trucks from the savings method"></canvas>
+          <div class="readouts" id="savro" style="margin:8px 0"></div>
+          <div id="savw" style="font-family:var(--font-mono);font-size:.82rem;line-height:1.9;overflow-x:auto"></div>
         </div>
         <div class="plot" style="padding:14px">
           <h4 class="ts-h">How fast the number of routes grows</h4>
@@ -70,6 +82,12 @@ Lab.register({
           <p>Repeat until no swap helps. The result has no crossing edges, because uncrossing two edges always shortens a route. Slide "2-opt improvements" to replay each swap.</p>
         </section>
         <section>
+          <h2>Several trucks: the savings method</h2>
+          <p>Real deliveries rarely fit on one truck. Clarke and Wright (1964) gave a simple method that is still the starting point in much routing software. Begin with the worst plan: a separate truck to every stop and back. Joining stops i and j on one truck saves the two return legs and adds the leg between them:</p>
+          <div class="eq">saving(i, j) = d(depot, i) + d(depot, j) − d(i, j)</div>
+          <p>Work down the list of savings from largest to smallest. Join two routes if i and j are at the ends of different routes and the combined load fits on one truck. Pairs that are far from the depot and close to each other save the most, so the method naturally builds routes that head out and sweep round. Lower the capacity and watch more trucks appear and the total distance rise. Modern solvers (such as Google OR-Tools) build a first plan this way, then improve it with moves like 2-opt within and between routes.</p>
+        </section>
+        <section>
           <h2>Try this</h2>
           <ol>
             <li>Choose "Random order". Then "Nearest neighbour". Then step through 2-opt from 0. Count the red crossings disappearing.</li>
@@ -83,6 +101,50 @@ Lab.register({
 
     const $ = (s) => root.querySelector(s);
     const map = new Plot($("#map"), { x: [0, 100], y: [0, 56], pad: { l: 30, b: 30, t: 10, r: 10 } });
+    const sav = new Plot($("#sav"), { x: [0, 100], y: [0, 56], pad: { l: 30, b: 30, t: 10, r: 10 } });
+    const demand = (i) => 1 + Math.floor(rng(seed * 1000 + i)() * 4);
+
+    // Clarke-Wright savings (parallel version)
+    function savings(cap) {
+      const n = pts.length, q = pts.map((_, i) => (i ? demand(i) : 0));
+      const routes = new Map(), of = new Array(n);
+      for (let i = 1; i < n; i++) { routes.set(i, { stops: [i], load: q[i] }); of[i] = i; }
+      const list = [];
+      for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) list.push({ i, j, s: dist(pts[0], pts[i]) + dist(pts[0], pts[j]) - dist(pts[i], pts[j]) });
+      list.sort((a, b) => b.s - a.s);
+      let joins = 0;
+      for (const { i, j, s: sv } of list) {
+        if (sv <= 0) break;
+        const ri = of[i], rj = of[j]; if (ri === rj) continue;
+        const A = routes.get(ri), B = routes.get(rj); if (A.load + B.load > cap) continue;
+        let a = A.stops, b = B.stops;
+        if (a[a.length - 1] !== i) { if (a[0] === i) a = a.slice().reverse(); else continue; }
+        if (b[0] !== j) { if (b[b.length - 1] === j) b = b.slice().reverse(); else continue; }
+        A.stops = a.concat(b); A.load += B.load; routes.delete(rj); B.stops.forEach((k) => (of[k] = ri)); joins++;
+      }
+      const rs = [...routes.values()], rlen = (r) => dist(pts[0], pts[r.stops[0]]) + r.stops.slice(1).reduce((t, k, x) => t + dist(pts[r.stops[x]], pts[k]), 0) + dist(pts[r.stops[r.stops.length - 1]], pts[0]);
+      rs.forEach((r) => (r.len = rlen(r)));
+      const sep = q.reduce((t, _, i) => t + (i ? 2 * dist(pts[0], pts[i]) : 0), 0), total = q.reduce((a, b) => a + b, 0);
+      return { rs, list, sep, total, joins };
+    }
+    function savDraw() {
+      const cap = +$("#cap").value, S = savings(cap), tot = S.rs.reduce((t, r) => t + r.len, 0);
+      $("#capV").textContent = cap + " pallets";
+      sav.clear(); sav.axes({ xTicks: [0, 20, 40, 60, 80, 100], yTicks: [0, 20, 40], xFormat: (v) => v + " km", yFormat: (v) => v });
+      S.rs.forEach((r, k) => { const path = [0, ...r.stops, 0]; sav.path(path.map((i) => pts[i].x), path.map((i) => pts[i].y), css(COLS[k % COLS.length]), 2.2); });
+      const g = sav.ctx; g.fillStyle = css("--ink"); g.fillRect(sav.sx(pts[0].x) - 7, sav.sy(pts[0].y) - 7, 14, 14);
+      g.font = "600 10px " + css("--font-mono"); g.textAlign = "center";
+      pts.forEach((p, i) => { if (!i) return; sav.dot(p.x, p.y, 5, css("--surface"), css("--ink")); g.fillStyle = css("--muted"); g.fillText(demand(i), sav.sx(p.x), sav.sy(p.y) - 9); });
+      const minTrucks = Math.ceil(S.total / cap);
+      $("#savro").innerHTML = `
+        <div class="ro"><b>Trucks used</b><span class="num">${S.rs.length} <span style="color:var(--muted)">(at least ${minTrucks} for ${S.total} pallets)</span></span></div>
+        <div class="ro"><b>Total distance</b><span class="num">${tot.toFixed(0)} km</span></div>
+        <div class="ro"><b>One truck per stop</b><span class="num">${S.sep.toFixed(0)} km</span></div>
+        <div class="ro"><b>Distance saved</b><span class="pill ok">${((1 - tot / S.sep) * 100).toFixed(0)}%</span></div>`;
+      const b = (t) => `<b style="color:var(--ink)">${t}</b>`;
+      const top = S.list.slice(0, 3).map((x) => `two stops ${dist(pts[0], pts[x.i]).toFixed(1)} and ${dist(pts[0], pts[x.j]).toFixed(1)} km out, ${dist(pts[x.i], pts[x.j]).toFixed(1)} km apart: saving = ${dist(pts[0], pts[x.i]).toFixed(1)} + ${dist(pts[0], pts[x.j]).toFixed(1)} − ${dist(pts[x.i], pts[x.j]).toFixed(1)} = ${b(x.s.toFixed(1) + " km")}`);
+      $("#savw").innerHTML = [`the three biggest savings (joined first if the load fits):`, ...top, `${S.joins} joins made; one-truck-per-stop ${S.sep.toFixed(0)} km − savings kept ${(S.sep - tot).toFixed(0)} km = ${b(tot.toFixed(0) + " km")} on ${S.rs.length} trucks`].map((l) => `<div>${l}</div>`).join("");
+    }
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const len = (tour) => tour.reduce((s, v, i) => s + dist(pts[v], pts[tour[(i + 1) % tour.length]]), 0);
 
@@ -146,6 +208,7 @@ Lab.register({
     }
 
     function draw() {
+      savDraw();
       const n = pts.length - 1;
       $("#nV").textContent = n; $("#stepV").textContent = `${stepIdx} of ${steps.length - 1}`;
       $("#step").disabled = method !== "2opt";
@@ -192,7 +255,8 @@ Lab.register({
     $("#n").addEventListener("input", () => { makePts(false); solve(); draw(); });
     $("#newc").addEventListener("click", () => { seed++; makePts(false); solve(); draw(); });
     $("#clus").addEventListener("click", () => { seed++; makePts(true); solve(); draw(); });
+    $("#cap").addEventListener("input", savDraw);
     draw();
-    return watch([map.c], (resized) => { if (resized) map.resize(); draw(); });
+    return watch([map.c, sav.c], (resized) => { if (resized) { map.resize(); sav.resize(); } draw(); });
   },
 });
