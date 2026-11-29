@@ -63,6 +63,7 @@ Lab.register({
         </div>
         <div class="ctrl"><label for="dd">Discount for promotions you add <output id="ddV"></output></label><input type="range" id="dd" min="5" max="40" step="5" value="20"></div>
         <div class="readouts" id="ro"></div>
+        <div id="rc"></div>
         <div class="btns"><button class="btn" id="clr" type="button">Clear future promotions</button><button class="btn" id="newd" type="button">New random history</button></div>`,
       notes: `
         <section>
@@ -83,9 +84,9 @@ Lab.register({
         <section>
           <h2>"What if" beyond anything you've tried</h2>
           <p>A model with drivers is often used for "what if" questions: what if we cut the price further than ever before, or run a deeper promotion? That is exactly where it is least reliable. The model has only seen the range of drivers in the history, and outside that range it simply extends the pattern it found, usually as a straight line.</p>
-          <p>A 2026 benchmark (CovNovBench) tested this on 88,476 series and six pre-trained forecasting models, with future drivers deliberately outside anything in the history. No model was consistently reliable, and point errors almost always rose. Fancier models don't fix it.</p>
+          <p>A 2026 benchmark (CovNovBench) tested this on 88,476 series and six pre-trained forecasting models, with future drivers deliberately outside anything in the history. No model was consistently reliable: error rose in 52 of 54 comparisons. Fancier models don't fix it. See <a href="#foundation-models">foundation models</a> for a live comparison of regression, trees and nearest neighbours beyond the range.</p>
           <ul>
-            <li>Before trusting a "what if" forecast, check each planned driver against its past range. Flag anything outside it.</li>
+            <li>Before trusting a "what if" forecast, check each planned driver against its past range, and each planned combination (such as a promotion in a holiday week) against what has happened before. The range check under the readouts does this for the weeks you plan.</li>
             <li>Keep a simple sanity check, such as the lift from your deepest past promotions, and compare.</li>
             <li>If you must go beyond past experience, run a small test first (see <a href="#ab-power">A/B tests</a>) rather than relying on the model.</li>
           </ul>
@@ -97,7 +98,7 @@ Lab.register({
             <li>Set the post-promo dip to 100. The net value of a promotion shrinks, and the incremental volume can turn negative.</li>
             <li>Raise noise to 40. The coefficient standard errors widen; the estimates get less trustworthy.</li>
             <li>Set lift to 0. With no real effect, the fitted lift should land near 0 within its standard error.</li>
-            <li>Tick "Lift levels off above 25% off" and set the discount for added promotions to 40%. The past promotions only went to 30%, so the model can't see the levelling off. It keeps drawing a straight line and over-forecasts the promotion weeks. The warning under the readouts flags it.</li>
+            <li>Tick "Lift levels off above 25% off" and set the discount for added promotions to 40%. The past promotions only went to 30%, so the model can't see the levelling off. It keeps drawing a straight line and over-forecasts the promotion weeks. The range check under the readouts flags it.</li>
           </ol>
           <p>Compare <a href="#forecast-value-added">FVA</a>: here the "planner knows about promos" step is built into the model.</p>
         </section>`,
@@ -199,9 +200,13 @@ Lab.register({
         <div class="ro"><b>MAPE, smoothing</b><span class="pill ${mSes < mReg ? "ok" : "idle"}">${mSes.toFixed(1)}%</span></div>
         <div class="ro"><b>Past promotions to learn from</b><span class="num">${disc.slice(0, HIST).filter(Boolean).length}</span></div>`;
       const maxPast = Math.max(...disc.slice(0, HIST)), maxFut = Math.max(...disc.slice(HIST));
-      $("#ro").innerHTML += maxFut > maxPast
-        ? `<div class="ro"><b>Deepest past promotion</b><span class="pill warn">${maxPast}% off</span></div><p class="hint" style="margin:2px 0 0;color:var(--warm)">Planned ${maxFut}% is deeper than any past promotion. The model is extending a straight line beyond its data, so treat this forecast as a guess.</p>`
-        : `<div class="ro"><b>Deepest past promotion</b><span class="num">${maxPast}% off</span></div>`;
+      $("#ro").innerHTML += `<div class="ro"><b>Deepest past promotion</b><span class="${maxFut > maxPast ? "pill warn" : "num"}">${maxPast}% off</span></div>`;
+      const RC = Lab.rangeCheck, both = (t) => (disc[t] > 0 && hol[t] ? "promotion in a holiday week" : 0);
+      const pastD = disc.slice(0, HIST).filter(Boolean), futD = disc.slice(HIST).filter(Boolean);
+      $("#rc").innerHTML = `<h4 style="margin:10px 0 4px">Range check for the planned weeks</h4>` + RC.table([
+        RC.num("Discount", pastD.length ? pastD : [0], futD, (v) => `${v}%`),
+        RC.cat("Promotion in a holiday week", disc.slice(0, HIST).map((_, t) => both(t)), disc.slice(HIST).map((_, i) => both(HIST + i)), () => "yes"),
+      ], { compact: true, outMsg: "The model is extending a straight line beyond its data, so treat those weeks as a guess. Compare with your deepest past promotions or test it small first." });
     }
 
     pA.c.addEventListener("click", (e) => {

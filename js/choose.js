@@ -14,7 +14,8 @@
         ])],
         ["A few weeks or months", Q("Are there many related items with longer history?", [
           ["Yes, dozens or more", L("Global ML model", "global-forecasting", "One model trained on all items borrows seasonality and promo effects for the new one.")],
-          ["No", L("Analogues scaled to sales so far", "new-product", "Re-scale the analogue curve to actual early sales; fit a Bass curve once there's enough data.")],
+          ["No, but there are similar launches", L("Analogues scaled to sales so far", "new-product", "Re-scale the analogue curve to actual early sales; fit a Bass curve once there's enough data.")],
+          ["No, and no good analogues either", L("Pre-trained foundation model (zero-shot)", "foundation-models", "Chronos-2, TimesFM or TiRex read the short history and forecast with no training; strongest under about 700 points with a clear season. Back-test against seasonal naive.")],
         ])],
         ["A year or more", Q("Are most periods zero?", [
           ["Yes, sales are lumpy", L("Croston / SBA", "intermittent-demand", "Forecast the size of a sale and the gap between sales separately.")],
@@ -23,6 +24,7 @@
               ["Yes", Q("Which kind of global model?", [
                 ["Trees with hand-made lag and calendar features (start here)", L("Global ML model", "global-forecasting", "Gradient-boosted trees on scaled sales with promo, price and calendar features.")],
                 ["A neural network that reads the history itself", L("RNN / LSTM", "rnn-lstm", "Carries a memory from week to week; shines when trained across thousands of series.")],
+                ["A pre-trained model with no training of my own", L("Foundation model with drivers", "foundation-models", "Chronos-2 or TabPFN-TS take known-future drivers zero-shot. Check every planned driver is inside its past range first; models trained on your own promo history usually still win.")],
               ])],
               ["No, just this item", Q("Do the leftovers carry over from day to day?", [
                 ["No, or not sure yet", L("Regression with driver variables", "promo-regression", "Baseline plus a promo uplift term, estimated from this item's own history.")],
