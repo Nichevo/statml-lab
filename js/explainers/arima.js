@@ -9,6 +9,7 @@ Lab.register({
     ["The ACF cuts off after lag 2 and the PACF decays. What model?", "MA(2). The pattern is the mirror image of AR: ACF cuts off after q lags, PACF decays."],
     ["What does the d in ARIMA(p,d,q) do?", "It differences the series d times (y′ = yₜ − yₜ₋₁) to remove a trend or wandering level before fitting the AR and MA parts. Most business series need d = 0 or 1."],
     ["Why must φ₁ be between −1 and 1 in an AR(1)?", "Otherwise shocks don't die out and the series explodes. |φ₁| < 1 makes it stationary: it keeps returning towards its mean."],
+    ["ARIMA(2,0,2) has a smaller residual SD than ARIMA(1,0,0). Why might AIC still prefer the AR(1)?", "Adding terms always shrinks the in-sample error a little, even when they only fit noise. AIC = n·ln(σ²) + 2 × (number of parameters) charges 2 points per extra parameter, so the bigger model must cut n·ln(σ²) by more than that to win. If it doesn't, the extra terms probably won't help on new data."],
     ["An ARIMA(0,1,1) forecast looks a lot like simple exponential smoothing. Coincidence?", "No. ARIMA(0,1,1) is mathematically the same model as simple exponential smoothing, with α = 1 + θ₁."],
   ],
   diy: {
@@ -20,6 +21,7 @@ Lab.register({
       ["AR(1): regress the series on its own previous value. SLOPE gives φ₁, INTERCEPT gives c.", "=SLOPE(C4:C101,C3:C100)\n=INTERCEPT(C4:C101,C3:C100)"],
       ["AR(2): put lag 1 in D and lag 2 in E, then LINEST. It returns φ₂, φ₁, c in that order.", "D5: =C4   E5: =C3\n=LINEST(C5:C101,D5:E101)"],
       ["MA terms depend on past errors, which depend on θ, so fit with Solver: compute the one-step error each row, minimise SUMSQ of errors by changing c, φ, θ.", "F4: =C4-($H$1+$H$2*C3+$H$3*F3)   (F3 = 0)\nminimise =SUMSQ(F4:F101)"],
+      ["Compare models by AIC (n = number of errors used, k = number of c, φ and θ terms; the +1 counts the error variance). Lower is better; only compare models with the same d.", "=COUNT(F4:F101)*LN(SUMSQ(F4:F101)/COUNT(F4:F101))+2*(k+1)"],
       ["Forecast: plug the last values in, then add back the differences to return to levels.", "next change: =$H$1+$H$2*C101\nnext level:  =B101+that change"],
     ],
   },
@@ -27,6 +29,7 @@ Lab.register({
     ["Hyndman & Athanasopoulos, FPP3 ch. 9: ARIMA models", "https://otexts.com/fpp3/arima.html", "free textbook: ACF/PACF, differencing, auto.arima"],
     ["Box & Jenkins, Time Series Analysis: Forecasting and Control (5th ed., Wiley 2015)", "https://doi.org/10.1002/9781118619193", "the book that defined the method (1970)"],
     ["Hyndman & Khandakar (2008), Automatic time series forecasting: the forecast package for R, J. Statistical Software 27(3)", "https://doi.org/10.18637/jss.v027.i03", "the auto.arima algorithm"],
+    ["Akaike (1974), A new look at the statistical model identification, IEEE Transactions on Automatic Control 19(6)", "https://doi.org/10.1109/TAC.1974.1100705", "the paper that introduced AIC"],
     ["Penn State STAT 510: Applied Time Series Analysis", "https://online.stat.psu.edu/stat510/", "free course notes with ACF/PACF identification"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><g fill="currentColor"><rect x="8" y="14" width="6" height="34"/><rect x="20" y="24" width="6" height="24" opacity=".8"/><rect x="32" y="32" width="6" height="16" opacity=".6"/><rect x="44" y="38" width="6" height="10" opacity=".45"/><rect x="56" y="42" width="6" height="6" opacity=".3"/></g><line x1="4" y1="48" x2="92" y2="48"/><line x1="4" y1="40" x2="92" y2="40" stroke-dasharray="3 3" opacity=".5"/><path d="M66 20 L74 14 L82 22 L90 10" /></svg>`,
@@ -54,6 +57,12 @@ Lab.register({
           <h4 style="margin:0 0 8px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">The fitted model, worked out</h4>
           <div id="eqn" class="eq" style="border-left-color:var(--accent)"></div>
           <div style="overflow-x:auto"><table id="work" style="width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;font-family:var(--font-mono)"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 8px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Choosing p and q by AIC</h4>
+          <p class="hint" style="margin:0 0 8px">Every ARIMA(p, d, q) with p and q from 0 to 2, at your d, fitted to the same data. Click a row to use that model.</p>
+          <div style="overflow-x:auto"><table id="aict" style="width:100%;min-width:520px;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums"></table></div>
+          <div id="aicw" style="font-family:var(--font-mono);font-size:.82rem;line-height:1.9;overflow-x:auto;margin-top:8px"></div>
         </div>`,
       panel: `
         <div>
@@ -105,6 +114,13 @@ Lab.register({
             <li>An ACF that fades very slowly from near 1 means the series wanders: difference it (d = 1).</li>
             <li>Bars inside the dashed band (±1.96/√n) are consistent with zero.</li>
           </ul>
+        </section>
+        <section>
+          <h2>Choosing a model by AIC</h2>
+          <p>A bigger model always fits the past a little better, because extra terms can bend to the noise. Akaike (1974) showed how to correct for that. His information criterion estimates how well a model would fit new data from the same process:</p>
+          <div class="eq">AIC = n × ln(σ̂²) + 2 × (number of estimated parameters)</div>
+          <p>The first part rewards a small error; the second charges 2 points for every coefficient. Lower is better, and only differences matter: a model within about 2 points of the best is about as good. The table under the chart fits all nine (p, q) pairs. The residual SD keeps falling as terms are added, but AIC turns back up once the extra terms only fit noise, and the held-out error usually agrees with AIC more than with the residual SD.</p>
+          <p>Two cautions. AIC can only compare models fitted to the same data, so don't compare d = 0 with d = 1 (differencing changes the data); choose d first from the ACF or a unit-root test, as auto.arima does. And with short series use AICc, which adds a bigger penalty (Hurvich and Tsai 1989). See also <a href="#cross-validation">cross-validation</a>, the other way to pick a model.</p>
         </section>
         <section>
           <h2>Try this</h2>
@@ -288,7 +304,35 @@ Lab.register({
         }
         rows.push(`<tr>${td(isF ? `t+${t - T + 1} (forecast)` : `t = ${t + 1 + d}`)}${td(parts.join(" + ").replace(/\+ -/g, "− "))}${td(f.toFixed(2), "--accent")}${td(isF ? "–" : z[t].toFixed(2))}${td(isF ? "0 (unknown)" : e[t].toFixed(2), "--warm")}</tr>`);
       }
+      aicTable();
       $("#work").innerHTML = `<tr>${th_("step")}${th_("c + Σφ·past " + yv + " + Σθ·past e")}${th_("prediction")}${th_("actual " + yv)}${th_("surprise e")}</tr>` + rows.join("");
+    }
+
+    let aicRows = null;
+    function aicTable() {
+      const d = +$("#d").value, P = +$("#p").value, Q = +$("#q").value;
+      const key = d + "|" + y.length + "|" + y.reduce((a, v, i) => a + v * (i + 1), 0).toFixed(6);
+      if (!aicRows || aicRows.key !== key) {
+        const rows = [];
+        for (let p = 0; p <= 2; p++) for (let q = 0; q <= 2; q++) {
+          const r = fitModel(p, d, q); let se = 0; r.fc.forEach((f, h) => (se += (y[N - TEST + h] - f) ** 2));
+          rows.push({ p, q, k: p + q + 1, sig: Math.sqrt(r.sig2), aic: r.aic, n: r.e.length - p, rmse: Math.sqrt(se / TEST), sig2: r.sig2 });
+        }
+        aicRows = { key, rows };
+      }
+      const rows = aicRows.rows, best = rows.reduce((a, b) => (b.aic < a.aic ? b : a)), bestR = rows.reduce((a, b) => (b.rmse < a.rmse ? b : a));
+      const th_ = (t) => `<th style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)">${t}</th>`;
+      const td = (t, st = "") => `<td style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid);${st}">${t}</td>`;
+      $("#aict").innerHTML = `<tr>${th_("Model")}${th_("Parameters")}${th_("Residual SD")}${th_("AIC")}${th_("AIC − best")}${th_("Held-out RMSE")}</tr>` + rows.slice().sort((a, b) => a.aic - b.aic).map((r) => {
+        const cur = r.p === P && r.q === Q, da = r.aic - best.aic;
+        return `<tr data-p="${r.p}" data-q="${r.q}" style="cursor:pointer;${cur ? "background:var(--accent-soft);" : ""}">${td(`ARIMA(${r.p},${d},${r.q})${cur ? " ◂ yours" : ""}`)}${td(r.k + 1)}${td(fmt(r.sig))}${td(r.aic.toFixed(1), r === best ? "color:var(--good);font-weight:600" : "")}${td(da < 0.05 ? "best" : "+" + da.toFixed(1), da <= 2 ? "color:var(--good)" : "")}${td(fmt(r.rmse), r === bestR ? "color:var(--good);font-weight:600" : "")}</tr>`;
+      }).join("");
+      const cur = rows.find((r) => r.p === P && r.q === Q), b = (t) => `<b style="color:var(--ink)">${t}</b>`;
+      const minSig = rows.reduce((a, c) => (c.sig < a.sig ? c : a));
+      $("#aicw").innerHTML = [
+        cur ? `your ARIMA(${P},${d},${Q}): AIC = n × ln(σ̂²) + 2 × (k + 1) = ${cur.n} × ln(${fmt(cur.sig2, 4)}) + 2 × ${cur.k + 1} = ${fmt(cur.n * Math.log(cur.sig2), 1)} + ${2 * (cur.k + 1)} = ${b(cur.aic.toFixed(1))}` : "",
+        `smallest residual SD: ARIMA(${minSig.p},${d},${minSig.q}); lowest AIC: ${b(`ARIMA(${best.p},${d},${best.q})`)}; lowest held-out error: ARIMA(${bestR.p},${d},${bestR.q})`,
+      ].filter(Boolean).map((l) => `<div style="padding-left:2ch;text-indent:-2ch">${l}</div>`).join("");
     }
 
     function autoPick() {
@@ -309,6 +353,7 @@ Lab.register({
     $("#showRes").addEventListener("input", () => draw(false));
     $("#newser").addEventListener("click", () => { seed++; simulate(); draw(); });
     $("#auto").addEventListener("click", autoPick);
+    $("#aict").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-p]"); if (!tr) return; $("#p").value = tr.dataset.p; $("#q").value = tr.dataset.q; draw(); });
     $("#useOwn").addEventListener("click", () => {
       const v = $("#own").value.split(/[\s,;]+/).filter(Boolean).map(Number);
       if (v.some((x) => !isFinite(x))) { $("#ownMsg").textContent = "Some entries aren't plain numbers."; return; }
