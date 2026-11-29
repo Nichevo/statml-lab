@@ -13,6 +13,7 @@ It is plain HTML, CSS and JavaScript. There is no build step, no framework and n
 - **Do it yourself**: step-by-step Excel formulas to rebuild the calculation in a spreadsheet.
 - **Check yourself**: a short quiz with the answers hidden until you open them.
 - **Go deeper**: textbooks, free course notes and the original research papers (DOI or arXiv links), each with a one-line summary of what the paper found.
+- **Prompt for an AI** (at the bottom): a detailed, copyable prompt that asks an AI assistant to build a strong model of the method on your own data. It lists the clarifying questions the AI should ask first, what makes the method work, data preparation, honest testing, measures, pitfalls and deliverables, and pulls in the page's papers and related Research items. Choose Python, R or Excel, and optionally describe your data.
 - **Glossary links**: plain-language definitions of 330 terms, cross-linked to the pages that use them.
 
 ## Contents (115 explainers)
@@ -60,6 +61,8 @@ js/glossary.js          glossary terms and their cross-links
 js/choose.js            "Which method when?" decision flowcharts
 js/research.js          Research list (one object per study or post)
 js/research-page.js     Research page: filters, sorting, cards
+js/ai-prompts.js        "Prompt for an AI" section: builder, copy button, general good practice per kind of model
+js/ai-prompts-pages.js  per-explainer prompt briefs (goal, clarifying questions, essentials, pitfalls)
 js/cnn-data.js          weights of the small digit-reading CNN, plus sample MNIST digits
 js/gbm.js               small gradient-boosting helper (used by global ML forecasting, the model zoo and tuning)
 js/explainers/*.js      one file per explainer
@@ -76,7 +79,8 @@ js/explainers/*.js      one file per explainer
 4. Add a `<script>` tag for it near the bottom of `index.html`.
 5. If a `deeper` link is a research paper, add a one-line summary for its URL in `js/papers.js`.
 6. Add any new terms to `js/glossary.js`, with the explainer's `id`, so the glossary links to the page.
-7. To include it in a learning path, add its `id` to `PATHS` in `js/app.js`.
+7. Add a brief for it in `js/ai-prompts-pages.js` (kind, goal, clarifying questions, essentials, pitfalls) so its "Prompt for an AI" is specific.
+8. To include it in a learning path, add its `id` to `PATHS` in `js/app.js`.
 
 ## Credits
 
