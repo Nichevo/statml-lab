@@ -11,7 +11,7 @@
 //                3 = solid benchmark or simulation; 2 = claims with few numbers; 1 = opinion only.
 //  practicality: 5 = usable now (a tool, rule of thumb or baseline you can apply); 3 = changes how you evaluate or choose; 1 = research only.
 Lab.research = {
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   items: [
     // ---------- Forecasting and foundation models
     {
@@ -596,6 +596,70 @@ Lab.research = {
       summary: "A consultant argues AI forecasting stalls when companies chase accuracy and neglect trust and process. Six rules: fix the planning process first, clean internal data before buying external data, beat simple models, track planner overrides, keep features explainable, and start with gradient boosting. Opinion, with no numbers.",
       why: "Matches what the research above finds, from the implementation side.",
       related: ["forecast-value-added", "gradient-boosting", "shap"],
+    },
+// ---------- Added 2026-11-29: weekly refresh (mid to late November 2026)
+    {
+      date: "2026-11-09", type: "paper", title: "Forecast Value Add: Reward-Based Action Selection over Probabilistic Demand Forecasts",
+      authors: "Verma", source: "arXiv 2611.12116", url: "https://arxiv.org/abs/2611.12116",
+      score: [5, 4, 4],
+      topics: ["Forecasting"],
+      summary: "Instead of a planner or a second model rewriting the forecast, this method picks one of the values the ML ensemble already produces (the base forecast, an upper or lower bound, a quantile, or a bias-corrected number) by checking which choice would have scored best in similar past periods, with a guard for seasonal peaks and a record of why each choice was made. The author claims that across five retail and consumer-goods deployments over nine months it cut average WMAPE by 6.3% against the ML forecast and by 18.7% against statistical forecasts.",
+      why: "It is forecast value added turned into an automatic, auditable rule: every adjustment has to earn its place against history, which is exactly the test FVA asks of planner overrides.",
+      related: ["forecast-value-added", "ensemble-forecasts", "forecast-accuracy"],
+    },
+    {
+      date: "2026-11-25", type: "paper", title: "CovNovBench: A Benchmark for Evaluating Time Series Foundation Models under Covariate Novelty",
+      authors: "Pan, Selvam, Mahoney et al.", source: "arXiv 2611.33732", url: "https://arxiv.org/abs/2611.33732",
+      score: [4, 4, 3],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "Pre-trained forecasters that take extra inputs (price, promotions, weather) are often used for 'what if' questions, such as what happens if we cut the price further than ever before. This benchmark tests exactly that case, where future inputs fall outside anything seen in the history, using 88,476 series from four datasets and six models. No model was consistently reliable, and point errors almost always rose.",
+      why: "Before trusting a model's answer to 'what if we run a deeper promo than ever', expect it to be least accurate exactly there; keep a sanity check from past promo uplifts.",
+      related: ["promo-regression", "dynamic-regression", "global-forecasting"],
+    },
+    {
+      date: "2026-11-23", type: "paper", title: "What a Forecasting Leaderboard Can Establish: Resolution Reporting for Zero-Shot Time-Series Models",
+      authors: "Sikder, Pillutla", source: "arXiv 2611.31619", url: "https://arxiv.org/abs/2611.31619",
+      score: [4, 3, 3],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "Measures the 'resolution' of a forecasting leaderboard: the smallest score gap its datasets can actually detect. On most of the public leaderboards studied, the top entries cannot be told apart, and rankings can shift when unrelated new models are added. It also finds that giving most open models a shorter history raised their error. The tool (Vernier) is released.",
+      why: "A first-place ranking may be within the noise. When a vendor quotes a leaderboard, ask whether the gap is bigger than the board can measure, and back-test on your own data.",
+      related: ["forecast-accuracy", "backtesting", "hypothesis-test"],
+    },
+    {
+      date: "2026-11-16", type: "paper", title: "Conformal Expert Pools: Training-Free Probabilistic Time-Series Forecasting Beyond Seasonality",
+      authors: "Manokhin", source: "arXiv 2611.21267", url: "https://arxiv.org/abs/2611.21267",
+      score: [3, 4, 4],
+      topics: ["Uncertainty", "Forecasting"],
+      summary: "Builds forecast ranges with no model training at all: run a pool of simple forecasters and use their past errors to set the spread. The author reports lower CRPS (a score for whole forecast ranges) than the earlier Conformal Seasonal Pools on most of 232 datasets, and better than several Amazon baseline methods on most datasets.",
+      why: "Honest prediction ranges from simple methods and past errors, which is close to what you could build in a spreadsheet, and a strong baseline to hold fancier models against.",
+      related: ["conformal-prediction", "pinball-crps", "prediction-intervals"],
+    },
+    {
+      date: "2026-11-12", type: "paper", title: "Survivability Guarantees for Delayed Serial Supply Chains under Demand Shocks",
+      authors: "Giordano, Lo Iudice, Olm et al.", source: "arXiv 2611.16951", url: "https://arxiv.org/abs/2611.16951",
+      score: [5, 3, 2],
+      topics: ["Inventory & supply chain"],
+      summary: "For a chain of stages with transport delays and capacity limits, works out exactly how much stock each stage needs to keep serving customers for at least a set time when demand jumps above capacity. Stock targets are set to minimise holding cost, and a two-mode rule builds reserves in normal times and draws them down during a shock. Tested in simulation only.",
+      why: "It reframes buffer stock as 'how many weeks can we survive a surge', a question a planner can put to the business, rather than a service-level percentage.",
+      related: ["supplier-disruption", "stress-test", "reorder-point"],
+    },
+    {
+      date: "2026-11-13", type: "paper", title: "SWIFT: Sample-Wise Instance Fine-Tuning of Time-Series Foundation Models for Forecasting",
+      authors: "Chen, Tian, Wang et al.", source: "arXiv 2611.17915", url: "https://arxiv.org/abs/2611.17915",
+      score: [3, 3, 2],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "Tunes a pre-trained forecaster to each individual series using only that series' own history, with no extra dataset. Across four models it reports average error reductions of 6.41% (MASE) and 4.83% (WQL, a range score) on public benchmark data.",
+      why: "A middle path between using a big model as-is and training your own; worth knowing about, though it adds compute per SKU.",
+      related: ["global-forecasting", "forecast-accuracy"],
+    },
+    {
+      date: "2026-11-18", type: "paper", title: "Variance-Optimal Counterfactual Policy Design for Sample-Efficient Online A/B Testing",
+      authors: "Gupta, Maji", source: "arXiv 2611.24757", url: "https://arxiv.org/abs/2611.24757",
+      score: [2, 3, 2],
+      topics: ["Experiments"],
+      summary: "Shows how to choose which version each user sees, together with a correction term, so that an A/B test reaches a reliable answer with fewer users. The best assignment rule has a simple formula, and in simulations it gave more accurate effect estimates than existing variance-reduction methods in every setting tested.",
+      why: "Mainly for web and app testing, but the idea that smart design shrinks the sample you need applies to store and pricing trials too.",
+      related: ["ab-power", "hypothesis-test"],
     },
   ],
 };
