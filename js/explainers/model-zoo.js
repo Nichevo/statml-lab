@@ -77,7 +77,8 @@ Lab.register({
             <li>Start with a simple baseline (logistic regression, or a naive forecast for time series).</li>
             <li>Try a tree ensemble (random forest, then gradient boosting).</li>
             <li>Compare on the same <a href="#cross-validation">cross-validation</a> folds, and look at the size of the gaps, not just the order.</li>
-            <li>Prefer the simpler model when the difference is within noise. It's easier to explain and maintain.</li>
+            <li>Prefer the simpler model when the difference is within noise. It's easier to explain and maintain. To check "within noise" with numbers, compare the per-fold differences against their standard error, as in <a href="#backtesting">backtesting: is the gap bigger than the noise?</a></li>
+            <li>Treat public leaderboard rankings the same way. A 2026 study found that on most forecasting leaderboards the top entries are closer together than the board can measure, so test the shortlist on your own data.</li>
           </ol>
           <p>The <a href="#which-method">“Which method?” flowchart</a> walks through the same choice.</p>
         </section>

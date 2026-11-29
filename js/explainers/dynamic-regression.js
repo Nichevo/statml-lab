@@ -19,6 +19,7 @@ Lab.register({
       ["Cochrane–Orcutt step: transform with that φ and refit.", "y*: =B3-φ*B2   temp*: =C3-φ*C2   price*: =D3-φ*D2   then LINEST(y*, temp*:price*); intercept = b0*/(1−φ)"],
       ["Repeat with the new residuals' φ until it settles (or try φ values and keep the one with the smallest SSE).", ""],
       ["Forecast h weeks ahead.", "=b0 + b1*temp_forecast + b2*planned_price + φ^h * last_residual"],
+      ["Flag a planned driver value outside its past range (past prices in D2:D105, planned price in D110).", "=IF(OR(D110>MAX(D2:D105),D110<MIN(D2:D105)),\"outside past range\",\"ok\")"],
     ],
   },
   deeper: [
@@ -26,6 +27,7 @@ Lab.register({
     ["Cochrane & Orcutt (1949), Application of least squares regression to relationships containing auto-correlated error terms, Journal of the American Statistical Association 44(245)", "https://doi.org/10.1080/01621459.1949.10483290", "the classic fix for autocorrelated errors"],
     ["Granger & Newbold (1974), Spurious regressions in econometrics, Journal of Econometrics 2(2)", "https://doi.org/10.1016/0304-4076(74)90034-7", "what goes wrong when you regress one trending series on another"],
     ["Ljung & Box (1978), On a measure of lack of fit in time series models, Biometrika 65(2)", "https://doi.org/10.1093/biomet/65.2.297", "the standard test for leftover autocorrelation"],
+    ["Pan, Selvam, Mahoney et al. (2026), CovNovBench: a benchmark for evaluating time series foundation models under covariate novelty, arXiv 2611.33732", "https://arxiv.org/abs/2611.33732", "no model stayed reliable when future drivers went beyond past ranges"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 44 C16 30 24 20 34 26 C44 32 50 48 62 40 C72 34 76 18 86 14" /><path d="M62 40 C72 34 76 18 92 12" stroke-dasharray="4 3"/><path d="M6 58 H90" stroke-opacity=".5"/><circle cx="18" cy="12" r="6" stroke-opacity=".6"/><path d="M18 2 V4 M18 20 V22 M8 12 H10 M26 12 H28" stroke-opacity=".6"/></svg>`,
 
@@ -63,6 +65,7 @@ Lab.register({
             <li>Prices and promotions you set yourself: use the plan. That's the strength of driver models: they answer "what if".</li>
             <li>Weather: good for a week or so, then no better than the seasonal normal. Using the normal is honest, but the interval must include the weather's own spread.</li>
             <li>A driver you can't forecast (a competitor's price) may still help explain the past, but not predict the future.</li>
+            <li>A driver outside its past range (a price lower than ever, a record heatwave) makes the "what if" answer a guess. The model only learned the effect within the range it saw. A 2026 benchmark (CovNovBench) found that no forecasting model, including large pre-trained ones, stayed reliable when future drivers went beyond past ranges. Check each planned driver against its past minimum and maximum, and flag anything outside it. See <a href="#promo-regression">promotion models</a> for a live example.</li>
           </ul>
           <p>This is also how promotions, holidays and price enter <a href="#promo-regression">promotion models</a>. Driver effects can also be lagged (pre-buying before a price rise) or built with <a href="#dummies-interactions">dummies and interactions</a>.</p>
         </section>

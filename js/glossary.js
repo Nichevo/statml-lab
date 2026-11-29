@@ -418,6 +418,11 @@ Lab.terms = [
   ["Log loss", "The average of −ln(probability the model gave to what actually happened). Rewards honest probabilities and punishes confident mistakes heavily. Lower is better.", "case-ml-project"],
   ["Cost-based threshold", "The probability above which you act, chosen to minimise expected cost. With calibrated probabilities, act when p > cost of acting ÷ cost of a miss.", "case-ml-project"],
   ["Order-up-to level (S)", "In a periodic review rule, the target for stock on hand plus on order. Each review you order the gap between S and what you have.", "case-cold-brew"],
+  ["Time-series foundation model", "A large forecasting model pre-trained on many thousands of unrelated series, which can forecast a new series without being trained on it. Examples include Chronos, TimesFM and Moirai.", "global-forecasting"],
+  ["Zero-shot forecasting", "Using a pre-trained model on a new series as it is, with no training on that series. The model only reads the recent history you give it.", "global-forecasting"],
+  ["Fine-tuning", "Training a pre-trained model a little further on your own data, so it adapts to it without starting from scratch.", "global-forecasting"],
+  ["Interval score", "A score for a forecast range: its width plus a penalty for each actual that falls outside it, scaled by 2 / α. Lower is better. Rewards ranges that are narrow but still honest.", "conformal-prediction"],
+  ["Resolution (of a comparison)", "The smallest difference in error that a test can tell apart from luck, about 2 standard errors of the paired differences. Gaps smaller than this are ties.", "backtesting"],
 ];
 
 Lab.glossaryPage = (main) => {

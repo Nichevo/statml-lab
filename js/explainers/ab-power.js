@@ -28,6 +28,7 @@ Lab.register({
     ["Cohen (1992), A power primer, Psychological Bulletin 112(1)", "https://doi.org/10.1037/0033-2909.112.1.155", "a short, classic guide to power and effect sizes"],
     ["Gelman & Carlin (2014), Beyond power calculations: assessing type S (sign) and type M (magnitude) errors, Perspectives on Psychological Science 9(6)", "https://doi.org/10.1177/1745691614551642", "why significant results from small studies exaggerate"],
     ["Deng, Xu, Kohavi & Walker (2013), Improving the sensitivity of online controlled experiments by utilizing pre-experiment data, WSDM", "https://doi.org/10.1145/2433396.2433413", "CUPED: using last period's data to cut noise"],
+    ["Gupta & Maji (2026), Variance-optimal counterfactual policy design for sample-efficient online A/B testing, arXiv 2611.24757", "https://arxiv.org/abs/2611.24757", "choosing who sees which version so a test needs fewer users"],
     ["Evan Miller, Sample size calculator", "https://www.evanmiller.org/ab-testing/sample-size.html", "an online calculator for conversion-rate tests"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 56 C 18 56, 22 14, 34 14 S 50 56, 64 56" stroke-opacity=".5"/><path d="M30 56 C 44 56, 48 14, 60 14 S 76 56, 92 56" stroke-width="2.5"/><path d="M48 6 V60" stroke-dasharray="3 3"/></svg>`,
@@ -70,6 +71,7 @@ Lab.register({
             <li><b>Cut the noise</b>: compare each store with its own history (CUPED or difference-in-differences), or pair similar stores and randomise within pairs.</li>
             <li><b>Run longer</b>: averaging more weeks per store lowers σ.</li>
             <li><b>Measure closer to the change</b>: sales of the displayed category are less noisy than total store sales.</li>
+            <li><b>Design the assignment, not just the analysis</b>: instead of a coin flip for every unit, choose who gets which version so the comparison is as precise as possible, and correct for it in the analysis. A 2026 paper (Gupta and Maji) gives a simple formula for the best assignment rule and, in simulations, got more accurate effect estimates than existing variance-reduction methods in every setting tested. It is aimed at websites and apps, and the results are simulation only, but the idea carries over: in a store trial, pairing similar stores and randomising within pairs is the simple version.</li>
             <li>Don't just raise α: that buys power by accepting more false winners.</li>
           </ul>
         </section>

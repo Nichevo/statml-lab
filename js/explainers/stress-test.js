@@ -9,6 +9,7 @@ Lab.register({
     ["What does a reverse stress test tell you?", "The smallest shock that breaks a limit you care about, for example fill rate below 95%. Then you ask: is a shock that size plausible? If a 3-week port closure breaks you, that's a finding even if nobody can say how likely it is."],
     ["Why does a port closure echo weeks after the port reopens?", "Goods stuck at the port arrive in one lump, and no new orders went to the overseas supplier while it was shut. That gap in orders lands six weeks later as a second dip in stock. A planner who doesn't expect it may over-react to the dip and start a bullwhip."],
     ["Which helps more against a long supplier outage: safety stock or flexible capacity at a second supplier?", "For short shocks, stock. For long ones, flexible capacity, because stock runs out and then every extra week is lost, while a second supplier who can ramp up keeps serving. Try both on the 'supplier down' scenario."],
+    ["Surge demand is 160 a week against a normal 100. Goods take 2 weeks from warehouse to store, and the warehouse can dispatch 200 a week. How much must the store hold for a 6-week surge?", "Only the first 2 weeks must come from store stock, because after that the warehouse can send up to 200, more than the 160 needed. Store stock = 2 × (160 − 100) = 120 units. The warehouse must hold enough to keep sending 160."],
     ["Why test combined scenarios?", "Real crises bundle shocks: a pandemic closes ports, shifts demand and doubles freight at the same time. Effects can interact; a demand surge during a supply gap is far worse than either alone."],
   ],
   diy: {
@@ -20,6 +21,10 @@ Lab.register({
       ["Arrivals: A's order lands 6 rows down, B's 2 rows down.", "C9: =A_order_row3 + B_order_row7"],
       ["Service and cost.", "fill rate =SUM(E:E)/SUM(B:B)   lost revenue =SUM(F:F)*price"],
       ["Reverse stress test: raise the shock size until fill rate drops below target.", "Data > What-If Analysis > Goal Seek (set fill rate to 0.95 by changing severity)"],
+      ["Surge survival stock. Inputs: surge demand D (B30), normal demand d (B31), surge weeks T (B32), warehouse dispatch capacity (B33), warehouse → store delay L2 (B34). Dispatch rate r:", "B35: =MIN(B33,B30)"],
+      ["Stock the store must hold.", "B36: =MIN(B32,B34)*(B30-B31)+MAX(0,B32-B34)*(B30-B35)"],
+      ["Warehouse: one row per week k = 1 to T−L2. Receipts are d for the first L1 weeks, then factory capacity P (B37); delay L1 in B38. Running gap:", "D2: =IF(C2<=$B$38,$B$31,$B$37)   E2: =MAX(0,E1+$B$35-D2)   (start E1 at 0)"],
+      ["Warehouse stock needed = the largest running gap. Weeks to rebuild afterwards:", "=MAX(E2:E20)   rebuild: =(B36+MAX(E2:E20))/(B37-B31)"],
     ],
   },
   deeper: [
@@ -27,6 +32,7 @@ Lab.register({
     ["Ivanov (2020), Predicting the impacts of epidemic outbreaks on global supply chains, Transportation Research Part E 136", "https://doi.org/10.1016/j.tre.2020.101922", "simulating a pandemic shock: timing matters more than size"],
     ["Basel Committee (2018), Stress testing principles", "https://www.bis.org/bcbs/publ/d450.htm", "how banks design scenarios, including reverse stress tests"],
     ["Tomlin (2006), On the value of mitigation and contingency strategies for managing supply chain disruption risks, Management Science 52(5)", "https://doi.org/10.1287/mnsc.1060.0515", "stock versus flexible capacity"],
+    ["Giordano, Lo Iudice, Olm et al. (2026), Survivability guarantees for delayed serial supply chains under demand shocks, arXiv 2611.16951", "https://arxiv.org/abs/2611.16951", "exact stock per stage to keep serving through a surge, with delays and capacity limits"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20 H28 L36 50 H52 L60 22 H90"/><rect x="30" y="8" width="26" height="48" fill="currentColor" fill-opacity=".12" stroke="none"/><path d="M6 56 H90" stroke-opacity=".5"/></svg>`,
 
@@ -48,7 +54,23 @@ Lab.register({
     root.innerHTML = Lab.page(this, {
       figure: `
         <figure class="plot wide" style="margin:0 0 14px"><div style="padding:4px 6px 0">${h4("Week by week through the shock")}</div><canvas id="c1" style="height:300px" aria-label="Weekly sales, lost sales and stock on hand through the shock"></canvas><figcaption id="c1Cap"></figcaption></figure>
-        ${two(fig("c2", "Reverse stress test: how big a shock breaks you?", 300, "Fill rate against the size of the shock, with the service target and the breaking point"), `<div class="plot" style="padding:14px;min-width:0;overflow-x:auto">${h4("Every scenario at this size")}<div id="tbl"></div></div>`)}`,
+        ${two(fig("c2", "Reverse stress test: how big a shock breaks you?", 300, "Fill rate against the size of the shock, with the service target and the breaking point"), `<div class="plot" style="padding:14px;min-width:0;overflow-x:auto">${h4("Every scenario at this size")}<div id="tbl"></div></div>`)}
+        <div class="plot" style="padding:14px;margin-top:14px">${h4("How much stock to survive a demand surge?")}
+          <p class="hint" style="margin:0 0 8px">A simpler chain: factory → warehouse → store, normal demand 100 a week. Demand jumps above what the chain can deliver for a set number of weeks. How much stock does each stage need so the store never runs out?</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 18px">
+            <div class="ctrl"><label for="sD">Surge demand <output id="sDV"></output></label><input type="range" id="sD" min="110" max="250" step="5" value="160"></div>
+            <div class="ctrl"><label for="sT">Surge lasts <output id="sTV"></output></label><input type="range" id="sT" min="1" max="16" step="1" value="8"></div>
+            <div class="ctrl"><label for="sP">Factory capacity <output id="sPV"></output></label><input type="range" id="sP" min="100" max="200" step="5" value="125"></div>
+            <div class="ctrl"><label for="sW">Warehouse dispatch capacity <output id="sWV"></output></label><input type="range" id="sW" min="100" max="250" step="5" value="180"></div>
+            <div class="ctrl"><label for="sL1">Factory → warehouse delay <output id="sL1V"></output></label><input type="range" id="sL1" min="0" max="8" step="1" value="4"></div>
+            <div class="ctrl"><label for="sL2">Warehouse → store delay <output id="sL2V"></output></label><input type="range" id="sL2" min="0" max="4" step="1" value="1"></div>
+            <div class="ctrl"><label for="sS">Stock you actually hold <output id="sSV"></output></label><input type="range" id="sS" min="0" max="150" step="5" value="100"></div>
+          </div>
+          <div class="readouts" id="sro" style="margin:8px 0"></div>
+          <canvas id="c5" style="height:240px;width:100%" aria-label="Store and warehouse stock week by week through the surge"></canvas>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Store stock</span><span><i style="background:var(--violet)"></i>Warehouse stock</span><span><i style="background:var(--bad)"></i>Lost sales</span></div>
+          <p class="hint" id="c5Cap" style="margin-top:6px"></p>
+        </div>`,
       panel: `
         <p class="hint" style="margin:0">One product, 1,000 units a week. 70% comes from supplier A overseas (6 weeks door to door, through one port), 30% from supplier B nearby (2 weeks, a bit dearer). The shock starts in week ${T0 + 1}.</p>
         <div class="ctrl"><label>Scenario</label><div class="seg" id="sc" style="flex-wrap:wrap">${Object.entries(SC).map(([k, [n]]) => `<button type="button" data-s="${k}" aria-pressed="${k === sc}">${n}</button>`).join("")}</div></div>
@@ -73,6 +95,18 @@ Lab.register({
           <p>Good scenarios are severe but plausible, specific (which port, how long), and tied to things that have happened: the 2021 Suez blockage, a typhoon at a chip plant, a strike, a viral product. Run each alone and then combined, because shocks that arrive together interact. Report impacts the business feels: fill rate, lost revenue, extra cost, weeks to recover.</p>
         </section>
         <section>
+          <h2>Buffer stock as "weeks we can survive a surge"</h2>
+          <p>Safety stock is usually set from a service-level percentage. A plainer question for the business: if demand jumps above what the chain can make and move, how many weeks can we keep serving customers, and how much stock does that take at each stage? The calculator under the charts works it out for a factory → warehouse → store chain:</p>
+          <ol>
+            <li>Until extra goods can reach the store, it only receives the normal flow. So the store alone must cover the gap for the first L₂ weeks (the warehouse → store delay): L₂ × (surge − normal).</li>
+            <li>After that, the store receives up to the warehouse's dispatch capacity. If the surge is bigger than that, the store must also cover the rest: (weeks left) × (surge − dispatch capacity).</li>
+            <li>The warehouse must keep dispatching at that rate. Its own receipts stay at the normal rate for L₁ weeks (the factory → warehouse delay), then rise to factory capacity. Its stock covers the running gap.</li>
+          </ol>
+          <div class="eq">store = min(T, L₂)·(D − d) + max(0, T − L₂)·(D − r) &nbsp;&nbsp; warehouse = largest running total of (r − receipts)</div>
+          <p>where D is surge demand, d normal demand, T the surge length and r = min(dispatch capacity, D). Two lessons fall out. Stock upstream is cheaper to hold but can't help during the delay, so some stock must sit near the customer. And capacity limits matter as much as stock: if the warehouse can't dispatch fast enough, extra warehouse stock is useless. The chain then works in two modes: build reserves in normal times using spare capacity (rebuilding takes total buffer ÷ (factory capacity − normal demand) weeks), and draw them down during a surge.</p>
+          <p>This follows a 2026 paper (Giordano, Lo Iudice, Olm et al., "Survivability guarantees for delayed serial supply chains under demand shocks"), which derives exact stock levels for longer chains and sets them to minimise holding cost. It was tested in simulation only, not in a real supply chain. The calculator here is a simplified three-stage version.</p>
+        </section>
+        <section>
           <h2>Reverse stress testing</h2>
           <p>Instead of asking “what does a 4-week closure do?”, ask “what length of closure breaks our 95% fill rate?”. The chart sweeps the shock size and marks the breaking point. If it's a shock you could easily imagine, you have a finding without needing a probability. Banks have been required to run reverse stress tests since the 2008 crisis.</p>
         </section>
@@ -87,6 +121,8 @@ Lab.register({
             <li>Supplier A down: raise safety stock to 6 weeks, then instead set it to 1 week and B's ramp-up to 200%. Compare the cost.</li>
             <li>Demand surge alone is handled; the pandemic scenario, with a smaller surge plus a closure, is not.</li>
             <li>Freight ×2 costs money but no sales: not every stress shows up in service.</li>
+            <li>In the surge calculator, raise the warehouse → store delay from 1 to 4. The store's share of the stock grows, because warehouse stock can't reach it in time. Then lower warehouse dispatch capacity to 130: the store needs far more, however much the warehouse holds.</li>
+            <li>Set "Stock you actually hold" to 70%. The chart shows the week the store runs out: that's how many weeks you can survive.</li>
           </ul>
         </section>`,
     });
@@ -156,7 +192,44 @@ Lab.register({
     root.querySelectorAll("#sc button").forEach((b) => b.addEventListener("click", () => { sc = b.dataset.s; root.querySelectorAll("#sc button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
     root.querySelectorAll("input[type=range]").forEach((e) => e.addEventListener("input", draw));
     $("#reset").addEventListener("click", () => { root.querySelectorAll("input[type=range]").forEach((e) => (e.value = e.defaultValue)); sc = "port"; root.querySelectorAll("#sc button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.s === "port")); draw(); });
+    // ---- surge survivability calculator ----
+    const P5 = new Plot($("#c5"), { pad: { l: 52, b: 34 } });
+    function survDraw() {
+      const d = 100, D = +$("#sD").value, T = +$("#sT").value, P = +$("#sP").value, W = +$("#sW").value, L1 = +$("#sL1").value, L2 = +$("#sL2").value, sc = +$("#sS").value / 100;
+      $("#sDV").textContent = D + " a week"; $("#sTV").textContent = T + (T === 1 ? " week" : " weeks"); $("#sPV").textContent = P + " a week"; $("#sWV").textContent = W + " a week";
+      $("#sL1V").textContent = L1 + (L1 === 1 ? " week" : " weeks"); $("#sL2V").textContent = L2 + (L2 === 1 ? " week" : " weeks"); $("#sSV").textContent = Math.round(sc * 100) + "% of the need";
+      const r = Math.min(W, D), store = Math.min(T, L2) * (D - d) + Math.max(0, T - L2) * (D - r);
+      let run = 0, wh = 0; for (let k = 1; k <= Math.max(0, T - L2); k++) { run = Math.max(0, run + r - (k <= L1 ? d : P)); wh = Math.max(wh, run); }
+      const tot = store + wh, rebuild = P > d ? tot / (P - d) : Infinity;
+      // week-by-week simulation with the stock you hold
+      let S = sc * store, Wh = sc * wh; const p1 = Array(L1).fill(d), p2 = Array(L2).fill(d);
+      const xs = [0], ss = [S], ws = [Wh], lost = [0]; let firstOut = 0;
+      for (let t = 1; t <= T; t++) {
+        p1.push(P); Wh += p1.shift();
+        const disp = Math.min(W, Wh); Wh -= disp; p2.push(disp); S += p2.shift();
+        const sold = Math.min(D, S), ls = D - sold; S -= sold;
+        if (ls > 0.5 && !firstOut) firstOut = t;
+        xs.push(t); ss.push(S); ws.push(Wh); lost.push(ls);
+      }
+      const totLost = lost.reduce((a, b) => a + b, 0);
+      $("#sro").innerHTML = `<div class="ro"><b>Store stock needed</b><span class="num">${fmt(store, 0)} (${fmt(store / d, 1)} wks)</span></div>
+        <div class="ro"><b>Warehouse stock needed</b><span class="num">${fmt(wh, 0)} (${fmt(wh / d, 1)} wks)</span></div>
+        <div class="ro"><b>Weeks to rebuild after</b><span class="num">${isFinite(rebuild) ? fmt(rebuild, 1) : "never (no spare capacity)"}</span></div>
+        <div class="ro"><b>With the stock you hold</b><span class="pill ${firstOut ? "bad" : "ok"}">${firstOut ? `runs out in week ${firstOut}: survives ${firstOut - 1} of ${T}` : `survives all ${T} weeks`}</span></div>`;
+      P5.resize(); P5.x = [0, T]; P5.y = [0, Math.max(1, ...ss, ...ws, ...lost) * 1.1]; P5.clear();
+      P5.axes({ xLabel: "week of the surge", yLabel: "units", xTicks: xs.filter((x) => T <= 10 || x % 2 === 0) });
+      const g = P5.ctx, bw = Math.min(18, (P5.sx(1) - P5.sx(0)) * 0.5);
+      lost.forEach((v, t) => { if (v > 0) { g.fillStyle = css("--bad"); g.globalAlpha = 0.7; g.fillRect(P5.sx(t) - bw / 2, P5.sy(v), bw, P5.sy(0) - P5.sy(v)); g.globalAlpha = 1; } });
+      P5.path(xs, ws, css("--violet"), 2.4); P5.path(xs, ss, css("--accent"), 2.4);
+      xs.forEach((x, i) => { P5.dot(x, ss[i], 3, css("--accent")); P5.dot(x, ws[i], 3, css("--violet")); });
+      $("#c5Cap").textContent = `The store needs ${fmt(store, 0)} because ${L2 ? `for the first ${Math.min(T, L2)} week${Math.min(T, L2) === 1 ? "" : "s"} only the normal flow arrives` : "extra goods arrive at once"}${D > r && T > L2 ? `, and after that the warehouse can only send ${r} a week against demand of ${D}` : ""}. ` +
+        (totLost > 0 ? `With ${Math.round(sc * 100)}% of the needed stock, ${fmt(totLost, 0)} units of demand go unserved.` : `With this stock, no sales are lost.`);
+    }
+    ["#sD", "#sT", "#sP", "#sW", "#sL1", "#sL2", "#sS"].forEach((id) => $(id).addEventListener("input", survDraw));
+    $("#reset").addEventListener("click", survDraw);
+    survDraw();
+
     draw();
-    return watch([$("#c1"), $("#c2")], draw);
+    return watch([$("#c1"), $("#c2"), $("#c5")], () => { draw(); survDraw(); });
   },
 });

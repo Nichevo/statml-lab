@@ -8,6 +8,7 @@ Lab.register({
     ["The fitted lift is 3.8 units per % of discount, and the post-promo dip is −45. You run a 20% promotion. What's the net gain over the two weeks?", "Promo week: 3.8 × 20 = +76. Following week: −45. Net +31 units: less than half the headline lift."],
     ["Product B's fitted coefficient on A's promotion is −30. A's lift is +80. What share of A's lift came from B?", "30 / 80 = 37.5%. That's cannibalization: the category only gained about 50 units, not 80."],
     ["Why does exponential smoothing do badly in the weeks after a promotion?", "It treats the spike as a change in level and raises its forecast, just as the post-promo dip arrives. Then it overreacts again on the way down."],
+    ["Past promotions ran from 10% to 30% off. The model forecasts a 45% promotion. How far should you trust it?", "Not much. 45% is outside the range the model learned from, so it is extending a line into the unknown. Real lift often levels off or behaves differently at deep discounts. Check it against past deep promotions or test it small first."],
     ["What's needed for a regression to estimate promo lift reliably?", "Enough past promotions, at varied discount depths, and recorded accurately. If every promotion was 20%, the model can't tell how lift changes with depth."],
   ],
   diy: {
@@ -18,12 +19,14 @@ Lab.register({
       ["LINEST returns coefficients in reverse order: the last x first, the intercept last.", "=INDEX(LINEST(B2:B157,J2:O157),1,3)   (discount coefficient)"],
       ["Baseline (no promo) and promo uplift for a week.", "=intercept+b_week*C2+b_sin*G2+b_cos*H2+b_hol*F2\n=b_disc*D2"],
       ["Net promo effect = uplift + the after-promo dip.", "=b_disc*discount+b_after"],
+      ["Flag a planned discount (in D160) that is outside the range the model learned from.", "=IF(OR(D160>MAX(D2:D157),D160<MIN(D2:D157)),\"outside past range: treat as a guess\",\"ok\")"],
     ],
   },
   deeper: [
     ["FPP3 chapter 7: Time series regression models", "https://otexts.com/fpp3/regression.html", "regression with trend, seasonal dummies and predictors"],
     ["FPP3 §7.4: Useful predictors (dummies, interventions)", "https://otexts.com/fpp3/useful-predictors.html", "how to code promotions, holidays and lags"],
     ["FPP3 chapter 10: Dynamic regression", "https://otexts.com/fpp3/dynamic.html", "regression with ARIMA errors"],
+    ["Pan, Selvam, Mahoney et al. (2026), CovNovBench: a benchmark for evaluating time series foundation models under covariate novelty, arXiv 2611.33732", "https://arxiv.org/abs/2611.33732", "no model stayed reliable when future drivers went beyond past ranges"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="30" y="6" width="12" height="52" fill="currentColor" fill-opacity=".15" stroke="none"/><rect x="66" y="6" width="12" height="52" fill="currentColor" fill-opacity=".15" stroke="none"/><path d="M4 40 L16 38 L28 40 L36 12 L46 48 L56 40 L64 39 L72 16 L82 46 L92 40"/></svg>`,
 
@@ -56,6 +59,7 @@ Lab.register({
           <div class="ctrl"><label for="dp">Post-promo dip <output id="dpV"></output></label><input type="range" id="dp" min="0" max="100" step="1" value="40"></div>
           <div class="ctrl"><label for="cn">Cannibalization of B <output id="cnV"></output></label><input type="range" id="cn" min="0" max="0.8" step="0.05" value="0.35"></div>
           <div class="ctrl"><label for="nz">Noise (SD) <output id="nzV"></output></label><input type="range" id="nz" min="0" max="40" step="1" value="15"></div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="sat"> Lift levels off above 25% off</label>
         </div>
         <div class="ctrl"><label for="dd">Discount for promotions you add <output id="ddV"></output></label><input type="range" id="dd" min="5" max="40" step="5" value="20"></div>
         <div class="readouts" id="ro"></div>
@@ -77,12 +81,23 @@ Lab.register({
           </ul>
         </section>
         <section>
+          <h2>"What if" beyond anything you've tried</h2>
+          <p>A model with drivers is often used for "what if" questions: what if we cut the price further than ever before, or run a deeper promotion? That is exactly where it is least reliable. The model has only seen the range of drivers in the history, and outside that range it simply extends the pattern it found, usually as a straight line.</p>
+          <p>A 2026 benchmark (CovNovBench) tested this on 88,476 series and six pre-trained forecasting models, with future drivers deliberately outside anything in the history. No model was consistently reliable, and point errors almost always rose. Fancier models don't fix it.</p>
+          <ul>
+            <li>Before trusting a "what if" forecast, check each planned driver against its past range. Flag anything outside it.</li>
+            <li>Keep a simple sanity check, such as the lift from your deepest past promotions, and compare.</li>
+            <li>If you must go beyond past experience, run a small test first (see <a href="#ab-power">A/B tests</a>) rather than relying on the model.</li>
+          </ul>
+        </section>
+        <section>
           <h2>Try this</h2>
           <ol>
             <li>Click three or four future weeks to plan promotions. The regression forecast jumps in those weeks and dips after; smoothing doesn't move. Compare the MAPE.</li>
             <li>Set the post-promo dip to 100. The net value of a promotion shrinks, and the incremental volume can turn negative.</li>
             <li>Raise noise to 40. The coefficient standard errors widen; the estimates get less trustworthy.</li>
             <li>Set lift to 0. With no real effect, the fitted lift should land near 0 within its standard error.</li>
+            <li>Tick "Lift levels off above 25% off" and set the discount for added promotions to 40%. The past promotions only went to 30%, so the model can't see the levelling off. It keeps drawing a straight line and over-forecasts the promotion weeks. The warning under the readouts flags it.</li>
           </ol>
           <p>Compare <a href="#forecast-value-added">FVA</a>: here the "planner knows about promos" step is built into the model.</p>
         </section>`,
@@ -114,7 +129,8 @@ Lab.register({
 
     function compute() {
       const lf = +$("#lf").value, dp = +$("#dp").value, cn = +$("#cn").value, nz = +$("#nz").value;
-      const truthA = (t) => { const x = row(t); return 200 + 0.4 * t + 25 * x[2] + 10 * x[3] + lf * x[4] - dp * x[5] + 60 * x[6]; };
+      const sat = $("#sat").checked, eff = (d) => (sat && d > 25 ? 25 + 0.3 * (d - 25) : d);
+      const truthA = (t) => { const x = row(t); return 200 + 0.4 * t + 25 * x[2] + 10 * x[3] + lf * eff(x[4]) - dp * x[5] + 60 * x[6]; };
       const A = Array.from({ length: N }, (_, t) => Math.max(0, truthA(t) + nz * noiseA[t]));
       const B = Array.from({ length: N }, (_, t) => Math.max(0, 150 + 0.2 * t + 15 * Math.sin((2 * Math.PI * t) / 52) - cn * lf * disc[t] + 0.6 * nz * noiseB[t]));
       const X = Array.from({ length: HIST }, (_, t) => row(t));
@@ -182,6 +198,10 @@ Lab.register({
         <div class="ro"><b>MAPE, regression</b><span class="pill ${mReg <= mSes ? "ok" : "idle"}">${mReg.toFixed(1)}%</span></div>
         <div class="ro"><b>MAPE, smoothing</b><span class="pill ${mSes < mReg ? "ok" : "idle"}">${mSes.toFixed(1)}%</span></div>
         <div class="ro"><b>Past promotions to learn from</b><span class="num">${disc.slice(0, HIST).filter(Boolean).length}</span></div>`;
+      const maxPast = Math.max(...disc.slice(0, HIST)), maxFut = Math.max(...disc.slice(HIST));
+      $("#ro").innerHTML += maxFut > maxPast
+        ? `<div class="ro"><b>Deepest past promotion</b><span class="pill warn">${maxPast}% off</span></div><p class="hint" style="margin:2px 0 0;color:var(--warm)">Planned ${maxFut}% is deeper than any past promotion. The model is extending a straight line beyond its data, so treat this forecast as a guess.</p>`
+        : `<div class="ro"><b>Deepest past promotion</b><span class="num">${maxPast}% off</span></div>`;
     }
 
     pA.c.addEventListener("click", (e) => {
@@ -192,6 +212,7 @@ Lab.register({
     pA.c.addEventListener("pointermove", (e) => { const r = pA.c.getBoundingClientRect(), t = Math.round(pA.ix(e.clientX - r.left)); pA.c.style.cursor = t >= HIST && t < N ? "pointer" : "default"; });
     const rerun = () => { compute(); draw(); };
     ["#lf", "#dp", "#cn", "#nz"].forEach((s) => $(s).addEventListener("input", rerun));
+    $("#sat").addEventListener("change", rerun);
     $("#dd").addEventListener("input", () => { for (let t = HIST; t < N; t++) if (disc[t]) disc[t] = +$("#dd").value; rerun(); });
     $("#clr").addEventListener("click", () => { for (let t = HIST; t < N; t++) disc[t] = 0; rerun(); });
     $("#newd").addEventListener("click", () => { seed++; makeHistory(); rerun(); });

@@ -8,6 +8,7 @@ Lab.register({
     ["Statistical forecast WAPE 28%, after planner overrides 31%. What's the FVA of the override?", "28 − 31 = −3 points. The override made the forecast worse on average; it removed value."],
     ["What should the first step in an FVA analysis be compared with?", "A naive forecast (last period's actual, or same period last year). If the statistical model can't beat naive, the process is starting from negative value."],
     ["Overrides are positive FVA on average but negative on most items. How?", "A few large, well-informed overrides (a known promotion, a lost customer) add a lot, while many small tweaks add noise. Track FVA by override size and reason, and consider a threshold for small changes."],
+    ["An automatic rule picks between the base forecast, a higher and lower value and a bias-corrected one, using whichever scored best over the last 6 months. Why add a 'peak guard'?", "In seasonal peaks, under-forecasting costs lost sales, and a recent quiet spell can make the low option look best just before the peak. The guard stops the rule picking the low option in peak months."],
     ["Why look at bias as well as accuracy in FVA?", "Sales input often adds optimism: forecasts drift upwards. Accuracy may change little while bias grows, which drives excess stock."],
   ],
   diy: {
@@ -19,11 +20,16 @@ Lab.register({
       ["FVA of each step = previous step's WAPE − this step's WAPE (positive = improvement). Put the WAPEs in G55:J55.", "H56: =G55-H55   (fill right)"],
       ["Bias of each step (positive = over-forecast).", "=SUM(D3:D53-$B$3:$B$53)/SUM($B$3:$B$53)"],
       ["Share of periods where a step improved on the one before.", "=SUMPRODUCT(--(H3:H53<G3:G53))/COUNT(H3:H53)"],
+      ["Rule-based adjustment: candidates next to the base forecast D. Higher (P75) and lower (P25) values use the recent error spread in K1; bias-corrected scales by recent actual ÷ forecast.", "L9: =D9+0.674*$K$1   M9: =D9-0.674*$K$1   N9: =D9*SUM(B3:B8)/SUM(D3:D8)"],
+      ["Score each candidate on the 6 months before this one (base shown; repeat for L, M, N in Q, R, S). Start from row 15 so every candidate has 6 months of history.", "P15: =SUMPRODUCT(ABS(B9:B14-D9:D14))/6"],
+      ["Pick the candidate with the lowest recent score, and write down which one and why.", "T15: =CHOOSE(MATCH(MIN(P15:S15),P15:S15,0),\"base\",\"higher\",\"lower\",\"bias-corrected\")   U15: =CHOOSE(MATCH(MIN(P15:S15),P15:S15,0),D15,L15,M15,N15)"],
+      ["Judge the rule like any other step: its WAPE against the base forecast's.", "=SUMPRODUCT(ABS(B15:B53-U15:U53))/SUM(B15:B53)"],
     ],
   },
   deeper: [
     ["Fildes, Goodwin, Lawrence & Nikolopoulos (2009), Effective forecasting and judgmental adjustments, IJF 25(1)", "https://doi.org/10.1016/j.ijforecast.2008.11.010", "evidence from 60,000 forecasts: large overrides help, small ones hurt"],
     ["Fildes & Goodwin (2007), Against your better judgment? How organizations can improve their use of management judgment in forecasting, Interfaces 37(6)", "https://doi.org/10.1287/inte.1070.0309", "practical guidance on overrides"],
+    ["Verma (2026), Forecast value add: reward-based action selection over probabilistic demand forecasts, arXiv 2611.12116", "https://arxiv.org/abs/2611.12116", "picks among values the forecast already gives, based on what scored best in similar past periods"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><g fill="currentColor"><rect x="8" y="8" width="70" height="9" opacity=".35"/><rect x="8" y="22" width="48" height="9" opacity=".6"/><rect x="8" y="36" width="40" height="9"/><rect x="8" y="50" width="54" height="9" opacity=".6"/></g><path d="M78 12 L56 26 M56 26 L48 40 M48 40 L62 54"/></svg>`,
 
@@ -53,6 +59,17 @@ Lab.register({
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 10px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Month by month, worked out</h4>
           <div style="overflow-x:auto"><table id="mon" style="width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums;font-family:var(--font-mono)"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 10px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Let history pick the adjustment</h4>
+          <p class="hint" style="margin:0 0 8px">Same product with the promotions taken out, but here demand grows faster this year than before, so the statistical forecast lags behind. Each month a rule picks one of four values from the statistical forecast: the base, a higher value (P75), a lower value (P25) or a bias-corrected value. It picks whichever had the smallest error over the previous <output id="lbV"></output> months without a promotion, and logs why.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end">
+            <div class="ctrl" style="margin:0;min-width:200px"><label for="lb">Months looked back <output id="lbV2"></output></label><input type="range" id="lb" min="2" max="12" step="1" value="6"></div>
+            <div class="ctrl" style="margin:0;min-width:200px"><label for="gr">Extra growth this year <output id="grV"></output></label><input type="range" id="gr" min="0" max="8" step="1" value="6"></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="pg" checked> Peak guard: never pick the lower value in peak months</label>
+          </div>
+          <div class="readouts" id="rro" style="margin:10px 0"></div>
+          <div style="overflow-x:auto"><table id="rule" style="width:100%;min-width:620px;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums"></table></div>
         </div>`,
       panel: `
         <div class="ctrl">
@@ -93,7 +110,20 @@ Lab.register({
             <li>Raise tinkering to 20. Small random tweaks feel productive but add error.</li>
             <li>Set sales optimism to 0. The consensus step now adds nothing, so FVA is about zero. A step that adds nothing is still worth questioning, because it costs time.</li>
             <li>Drag a single promo month's planner forecast to match the actual. See how much one good call is worth.</li>
+            <li>In "Let history pick the adjustment", press "New year of data" a few times. With demand growing faster than the model expects, the rule usually beats the base forecast, mostly by picking the higher or bias-corrected value. Now set extra growth to 0: the base forecast is already right on average, so the rule just chases noise and its FVA turns negative. That is exactly why every adjustment should be tested against history.</li>
           </ol>
+        </section>
+        <section>
+          <h2>Letting history pick the adjustment</h2>
+          <p>A forecasting system often produces more than one number: the forecast itself, upper and lower values, quantiles, a bias-corrected version. Instead of a person choosing which to use, a rule can choose. For each month it asks which of those values would have scored best over recent similar periods, picks that one, and records the reason. That is FVA turned into an automatic rule: an adjustment is only used if it has earned its place against history.</p>
+          <ul>
+            <li>The rule can only choose values the forecast already has, so it can't invent a wild number.</li>
+            <li>A guard for seasonal peaks stops it choosing the low value just before a peak, where running short costs most.</li>
+            <li>The log of what was picked and why makes every adjustment auditable, unlike most manual overrides.</li>
+            <li>It only helps when the base forecast is off in a way that persists, such as lagging a trend or a steady bias. If the base forecast is already right on average, switching between values just adds noise.</li>
+            <li>It doesn't know about promotions, launches or lost customers. Well-informed planner overrides for those still add value on top.</li>
+          </ul>
+          <p>A 2026 paper (Verma, "Forecast Value Add: Reward-Based Action Selection") describes a rule like this in more detail. The author reports that across five retail and consumer-goods deployments over nine months it cut average WMAPE by 6.3% compared with the ML forecast and by 18.7% compared with statistical forecasts. Those are the author's own figures and have not yet been checked independently. The rule on this page is a simplified version of the idea.</p>
         </section>
         <section>
           <h2>Using FVA well</h2>
@@ -131,6 +161,50 @@ Lab.register({
         L = a * (series[t] / idx[t % 12]) + (1 - a) * L;
       }
       return out;
+    }
+
+    // full one-step statistical forecast for every month after the first (history + evaluation)
+    function statAll(series) {
+      const mean = hist.reduce((a, b) => a + b, 0) / H, idx = [];
+      for (let m = 0; m < 12; m++) idx.push((hist[m] + hist[m + 12]) / 2 / mean);
+      let L = hist[0] / idx[0];
+      const out = [NaN];
+      for (let t = 1; t < H + E; t++) { out.push(L * idx[t % 12]); L = 0.3 * (series[t] / idx[t % 12]) + 0.7 * L; }
+      return { f: out, idx };
+    }
+
+    function ruleDraw() {
+      const lb = +$("#lb").value, guard = $("#pg").checked, gr = +$("#gr").value;
+      const act2 = act.map((a, i) => Math.round(a - (PROMO.has(i) ? 70 : 0) + gr * (i + 1))), series = hist.concat(act2), { f, idx } = statAll(series);
+      $("#grV").textContent = "+" + gr + " a month";
+      $("#lbV").textContent = lb; $("#lbV2").textContent = lb;
+      const C = ["Base", "Higher (P75)", "Lower (P25)", "Bias-corrected"];
+      const cand = (t) => {
+        const e = [], ok = (s) => !(s >= H && PROMO.has(s - H)); for (let s = Math.max(1, t - 12); s < t; s++) if (ok(s)) e.push(series[s] - f[s]);
+        const sd = Math.sqrt(e.reduce((a, v) => a + v * v, 0) / e.length);
+        let sa = 0, sf = 0; for (let s = Math.max(1, t - lb); s < t; s++) if (ok(s)) { sa += series[s]; sf += f[s]; }
+        return [f[t], f[t] + 0.674 * sd, f[t] - 0.674 * sd, f[t] * (sa / sf)];
+      };
+      const C2 = []; for (let t = 1; t < H + E; t++) C2[t] = cand(t);
+      let eB = 0, eR = 0, sA = 0; const counts = [0, 0, 0, 0], rows = [];
+      for (let i = 0; i < E; i++) {
+        const t = H + i, peak = idx[t % 12] > 1.1, sc = [0, 0, 0, 0];
+        // similar past periods: the last lb months without a promotion (promo spikes are the planner's job)
+        const sim = []; for (let s = t - 1; s >= 1 && sim.length < lb; s--) if (!(s >= H && PROMO.has(s - H))) sim.push(s);
+        sim.forEach((s) => C2[s].forEach((v, k) => (sc[k] += Math.abs(series[s] - v) / sim.length)));
+        const allowed = [0, 1, 2, 3].filter((k) => !(guard && peak && k === 2));
+        const pick = allowed.reduce((b, k) => (sc[k] < sc[b] ? k : b), allowed[0]);
+        counts[pick]++;
+        const v = C2[t][pick], base = C2[t][0], a = act2[i];
+        eB += Math.abs(a - base); eR += Math.abs(a - v); sA += a;
+        const why = pick === 0 ? `base had the lowest recent error (${fmt(sc[0], 2)})` : `recent error ${fmt(sc[pick], 2)} vs ${fmt(sc[0], 2)} for base`;
+        const better = Math.abs(a - v) < Math.abs(a - base) - 0.5, worse = Math.abs(a - v) > Math.abs(a - base) + 0.5;
+        rows.push(`<tr><td style="padding:4px 6px;border-bottom:1px solid var(--grid)">${MON[i]}${peak ? ` <span class="pill idle">peak</span>` : ""}</td><td style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--grid);font-family:var(--font-mono)">${a}</td><td style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--grid);font-family:var(--font-mono)">${Math.round(base)}</td><td style="padding:4px 6px;border-bottom:1px solid var(--grid)"><b>${C[pick]}</b> <span style="font-family:var(--font-mono)">${Math.round(v)}</span></td><td style="padding:4px 6px;border-bottom:1px solid var(--grid);color:var(--muted)">${why}${guard && peak && sc[2] < sc[pick] ? "; guard blocked the lower value" : ""}</td><td style="padding:4px 6px;border-bottom:1px solid var(--grid)">${better ? `<span style="color:var(--good)">better</span>` : worse ? `<span style="color:var(--bad)">worse</span>` : `<span style="color:var(--muted)">same</span>`}</td></tr>`);
+      }
+      const hd = (t, r) => `<th style="text-align:${r ? "right" : "left"};padding:4px 6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">${t}</th>`;
+      $("#rule").innerHTML = `<tr>${hd("month")}${hd("actual", 1)}${hd("base", 1)}${hd("rule's pick")}${hd("logged reason")}${hd("vs base")}</tr>` + rows.join("");
+      const wB = (eB / sA) * 100, wR = (eR / sA) * 100, fv = wB - wR;
+      $("#rro").innerHTML = `<div class="ro"><b>Base WAPE</b><span class="num">${wB.toFixed(1)}%</span></div><div class="ro"><b>Rule WAPE</b><span class="num">${wR.toFixed(1)}%</span></div><div class="ro"><b>FVA of the rule</b><span class="pill ${fv > 0.05 ? "ok" : fv < -0.05 ? "bad" : "idle"}">${fv > 0 ? "+" : ""}${fv.toFixed(1)} pts</span></div><div class="ro"><b>Picks</b><span>${C.map((c, k) => `${c.split(" ")[0]} ${counts[k]}`).join(", ")}</span></div>`;
     }
 
     function rebuild() {
@@ -221,9 +295,12 @@ Lab.register({
     ["#ins", "#pb", "#tk", "#sb"].forEach((s) => $(s).addEventListener("input", () => { rebuild(); draw(); }));
     $("#met").addEventListener("change", draw);
     $("#reset").addEventListener("click", () => { rebuild(); draw(); });
-    $("#newd").addEventListener("click", () => { seed++; makeData(); rebuild(); draw(); });
+    $("#newd").addEventListener("click", () => { seed++; makeData(); rebuild(); draw(); ruleDraw(); });
+    $("#lb").addEventListener("input", ruleDraw);
+    $("#gr").addEventListener("input", ruleDraw);
+    $("#pg").addEventListener("change", ruleDraw);
 
-    makeData(); rebuild(); draw();
+    makeData(); rebuild(); draw(); ruleDraw();
     return watch([plot.c], (resized) => { if (resized) plot.resize(); draw(); });
   },
 });
