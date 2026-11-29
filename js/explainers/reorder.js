@@ -10,6 +10,7 @@ Lab.register({
     ["You double the order quantity Q. What happens to safety stock?", "Nothing. Safety stock depends on the variability of demand over the lead time and the service target, not on Q. A bigger Q means fewer cycles, so fewer chances to stock out, so the fill rate rises a little."],
     ["Why does EOQ use a square root, and what does that mean if order costs fall by 75%?", "Total cost = ordering cost (falls as Q grows) + holding cost (rises with Q). Their balance point is √(2DK/h). If K drops to a quarter, EOQ halves: order twice as often in half the size."],
     ["Going from 95% to 99% cycle service level raises z from 1.645 to 2.326. By how much does safety stock grow?", "2.326 / 1.645 ≈ 1.41, so 41% more safety stock for 4 more points of service. Each extra point of service costs more than the last."],
+    ["You set safety stock with the textbook formula for 95%, a 4-week lead time and a mean estimated from 8 weeks of history. Roughly what service do you get, and why?", "About 91%. The mean is itself a forecast with error σ/√8, and that error is repeated over all 4 weeks of the lead time, so the real lead-time uncertainty is σ√(4 + 16/8) = σ√6, not σ√4. z = 1.645 × √4/√6 ≈ 1.34, and Φ(1.34) ≈ 91%."],
     ["Lead time is 10 days on average but varies with an SD of 3 days. Which term in the safety stock formula captures that, and why can it dominate?", "The d² × σ_L² term. A 3-day delay at 40 a day is 120 units of extra demand to cover. That often outweighs the day-to-day demand noise."],
   ],
   diy: {
@@ -19,6 +20,7 @@ Lab.register({
       ["Safety stock and reorder point.", "H10: =NORM.S.INV(H5)*H9\nH11: =H1*H3+H10"],
       ["Order quantity.", "=SQRT(2*H6*H7/H8)"],
       ["Periodic review (R days): order-up-to level.", "=H1*(R+H3)+NORM.S.INV(H5)*SQRT((R+H3)*H2^2+H1^2*H4^2)"],
+      ["If the mean is a moving average of n periods, widen the lead-time SD to include the forecast error (Prak, Teunter & Syntetos 2017). L and n in periods, σ the per-period SD.", "σ_LT corrected: =σ*SQRT(L+L^2/n)\nService you really get with the textbook formula: =NORM.S.DIST(NORM.S.INV(target)/SQRT(1+L/n),TRUE)"],
       ["Simulate: stock each day, place an order when position ≤ s.", "on_hand: =prev+arrivals-demand\norder: =IF(position<=$H$11,Q,0)"],
     ],
   },
@@ -26,11 +28,13 @@ Lab.register({
     ["Economic order quantity — Wikipedia", "https://en.wikipedia.org/wiki/Economic_order_quantity", "the derivation and its assumptions"],
     ["Safety stock formulas", "https://en.wikipedia.org/wiki/Safety_stock", "the variants for demand and lead-time uncertainty"],
     ["Forecasting: Principles and Practice (3rd ed.)", "https://otexts.com/fpp3/", "free textbook by Hyndman & Athanasopoulos; the forecasts that feed these formulas"],
+    ["Prak, Teunter & Syntetos (2017): On the calculation of safety stocks when demand is forecasted", "https://doi.org/10.1016/j.ejor.2016.06.035", "why the textbook formula under-delivers when the mean is estimated, with corrected formulas"],
+    ["Snyder, Koehler & Ord (2002): Forecasting for inventory control with exponential smoothing", "https://doi.org/10.1016/S0169-2070(01)00109-1", "getting the whole lead-time demand distribution from the forecasting model"],
     ["MIT OpenCourseWare: Introduction to Operations Management", "https://ocw.mit.edu/courses/15-760b-introduction-to-operations-management-spring-2004/", "free lecture notes covering inventory models"],
   ],
 
   mount(root) {
-    const { Plot, watch, rng, fmt, css, qnorm } = Lab;
+    const { Plot, watch, rng, fmt, css, qnorm, pnorm } = Lab;
     const SHOW = 180, YEARS = 5;
 
     root.innerHTML = Lab.page(this, {
@@ -58,6 +62,22 @@ Lab.register({
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 10px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Worked out with your numbers</h4>
           <div id="work" style="font-family:var(--font-mono);font-size:.84rem;line-height:1.9;overflow-x:auto"></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">When the average is itself a forecast</h4>
+          <p class="hint" style="margin:0 0 10px">The formula above assumes you <i>know</i> average demand. In practice it is a forecast from the last n weeks, and that forecast is also wrong. Below, 6,000 simulated items for each history length with normal weekly demand (mean 100, SD 25) estimate their mean and SD from n weeks of history, then set stock to cover a lead time of L weeks.</p>
+          <canvas id="fcs" aria-label="Achieved service level against weeks of history" style="width:100%;height:240px"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--bad)"></i>Textbook formula</span>
+            <span><i style="background:var(--good)"></i>Corrected formula</span>
+            <span><i style="background:var(--muted)"></i>Target</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px;margin-top:8px">
+            <div class="ctrl"><label for="fn">Weeks of history n <output id="fnV"></output></label><input type="range" id="fn" min="3" max="52" step="1" value="8"></div>
+            <div class="ctrl"><label for="fL">Lead time L <output id="fLV"></output></label><input type="range" id="fL" min="1" max="12" step="1" value="4"></div>
+            <div class="ctrl"><label for="fz">Target cycle service <output id="fzV"></output></label><input type="range" id="fz" min="80" max="99.5" step="0.5" value="95"></div>
+          </div>
+          <div id="fwork" style="font-family:var(--font-mono);font-size:.84rem;line-height:1.9;overflow-x:auto;margin-top:6px"></div>
         </div>`,
       panel: `
         <div class="ctrl"><label>Policy</label>
@@ -96,6 +116,13 @@ Lab.register({
           </ul>
           <p>Customers feel the fill rate; the textbook formula sets the CSL. When a business says "98% service", always ask which one.</p>
           <p><b>Why the simulated CSL lands a bit below target:</b> stock is checked once a day, so the order usually fires a little <i>below</i> the reorder point, after a day's demand has already pushed past it. That "undershoot" eats into the safety stock. It matters most at low targets and with big daily demand relative to lead-time demand. Real systems either check more often or add about half a day's demand to the reorder point.</p>
+        </section>
+        <section>
+          <h2>The forecast is also uncertain</h2>
+          <p>The textbook safety stock covers the noise in demand around its true average. But the average itself is a forecast, here a moving average of the last n weeks, and it is wrong by about σ/√n. Over a lead time of L weeks that error is multiplied by L, so the uncertainty you really face is</p>
+          <div class="eq">σ<sub>LT</sub> = σ × √(L + L² / n)  rather than  σ × √L</div>
+          <p>With the textbook formula, the service you actually get is about Φ(z / √(1 + L/n)). For a 95% target, a 4-week lead time and 8 weeks of history, that is Φ(1.645 / √1.5) ≈ <b>91%</b>. Short histories and long lead times make the gap worse. Estimating σ from the same short history costs a little more, which is why even the corrected line in the simulation sits slightly under target.</p>
+          <p>This is the result of Prak, Teunter and Syntetos (2017). In practice: if your achieved service keeps landing below target, check whether the safety stock uses the forecast error over the whole lead time, not one-period demand noise. Measuring σ from <a href="#lead-time-error">lead-time forecast errors</a> builds this in automatically.</p>
         </section>
         <section>
           <h2>Periodic review (R, S)</h2>
@@ -232,6 +259,53 @@ Lab.register({
       $("#work").innerHTML = lines.map((l) => `<div style="padding-left:2ch;text-indent:-2ch">${l}</div>`).join("");
     }
 
+    // ----- "the average is a forecast": Monte Carlo over history length n
+    const pF = new Plot($("#fcs"), { x: [3, 52], y: [0.7, 1], pad: { l: 48 } });
+    let fcsCache = null;
+    // For each n, store t = (lead-time demand − L × m̂) / (ŝ √L) for 6,000 simulated items, sorted.
+    // Textbook formula covers the item when t ≤ z; corrected when t ≤ z √(1 + L/n). Cached per L so the target slider is instant.
+    function fcsSim(L, z) {
+      if (!fcsCache || fcsCache.L !== L) {
+        const mu = 100, sg = 25, REP = 6000, T = [];
+        for (let n = 3; n <= 52; n++) {
+          const r = rng(1000 + n * 31 + L), t = new Float64Array(REP);
+          for (let k = 0; k < REP; k++) {
+            let s1 = 0, s2 = 0;
+            for (let i = 0; i < n; i++) { const x = mu + sg * r.normal(); s1 += x; s2 += x * x; }
+            const m = s1 / n, sd = Math.sqrt(Math.max(1e-9, (s2 - n * m * m) / (n - 1)));
+            t[k] = (L * mu + Math.sqrt(L) * sg * r.normal() - L * m) / (sd * Math.sqrt(L));
+          }
+          T.push(t.sort());
+        }
+        fcsCache = { L, T };
+      }
+      const share = (t, c) => { let lo = 0, hi = t.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (t[mid] <= c) lo = mid + 1; else hi = mid; } return lo / t.length; };
+      return { naive: fcsCache.T.map((t) => share(t, z)), corr: fcsCache.T.map((t, i) => share(t, z * Math.sqrt(1 + L / (i + 3)))) };
+    }
+    function drawF() {
+      const n = +$("#fn").value, L = +$("#fL").value, tgt = +$("#fz").value / 100, z = qnorm(tgt);
+      $("#fnV").textContent = n + " weeks"; $("#fLV").textContent = L + (L === 1 ? " week" : " weeks"); $("#fzV").textContent = (tgt * 100).toFixed(1) + "%";
+      const S = fcsSim(L, z), ns = S.naive.map((_, i) => i + 3);
+      const lo = Math.max(0.5, Math.floor(Math.min(...S.naive) * 20) / 20 - 0.05);
+      pF.y = [lo, 1]; pF.clear();
+      pF.axes({ xLabel: "weeks of history used to estimate the mean (n)", yLabel: "service achieved", yFormat: (v) => Math.round(v * 100) + "%", yCount: 4 });
+      pF.path([3, 52], [tgt, tgt], css("--muted"), 1.5, [5, 4]);
+      pF.path(ns, S.naive, css("--bad"), 2.2);
+      pF.path(ns, S.corr, css("--good"), 2.2);
+      const i = n - 3;
+      pF.dot(n, S.naive[i], 5, css("--bad"), css("--surface"));
+      pF.dot(n, S.corr[i], 5, css("--good"), css("--surface"));
+      const theory = pnorm(z / Math.sqrt(1 + L / n)), pc = (v) => (v * 100).toFixed(1) + "%";
+      const b = (t) => `<b style="color:var(--ink)">${t}</b>`, mu = (t) => `<span style="color:var(--muted)">${t}</span>`;
+      $("#fwork").innerHTML = [
+        `textbook: σ<sub>LT</sub> = σ × √${L} = 25 × ${Math.sqrt(L).toFixed(2)} = ${b((25 * Math.sqrt(L)).toFixed(1))}`,
+        `corrected: σ<sub>LT</sub> = σ × √(L + L²/n) = 25 × √(${L} + ${L * L}/${n}) = ${b((25 * Math.sqrt(L + (L * L) / n)).toFixed(1))} ${mu(`(${(Math.sqrt(1 + L / n) * 100 - 100).toFixed(0)}% more safety stock)`)}`,
+        `service from the textbook formula ≈ Φ(${z.toFixed(3)} / √(1 + ${L}/${n})) = ${b(pc(theory))} ${mu(`simulated ${pc(S.naive[i])}, target ${pc(tgt)}`)}`,
+        `service from the corrected formula: simulated ${b(pc(S.corr[i]))} ${mu("(slightly under target because σ is also estimated from n weeks)")}`,
+      ].map((l) => `<div style="padding-left:2ch;text-indent:-2ch">${l}</div>`).join("");
+    }
+    ["#fn", "#fL", "#fz"].forEach((s) => $(s).addEventListener("input", drawF));
+
     const rerun = () => { P = params(); sim = simulate(P); draw(); };
     ["#d", "#sd", "#L", "#sL", "#csl", "#K", "#h", "#Q", "#R"].forEach((s) => $(s).addEventListener("input", rerun));
     $("#pol").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
@@ -244,7 +318,7 @@ Lab.register({
     $("#newd").addEventListener("click", () => { seed++; rerun(); });
 
     $("#Q").value = Math.round(params().eoq / 10) * 10;
-    rerun();
-    return watch([pI.c, pC.c], (resized) => { if (resized) { pI.resize(); pC.resize(); } draw(); });
+    rerun(); drawF();
+    return watch([pI.c, pC.c, pF.c], (resized) => { if (resized) { pI.resize(); pC.resize(); pF.resize(); } draw(); drawF(); });
   },
 });
