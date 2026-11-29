@@ -8,6 +8,8 @@ Lab.register({
     ["An item sells $2M a year with a CV of 0.15. Which box, and how would you plan it?", "AX: high value, steady demand. Forecast it statistically, review often, hold lean safety stock and consider automating replenishment."],
     ["An item sells $5k a year with a CV of 1.4. Which box, and what policy fits?", "CZ: low value, erratic. Don't spend planner time on it. Use a simple rule (e.g. a generous reorder point or make-to-order), Croston-type forecasts, or consider delisting."],
     ["Why is CV, not standard deviation, used for XYZ?", "SD scales with volume: a big seller has a big SD even if it's very predictable. CV = SD / mean compares variability on the same relative scale across items of any size."],
+    ["What is the difference between a functional and an innovative product, in Fisher's terms?", "Functional products (staples, spare parts, basic clothing) have steady demand, long lives and thin margins: forecast errors of around 10%. Innovative products (fashion, new tech) have short lives, fat margins and forecast errors of 40–100%. Fisher (1997) argued the first need an efficient (low-cost) supply chain and the second a responsive (fast, flexible) one."],
+    ["Why can paying more for a responsive supply chain raise profit for an innovative product?", "Its big costs are not production but mismatch: lost sales of high-margin units and markdowns on leftovers. A faster chain that can reorder in-season cuts the forecast error it has to cover, and that saving outweighs a higher unit cost. For a thin-margin, predictable product the same premium just eats the margin."],
     ["Your AZ items are high value but erratic. What do you do with them?", "They need human attention: understand why they're erratic (promotions, a few big customers, projects), collaborate with sales, and consider make-to-order or agreed lead times rather than heavy safety stock."],
   ],
   diy: {
@@ -19,17 +21,19 @@ Lab.register({
       ["XYZ class: X below 0.5, Y up to 1.0, Z above (pick cut-offs that suit your data).", "BG2: =IF(BF2<0.5,\"X\",IF(BF2<=1,\"Y\",\"Z\"))"],
       ["Combined class and a count for each of the 9 cells.", "BH2: =BE2&BG2\n=COUNTIF(BH2:BH501,\"AX\")"],
       ["Share of value in each cell.", "=SUMIF(BH2:BH501,\"AX\",B2:B501)/SUM(B2:B501)"],
+      ["Efficient vs responsive (Fisher): expected profit of one product for a supply chain with unit cost c, salvage s, price p, mean demand μ and forecast SD σ, ordering the newsvendor quantity.", "z: =NORM.S.INV((p-c)/(p-s))\nG(z): =NORM.S.DIST(z,FALSE)-z*(1-NORM.S.DIST(z,TRUE))\nprofit: =(p-s)*(μ-σ*G)-(c-s)*(μ+z*σ)"],
     ],
   },
   deeper: [
     ["ABC analysis — Wikipedia", "https://en.wikipedia.org/wiki/ABC_analysis", "the method and its Pareto roots"],
     ["Pareto principle — Wikipedia", "https://en.wikipedia.org/wiki/Pareto_principle", "the 80/20 pattern"],
+    ["Fisher (1997), What is the right supply chain for your product?, Harvard Business Review 75(2)", "https://hbr.org/1997/03/what-is-the-right-supply-chain-for-your-product", "functional vs innovative products, efficient vs responsive chains"],
     ["Coefficient of variation — Wikipedia", "https://en.wikipedia.org/wiki/Coefficient_of_variation", "the measure behind XYZ"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><g fill="currentColor"><rect x="24" y="4" width="20" height="16" opacity=".9"/><rect x="48" y="4" width="20" height="16" opacity=".6"/><rect x="72" y="4" width="20" height="16" opacity=".3"/><rect x="24" y="24" width="20" height="16" opacity=".6"/><rect x="48" y="24" width="20" height="16" opacity=".4"/><rect x="72" y="24" width="20" height="16" opacity=".2"/><rect x="24" y="44" width="20" height="16" opacity=".3"/><rect x="48" y="44" width="20" height="16" opacity=".2"/><rect x="72" y="44" width="20" height="16" opacity=".1"/></g><path d="M4 56 Q8 10 20 6"/></svg>`,
 
   mount(root) {
-    const { Plot, watch, rng, fmt, css } = Lab;
+    const { Plot, watch, rng, fmt, css, qnorm, gloss } = Lab;
     const N = 200;
     const POLICY = {
       AX: "Statistical forecast, automate, lean safety stock, review weekly.",
@@ -58,6 +62,18 @@ Lab.register({
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 10px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">The nine-box grid</h4>
           <div style="overflow-x:auto"><table id="grid" style="width:100%;border-collapse:separate;border-spacing:6px;font-size:.84rem"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Functional or innovative? Matching the supply chain</h4>
+          <p class="hint" style="margin:0 0 8px">One product, price $100, average demand 1,000 units, leftovers sold off at 30% of cost. The <b>efficient</b> chain makes it cheaply but you order once, before the season. The <b>responsive</b> chain costs more per unit but can reorder during the season, which cuts the forecast error it has to cover by 60%. Each orders the best newsvendor quantity.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px">
+            <div class="ctrl" style="margin:0"><label for="fm">Gross margin <output id="fmV"></output></label><input type="range" id="fm" min="5" max="60" step="1" value="15"></div>
+            <div class="ctrl" style="margin:0"><label for="fe">Forecast error (SD ÷ mean) <output id="feV"></output></label><input type="range" id="fe" min="5" max="100" step="1" value="10"></div>
+            <div class="ctrl" style="margin:0"><label for="fp">Extra unit cost of the responsive chain <output id="fpV"></output></label><input type="range" id="fp" min="0" max="20" step="1" value="8"></div>
+          </div>
+          <canvas id="fis" style="width:100%;height:280px;margin-top:8px" aria-label="Map of margin against forecast error showing where each supply chain earns more"></canvas>
+          <div class="readouts" id="fro" style="margin:8px 0"></div>
+          <div id="fwork" style="font-family:var(--font-mono);font-size:.82rem;line-height:1.9;overflow-x:auto"></div>
         </div>`,
       panel: `
         <div class="ctrl"><label for="a">A = top items making <output id="aV"></output> of value</label><input type="range" id="a" min="50" max="90" step="1" value="80"></div>
@@ -77,6 +93,15 @@ Lab.register({
           </ol>
           <div class="eq">CV = standard deviation of demand / mean demand</div>
           <p>The cut-offs are conventions, not laws. Adjust them to your business and look at how many items land in each box.</p>
+        </section>
+        <section>
+          <h2>Functional vs innovative products</h2>
+          <p>ABC/XYZ tells you how much attention an item deserves. Fisher (1997) asked a different question: what kind of supply chain does it need? He split products into two types:</p>
+          <ul>
+            <li><b>Functional</b>: staples people buy steadily, such as groceries, basic clothing or spare parts. Long life cycles, low margins, and forecast errors of around 10% in his examples. They need an <b>efficient</b> chain: full factories, low inventory, cheapest transport.</li>
+            <li><b>Innovative</b>: fashion, new tech, seasonal ranges. Short lives, high margins, forecast errors of 40–100% and frequent stockouts and markdowns in his examples. They need a <b>responsive</b> chain: spare capacity, buffer stock of components, fast transport, decisions made late once demand is clearer.</li>
+          </ul>
+          <p>The costly mistake is the mismatch: an innovative product run through a lean, slow, cost-focused chain. The chart under the nine-box grid shows why with a <a href="#newsvendor">newsvendor</a> calculation. At thin margins and low error, the responsive chain's extra unit cost is pure loss. At high margins and high error, lost sales and markdowns dominate, and the chain that can react earns more despite costing more per unit. In ABC/XYZ terms, many Z items (and new items) behave like innovative products, and X items like functional ones.</p>
         </section>
         <section>
           <h2>Cautions</h2>
@@ -100,6 +125,47 @@ Lab.register({
     const pP = new Plot($("#abp"), { x: [0, 100], y: [0, 100], pad: { l: 50 } });
     const pS = new Plot($("#abs"), { pad: { l: 50 } });
     let seed = 6, items = [], hover = -1;
+    const pF = new Plot($("#fis"), { x: [5, 60], y: [5, 100], pad: { l: 50 } });
+    const PRICE = 100, MU = 1000, SALV = 0.3, CUT = 0.6;
+    function chain(m, err, prem, responsive) {
+      const c = PRICE * (1 - m) * (responsive ? 1 + prem : 1), s = SALV * c, sig = err * MU * (responsive ? 1 - CUT : 1);
+      if (c >= PRICE) return { c, s, sig, cr: 0, z: -Infinity, Q: 0, sales: 0, profit: 0 };
+      const cr = (PRICE - c) / (PRICE - s), z = qnorm(cr), Q = Math.max(0, MU + z * sig), sales = MU - sig * gloss(z);
+      return { c, s, sig, cr, z, Q, sales, profit: (PRICE - s) * sales - (c - s) * Q };
+    }
+    function fisDraw() {
+      const m = +$("#fm").value / 100, err = +$("#fe").value / 100, prem = +$("#fp").value / 100;
+      $("#fmV").textContent = Math.round(m * 100) + "%"; $("#feV").textContent = Math.round(err * 100) + "%"; $("#fpV").textContent = "+" + Math.round(prem * 100) + "%";
+      pF.clear();
+      const g = pF.ctx, NX = 44, NY = 38;
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+        const mx = 5 + (55 * (i + 0.5)) / NX, ey = 5 + (95 * (j + 0.5)) / NY;
+        const win = chain(mx / 100, ey / 100, prem, true).profit > chain(mx / 100, ey / 100, prem, false).profit;
+        g.fillStyle = css(win ? "--warm" : "--accent"); g.globalAlpha = 0.16;
+        const x0 = Math.round(pF.sx(5 + (55 * i) / NX)), x1 = Math.round(pF.sx(5 + (55 * (i + 1)) / NX)), y0 = Math.round(pF.sy(5 + (95 * (j + 1)) / NY)), y1 = Math.round(pF.sy(5 + (95 * j) / NY));
+        g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
+      g.globalAlpha = 1;
+      pF.axes({ xLabel: "gross margin", yLabel: "forecast error", xFormat: (v) => v + "%", yFormat: (v) => v + "%" });
+      g.font = `600 12px ${css("--font-mono")}`; g.textAlign = "left"; g.fillStyle = css("--accent");
+      g.fillText("efficient chain earns more", pF.sx(24), pF.sy(8));
+      g.textAlign = "right"; g.fillStyle = css("--warm"); g.fillText("responsive chain earns more", pF.sx(58), pF.sy(95));
+      g.font = `11px ${css("--font-body")}`; g.fillStyle = css("--muted");
+      g.textAlign = "left"; g.fillText("typical functional product", pF.sx(6), pF.sy(18)); pF.dot(12, 10, 3, css("--muted"));
+      g.textAlign = "right"; g.fillText("typical innovative product", pF.sx(44), pF.sy(70) + 4); pF.dot(45, 70, 3, css("--muted"));
+      pF.dot(m * 100, err * 100, 7, css("--ink"), css("--surface"));
+      const E = chain(m, err, prem, false), R = chain(m, err, prem, true), best = R.profit > E.profit ? "responsive" : "efficient";
+      const type = m >= 0.2 && err >= 0.4 ? "innovative" : m <= 0.2 && err <= 0.25 ? "functional" : "in between";
+      const pct = (v) => fmt((v / (PRICE * MU)) * 100, 1) + "%";
+      $("#fro").innerHTML = `
+        <div class="ro"><b>Product looks</b><span class="num">${type}</span></div>
+        <div class="ro"><b>Profit, efficient chain</b><span class="num">$${fmt(E.profit, 0)} (${pct(E.profit)} of sales)</span></div>
+        <div class="ro"><b>Profit, responsive chain</b><span class="num">$${fmt(R.profit, 0)} (${pct(R.profit)} of sales)</span></div>
+        <div class="ro"><b>Better match</b><span class="pill ${best === "responsive" ? "warn" : "ok"}">${best}, by $${fmt(Math.abs(R.profit - E.profit), 0)}</span></div>`;
+      const b = (t) => `<b style="color:var(--ink)">${t}</b>`;
+      const row = (nm, C) => `${nm}: cost $${fmt(C.c, 2)}, σ = ${fmt(C.sig, 0)}, critical ratio ${fmt(C.cr, 3)} → order ${fmt(C.Q, 0)}, expected sales ${fmt(C.sales, 0)}, leftovers ${fmt(Math.max(0, C.Q - C.sales), 0)}, lost sales ${fmt(MU - C.sales, 0)} → profit ${b("$" + fmt(C.profit, 0))}`;
+      $("#fwork").innerHTML = [row("efficient", E), row("responsive", R), `profit = (price − salvage) × expected sales − (cost − salvage) × order; expected sales = μ − σ × G(z)`].map((l) => `<div style="padding-left:2ch;text-indent:-2ch">${l}</div>`).join("");
+    }
 
     function makeItems() {
       const r = rng(seed), sk = +$("#sk").value;
@@ -168,9 +234,10 @@ Lab.register({
       if (best !== hover) { hover = best; draw(); }
     });
     ["#a", "#b", "#x", "#y"].forEach((s) => $(s).addEventListener("input", draw));
+    ["#fm", "#fe", "#fp"].forEach((s) => $(s).addEventListener("input", fisDraw));
     $("#sk").addEventListener("input", () => { makeItems(); draw(); });
     $("#newd").addEventListener("click", () => { seed++; makeItems(); draw(); });
-    makeItems(); draw();
-    return watch([pP.c, pS.c], (resized) => { if (resized) { pP.resize(); pS.resize(); } draw(); });
+    makeItems(); draw(); fisDraw();
+    return watch([pP.c, pS.c, pF.c], (resized) => { if (resized) { pP.resize(); pS.resize(); pF.resize(); } draw(); fisDraw(); });
   },
 });

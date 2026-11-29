@@ -262,6 +262,20 @@
       ],
       p: ["Measuring the overridden forecast at a shorter lag than the statistical one", "Judging a step by a few memorable wins"],
     },
+    "planner-judgment": {
+      k: "forecast",
+      thing: "review of judgmental forecast adjustments",
+      t: "Analyse how planners adjust our statistical forecasts and design a review process that keeps the adjustments that add value and stops the ones that don't.",
+      q: ["Do you have each version of the forecast (statistical, planner, final) saved per item and period, with the lag at which it was made?", "Do planners record a reason for each override?", "Which decisions use the final forecast (production, purchasing, budgets), and what does over- vs under-forecasting cost in each?"],
+      m: [
+        "Measure each planner's implied reaction to surprises (the smoothing weight their changes imply) and compare it with the best weight for each series; flag chasing noise in stable series and slow reaction in drifting ones (Kremer et al. 2011).",
+        "Break override value down by size and direction; large downward overrides tend to help, small and upward ones tend to hurt (Fildes et al. 2009).",
+        "Track bias by planner and by direction, and check for anchoring on last year, the budget or the statistical number.",
+        "Use a relative, scale-free measure such as AvgRelMAE (Davydenko and Fildes 2013) rather than MAPE to compare across items.",
+      ],
+      p: ["Judging the model on its most visible miss rather than its record (algorithm aversion)", "Letting small routine tweaks through without a reason", "Comparing forecasts made at different lags"],
+      o: ["A one-page override policy: when to override, minimum size, reason codes, and how value will be reported"],
+    },
     backtesting: {
       k: "forecast",
       thing: "backtesting framework",
@@ -300,6 +314,20 @@
       ],
       v: ["Hold out whole promotions (not random weeks) and check uplift forecasts against them."],
       p: ["Counting all promo-week sales as uplift", "Stockouts during promotions capping measured uplift"],
+    },
+    "deep-learning-forecasting": {
+      k: "forecast",
+      thing: "deep learning vs simple baselines forecasting comparison",
+      t: "Decide whether deep learning (N-BEATS, Temporal Fusion Transformer, PatchTST or a pretrained foundation model) is worth it for our forecasts, by testing it against strong simple baselines on our own data.",
+      q: ["How many series do we forecast, how long is their history, and at what frequency and horizon?", "Which drivers are known in advance (prices, promotions, holidays, weather) and are they recorded reliably?", "Who will run and maintain the model, and what compute and retraining cadence can we support?"],
+      m: [
+        "Set up a rolling-origin backtest that mirrors how forecasts are used; score with a scaled measure such as MASE or RMSSE and with the business cost of errors.",
+        "Baselines first: seasonal naive, ETS or Theta per series, a linear model on the recent window (DLinear/NLinear, Zeng et al. 2023), and a global LightGBM model across all series.",
+        "Then the deep models: N-BEATS for univariate series, TFT when known future inputs matter, PatchTST for long horizons, and a zero-shot foundation model.",
+        "Report accuracy, bias, run time and cost side by side, by segment (fast vs slow movers, new vs mature items).",
+      ],
+      p: ["Comparing a deep model only with other deep models", "Too few series or too short a history for the model's size", "Leakage from features not known at forecast time"],
+      o: ["A one-page recommendation with the accuracy and cost table and the segments where each method wins"],
     },
     "rnn-lstm": {
       k: "forecast",
@@ -604,6 +632,20 @@
       ],
       p: ["Ordering the mean forecast", "A distribution from censored past sales"],
     },
+    "decision-focused": {
+      k: "supply",
+      thing: "decision-focused order model",
+      t: "Build a model that learns order quantities directly from features by minimising the newsvendor cost, and compare it with our current forecast-plus-safety-stock approach.",
+      q: ["What are the underage (lost margin, goodwill) and overage (waste, markdown, holding) costs per unit, and do they differ by product?", "Which features are known when the order is placed (weather forecast, day of week, promotions, events)?", "How many past days or weeks of demand do we have per product, and are any of them censored by stockouts?"],
+      m: [
+        "Set τ = Cu / (Cu + Co) and fit quantile regression (or a gradient-boosted model with pinball loss) at τ, so the model learns the order quantity in one step (Ban and Rudin 2019).",
+        "Benchmark against the current rule: mean forecast + z × one residual SD. Score both on a hold-out period by average newsvendor cost and by the share of days without a stockout.",
+        "Check for uneven spread (busy days more uncertain) and skew; these are where learning the decision gains most.",
+        "Try a weighted sample approach (Bertsimas and Kallus 2020): weight past days by similarity (from a random forest or nearest neighbours) and take the weighted τ-quantile.",
+      ],
+      p: ["Training on sales capped by stockouts as if they were demand", "Too little data per situation to estimate a high quantile", "Forgetting to retrain when prices or costs change the critical ratio"],
+      o: ["A comparison table of cost per day and service level for both approaches, by product group"],
+    },
     "forecast-value": {
       k: "finance",
       thing: "value-of-forecast-accuracy model",
@@ -687,6 +729,20 @@
       p: ["Choosing by IRR between mutually exclusive projects"],
     },
     // ---------------- Machine learning
+    "count-regression": {
+      k: "regression",
+      thing: "count regression model",
+      t: "Model a count outcome (units sold, orders, breakdowns, complaints) against its drivers with Poisson and negative binomial regression, and give me forecasts with honest ranges.",
+      q: ["What is being counted, over what period, and how many zeros are there?", "Which drivers are available (size, price, promotions, season, exposure such as days open or machines in use)?", "Will the result be used for the average (budgets) or for a range (stock, staffing)?"],
+      m: [
+        "Fit Poisson regression with a log link (a GLM, Nelder and Wedderburn 1972); add log(exposure) as an offset when periods or units differ in size.",
+        "Test for overdispersion (Pearson statistic ÷ df, or the Cameron-Trivedi regression test); if it is well above 1, fit a negative binomial and compare by AIC.",
+        "If there are many more zeros than either model predicts, try a zero-inflated or hurdle model.",
+        "Report effects as percentage changes (e^b − 1) with confidence intervals, and check 90% prediction-interval coverage on held-out data.",
+      ],
+      p: ["Using ordinary regression on small counts (negative forecasts, wrong spread)", "Trusting Poisson standard errors when the data are overdispersed", "Forgetting the exposure offset"],
+      o: ["A table of effects as % changes with intervals, and a coverage check of the prediction ranges"],
+    },
     "logistic-regression": {
       k: "ml",
       thing: "logistic regression classifier",

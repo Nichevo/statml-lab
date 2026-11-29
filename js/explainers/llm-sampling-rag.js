@@ -10,6 +10,8 @@ Lab.register({
     ["Why can embedding search find “running behind” when the document says “late”?", "The embedding model has learned that words used in similar places mean similar things, so “behind”, “late” and “delayed” point in a similar direction. Search compares directions (cosine similarity), not spellings."],
     ["Why keep keyword search at all?", "Embeddings are fuzzy about exact things: part numbers, order IDs, codes, names and numbers like “48 hours”. Keyword scores (like BM25) catch those. Hybrid search blends the two rankings, often with reciprocal rank fusion."],
     ["If RAG retrieves the wrong documents, what happens?", "The model answers from whatever it was given. A careful prompt tells it to say “I don't know”, but it may still guess from memory. That's why retrieval is tested on its own, with questions whose right document you know (hit rate at k)."],
+    ["What makes a chatbot an 'agent'?", "It runs in a loop: it writes a short plan (a thought), calls a tool such as a database query, search or calculator, reads the result, and decides the next step, until it can answer. This think-act-observe loop is the ReAct pattern (Yao et al. 2023)."],
+    ["An agent gets each step right 95% of the time. How often does a 10-step task go right?", "0.95^10 ≈ 60%, if the errors are independent. Small error rates compound over many steps, which is why agents are kept to short chains, check their own results, and hand risky actions to a person."],
     ["Why not just paste in 50 documents to be safe?", "Longer prompts cost more and run slower, and models use information in the middle of a long context less reliably. Irrelevant passages can also pull the answer off course. A few well-chosen chunks usually beat many."],
   ],
   diy: {
@@ -22,6 +24,7 @@ Lab.register({
       ["Cosine similarity between the question and each document.", "AG5: =SUMPRODUCT($Q$2:$AE$2, Q5:AE5)/SQRT(SUMSQ($Q$2:$AE$2)*SUMSQ(Q5:AE5))"],
       ["Retrieve the top k documents.", "=INDEX(docs, MATCH(LARGE($AG$5:$AG$16, 1), $AG$5:$AG$16, 0))   (then 2, 3, …)"],
       ["Reciprocal rank fusion for hybrid search.", "=1/(60+rank_by_meaning) + 1/(60+rank_by_keywords)"],
+      ["Agents: chance a task of n steps succeeds if each step succeeds with probability p (errors independent).", "=p^n\nsteps you can afford for a 90% success target: =LN(0.9)/LN(p)"],
     ],
   },
   deeper: [
@@ -30,6 +33,8 @@ Lab.register({
     ["Reimers & Gurevych (2019), Sentence-BERT: sentence embeddings using Siamese BERT-networks, EMNLP", "https://arxiv.org/abs/1908.10084", "embeddings for whole sentences, the basis of semantic search"],
     ["Lewis et al. (2020), Retrieval-augmented generation for knowledge-intensive NLP tasks, NeurIPS", "https://arxiv.org/abs/2005.11401", "the RAG paper"],
     ["Karpukhin et al. (2020), Dense passage retrieval for open-domain question answering, EMNLP", "https://arxiv.org/abs/2004.04906", "embedding search beating BM25, and where it doesn't"],
+    ["Wei et al. (2022), Chain-of-thought prompting elicits reasoning in large language models, NeurIPS", "https://arxiv.org/abs/2201.11903", "asking for the steps before the answer"],
+    ["Yao et al. (2023), ReAct: synergizing reasoning and acting in language models, ICLR", "https://arxiv.org/abs/2210.03629", "the think-act-observe loop behind most agents"],
     ["Liu et al. (2024), Lost in the middle: how language models use long contexts, TACL", "https://arxiv.org/abs/2307.03172", "why more retrieved text isn't always better"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="34" height="44" rx="3"/><path d="M12 20 H34 M12 28 H30 M12 36 H34 M12 44 H24" stroke-opacity=".6"/><path d="M44 32 H54"/><path d="M60 50 V40 M68 50 V22 M76 50 V32 M84 50 V44" stroke-width="5"/></svg>`,
@@ -50,7 +55,8 @@ Lab.register({
       figure: `
         ${two(fig("g1", "Part 1 · Next-word probabilities", 380, "Probability of each candidate next word before and after temperature, top-k and top-p"), box("20 draws from those probabilities", "samp"))}
         ${two(fig("g2", "Part 2 · The handbook as a map of meaning", 340, "Twelve handbook passages and the question placed by their embeddings"), box("Search results", "res"))}
-        ${two(box("Part 3 · The prompt the chatbot actually gets", "prompt"), fig("g3", "Does the right passage get retrieved?", 300, "Share of ten test questions whose right passage is in the top k, for three search methods"))}`,
+        ${two(box("Part 3 · The prompt the chatbot actually gets", "prompt"), fig("g3", "Does the right passage get retrieved?", 300, "Share of ten test questions whose right passage is in the top k, for three search methods"))}
+        ${two(box("Part 4 · An agent: think, use a tool, look, repeat", "agent"), fig("g4", "Why long chains of steps go wrong", 280, "Chance a task succeeds against the number of steps, for the chosen per-step reliability"))}`,
       panel: `
         <p class="hint" style="margin:0"><b>Part 1.</b> The model has read “${PROMPT} …” and scored 14 possible next words.</p>
         <div class="ctrl"><label for="T">Temperature <output id="TV"></output></label><input type="range" id="T" min="0.05" max="2" step="0.05" value="0.8"></div>
@@ -62,6 +68,11 @@ Lab.register({
         <div class="ctrl"><label for="own">…or type your own</label><input type="text" id="own" placeholder="e.g. who signs off a new vendor?" style="width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></div>
         <div class="ctrl"><label>Search by</label><div class="seg" id="meth"><button type="button" data-m="emb" aria-pressed="true">Meaning</button><button type="button" data-m="kw" aria-pressed="false">Keywords</button><button type="button" data-m="hyb" aria-pressed="false">Hybrid</button></div></div>
         <div class="ctrl"><label for="k">Passages pasted into the prompt (k) <output id="kV"></output></label><input type="range" id="k" min="1" max="5" step="1" value="2"></div>
+        <p class="hint" style="margin:10px 0 0"><b>Part 4.</b> Ask an agent: “Will we run out of part A-17 before the late container from Shanghai arrives?”</p>
+        <div class="ctrl"><label for="dly">How late the container is <output id="dlyV"></output></label><input type="range" id="dly" min="0" max="14" step="1" value="9"></div>
+        <div class="ctrl"><label for="ast">Agent steps shown <output id="astV"></output></label><input type="range" id="ast" min="0" max="5" step="1" value="5"></div>
+        <label class="check"><input type="checkbox" id="notool"> No tools: answer from memory only</label>
+        <div class="ctrl"><label for="rel">Chance each step is right <output id="relV"></output></label><input type="range" id="rel" min="0.8" max="0.995" step="0.005" value="0.95"></div>
         <div class="readouts" id="ro"></div>
         <div class="btns"><button class="btn" id="reset" type="button">Reset</button></div>`,
       notes: `
@@ -103,6 +114,15 @@ Lab.register({
           <p>Most RAG failures are retrieval failures: the right chunk never reached the prompt. Test retrieval on its own, as the chart does, with real questions whose right answer you know.</p>
         </section>
         <section>
+          <h2>From chatbot to agent</h2>
+          <p>A chatbot answers in one go. An <b>agent</b> works in a loop. It writes a short line of reasoning, picks a tool (a stock query, a tracking lookup, a calculator, the handbook search from part 2), reads what comes back, and decides what to do next. It stops when it can answer. Part 4 steps through one such run.</p>
+          <ul>
+            <li><b>Chain of thought</b> (Wei et al. 2022): asking a model to write out its steps before the answer made it much better at multi-step arithmetic and logic problems. The "Thought" lines are this.</li>
+            <li><b>ReAct</b> (Yao et al. 2023): interleave those thoughts with actions and observations. Facts come from tools instead of the model's memory, so they are current and checkable, and the trace shows how the answer was reached.</li>
+          </ul>
+          <p>Tick "No tools" to see the difference: the model can only guess at today's stock and the ship's arrival, and it will still sound sure. The weak point of agents is length. If each step is right 95% of the time, a 4-step run is right about 81% of the time and a 20-step run about 36% (the chart assumes errors are independent). Good agent designs keep chains short, check results (for example, recompute with the calculator rather than trust mental arithmetic), log every step, and ask a person before anything that can't be undone, such as placing an order.</p>
+        </section>
+        <section>
           <h2>Try this</h2>
           <ul>
             <li>Raise the temperature to 2 with top-p at 1: silly words appear in the draws. Now set top-p to 0.9 and they vanish, even at T = 2.</li>
@@ -110,6 +130,7 @@ Lab.register({
             <li>Pick “When do vendors get their money?” and switch to Keywords: no shared words, so nothing is found. Meaning finds supplier payment.</li>
             <li>Pick “What is the 48 hour rule?”: Meaning misses at k = 1, Keywords gets it, Hybrid gets it too.</li>
             <li>Type your own question using words like “border”, “factory”, “refund” or “truck”.</li>
+            <li>In part 4, move “How late” from 0 to 14. The agent's tool results change and so does its answer: up to 6 days late there is no stockout, and from 6 days late the handbook rule to notify the customer kicks in.</li>
           </ul>
         </section>`,
     });
@@ -296,6 +317,44 @@ Lab.register({
       const ms = (m) => (MISS[m][k].length ? `misses ${MISS[m][k].length > 2 ? MISS[m][k].length + " questions, e.g. " : ""}${MISS[m][k].slice(0, MISS[m][k].length > 2 ? 1 : 2).map((q) => `“${q}”`).join(" and ")}` : "misses none");
       $("#g3Cap").innerHTML = `Ten test questions with known right passages; dashed line at k = ${k}. Meaning ${HITS.emb[k]}/10 (${ms("emb")}). Keywords ${HITS.kw[k]}/10 (${ms("kw")}): it only returns passages that share a word, so a bigger k doesn't help. Hybrid ${HITS.hyb[k]}/10 (${ms("hyb")}).`;
     }
+    // ---------- agent (ReAct trace) ----------
+    const G4 = new Plot($("#g4"), { x: [0.5, 20.5], y: [0, 1.1], pad: { l: 46, b: 38 } });
+    const ON_HAND = 420, DAILY = 35, BASE_ETA = 6, AGENT_STEPS = 4;
+    function agent() {
+      const D = +$("#dly").value, show = +$("#ast").value, noTool = $("#notool").checked, eta = BASE_ETA + D, cover = ON_HAND / DAILY;
+      $("#dlyV").textContent = D + (D === 1 ? " day" : " days"); $("#astV").textContent = show + " of 5";
+      const q = "what to do when a container is late", S = search(q), top = S.ord.hyb[0];
+      const short = Math.max(0, eta - cover), units = Math.ceil(short * DAILY);
+      const mono = (t) => `<code style="font:12px var(--font-mono);background:var(--grid);padding:1px 4px;border-radius:4px">${t}</code>`;
+      const line = (lab, col, t) => `<div style="margin:4px 0"><b style="color:var(${col});font:600 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase">${lab}</b> ${t}</div>`;
+      const step = (th, act, obs) => `<div style="border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:8px 0">${line("Thought", "--muted", th)}${line("Action", "--accent", mono(act))}${line("Observation", "--good", obs)}</div>`;
+      const steps = [
+        step("I need today's stock and demand for A-17.", 'get_stock("A-17")', `on hand ${mono(ON_HAND)}, average demand ${mono(DAILY + " a day")}`),
+        step("Now I need when the container will actually arrive.", 'get_eta("MSKU 447102")', `planned in ${BASE_ETA} days, now ${D ? D + " days late" : "on time"}: arrives in ${mono(eta + " days")}`),
+        step("How many days does the stock last? I'll calculate rather than guess.", `calculator("${ON_HAND} / ${DAILY}")`, mono(fmt(cover, 1) + " days")),
+        step("Is there a company rule for late containers?", `search_handbook("${q}")`, `“${esc(DOCS[top])}”`),
+      ];
+      let ans;
+      if (short > 0) ans = `Yes. Stock covers about ${fmt(cover, 1)} days but the container arrives in ${eta}, so expect about ${fmt(short, 1)} days without stock (around ${units} units of demand). `;
+      else ans = `No. Stock covers about ${fmt(cover, 1)} days and the container arrives in ${eta}, leaving ${fmt(cover - eta, 1)} days of margin. `;
+      ans += D > 5 ? `The container is more than 5 days late, so the handbook says to notify the customer and give the new ETA. Shall I draft that message? (I won't send anything without approval.)` : `The delay is within the handbook's 5-day limit, so no customer notice is needed.`;
+      const final = `<div style="margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--accent-soft)"><b>Answer.</b> ${ans}</div>`;
+      if (noTool) {
+        $("#agent").innerHTML = `<p class="hint" style="margin:0 0 6px">One call, no tools. The model has never seen your stock system or the ship's tracking.</p><div style="padding:8px 10px;border-radius:8px;background:var(--grid)"><b>Answer.</b> Containers from Shanghai usually take about 30 days, and most companies hold several weeks of safety stock for important parts, so you should have enough. I'd suggest checking with your logistics provider.</div><p class="hint" style="margin:8px 0 0">Fluent and confident, but it can't know the ${ON_HAND} units, the ${eta}-day arrival or your handbook. ${short > 0 ? `Here it is wrong: you run short for about ${fmt(short, 1)} days.` : "Here it happens to be right, by luck."}</p>`;
+      } else {
+        $("#agent").innerHTML = `<p class="hint" style="margin:0 0 6px">Tools available: ${["get_stock", "get_eta", "calculator", "search_handbook"].map(mono).join(" ")} (the last is the hybrid search from part 2).</p>` + steps.slice(0, Math.min(show, 4)).join("") + (show >= 5 ? final : `<p class="hint">…${5 - show} more step${5 - show > 1 ? "s" : ""} to go.</p>`);
+      }
+      // compounding errors
+      const pr = +$("#rel").value; $("#relV").textContent = fmt(pr * 100, 1) + "%";
+      G4.resize(); G4.clear();
+      G4.axes({ xLabel: "steps in the task", yLabel: "chance the whole task is right", xTicks: [1, 5, 10, 15, 20], xFormat: (v) => String(v), yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yFormat: (v) => Math.round(v * 100) + "%" });
+      const xs = Array.from({ length: 20 }, (_, i) => i + 1), g = G4.ctx;
+      xs.forEach((n) => { const v = Math.pow(pr, n); g.fillStyle = css(n === AGENT_STEPS ? "--accent" : "--muted"); g.globalAlpha = n === AGENT_STEPS ? 1 : 0.55; g.fillRect(G4.sx(n - 0.38), G4.sy(v), G4.sx(n + 0.38) - G4.sx(n - 0.38), G4.sy(0) - G4.sy(v)); });
+      g.globalAlpha = 1; G4.path([0.5, 20.5], [0.9, 0.9], css("--good"), 1, [4, 4]);
+      const n90 = Math.floor(Math.log(0.9) / Math.log(pr));
+      $("#g4Cap").innerHTML = `Each bar is ${fmt(pr * 100, 1)}%<sup>n</sup>. The highlighted bar is this agent's ${AGENT_STEPS} tool calls: ${fmt(Math.pow(pr, AGENT_STEPS) * 100, 0)}% chance all go right. 10 steps: ${fmt(Math.pow(pr, 10) * 100, 0)}%; 20 steps: ${fmt(Math.pow(pr, 20) * 100, 0)}%. To stay above 90% (dashed line) you can afford ${n90 >= 1 ? n90 + " step" + (n90 > 1 ? "s" : "") : "not even one step"}.`;
+      return { short, pr };
+    }
     function readouts(D, hit) {
       const silly = WD.reduce((s, w, i) => s + (SILLY.has(w[0]) ? D.p[i] : 0), 0), H = -D.p.reduce((s, p) => s + (p > 0 ? p * Math.log(p) : 0), 0), k = +$("#k").value;
       const in300 = 1 - Math.pow(1 - silly, 300);
@@ -306,18 +365,19 @@ Lab.register({
         ["Words in play (e^entropy)", `<span class="num">${fmt(Math.exp(H), 1)}</span>`],
         [`Right passage in top ${k} (10 questions)`, `<span class="num">${HITS[method][k]}/10</span>`],
         ["This question", hit === null ? `<span class="pill warn">no key</span>` : `<span class="pill ${hit ? "ok" : "bad"}">${hit ? "found" : "missed"}</span>`],
+        ["Agent: 4-step run all right", `<span class="pill ${Math.pow(+$("#rel").value, AGENT_STEPS) >= 0.9 ? "ok" : Math.pow(+$("#rel").value, AGENT_STEPS) >= 0.7 ? "warn" : "bad"}">${fmt(Math.pow(+$("#rel").value, AGENT_STEPS) * 100, 0)}%</span>`],
       ].map(([n, v]) => `<div class="ro"><b>${n}</b>${v}</div>`).join("");
     }
     function labels() { $("#TV").textContent = fmt(+$("#T").value, 2); $("#KV").textContent = +$("#K").value === 14 ? "14 (off)" : $("#K").value; $("#PV").textContent = +$("#P").value >= 1 ? "1 (off)" : fmt(+$("#P").value, 2); $("#kV").textContent = $("#k").value; }
-    function draw() { labels(); const D = d1(); samples(D); const S = search(query()); d2(S); results(S); const hit = prompt(S); d3(); readouts(D, hit); }
+    function draw() { labels(); const D = d1(); samples(D); const S = search(query()); d2(S); results(S); const hit = prompt(S); d3(); agent(); readouts(D, hit); }
     $("#q").innerHTML = QS.map(([q], i) => `<option value="${i}">${esc(q)}</option>`).join("");
-    ["T", "K", "P", "k"].forEach((id) => $("#" + id).addEventListener("input", draw));
+    ["T", "K", "P", "k", "dly", "ast", "rel", "notool"].forEach((id) => $("#" + id).addEventListener("input", draw));
     $("#q").addEventListener("change", () => { $("#own").value = ""; draw(); });
     $("#own").addEventListener("input", draw);
     root.querySelectorAll("#meth button").forEach((b) => b.addEventListener("click", () => { method = b.dataset.m; root.querySelectorAll("#meth button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
     $("#draw").addEventListener("click", () => { sseed++; draw(); });
-    $("#reset").addEventListener("click", () => { root.querySelectorAll("input[type=range]").forEach((e) => (e.value = e.defaultValue)); $("#q").value = "0"; $("#own").value = ""; method = "emb"; root.querySelectorAll("#meth button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m === "emb")); sseed = 11; draw(); });
+    $("#reset").addEventListener("click", () => { root.querySelectorAll("input[type=range]").forEach((e) => (e.value = e.defaultValue)); $("#q").value = "0"; $("#own").value = ""; $("#notool").checked = false; method = "emb"; root.querySelectorAll("#meth button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m === "emb")); sseed = 11; draw(); });
     draw();
-    return watch([$("#g1"), $("#g2"), $("#g3")], () => draw());
+    return watch([$("#g1"), $("#g2"), $("#g3"), $("#g4")], () => draw());
   },
 });

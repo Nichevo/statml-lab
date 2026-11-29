@@ -9,6 +9,8 @@ Lab.register({
     ["What should the first step in an FVA analysis be compared with?", "A naive forecast (last period's actual, or same period last year). If the statistical model can't beat naive, the process is starting from negative value."],
     ["Overrides are positive FVA on average but negative on most items. How?", "A few large, well-informed overrides (a known promotion, a lost customer) add a lot, while many small tweaks add noise. Track FVA by override size and reason, and consider a threshold for small changes."],
     ["An automatic rule picks between the base forecast, a higher and lower value and a bias-corrected one, using whichever scored best over the last 6 months. Why add a 'peak guard'?", "In seasonal peaks, under-forecasting costs lost sales, and a recent quiet spell can make the low option look best just before the peak. The guard stops the rule picking the low option in peak months."],
+    ["In a large study of real overrides, which kinds helped and which hurt?", "Large overrides, especially downward ones, tended to improve accuracy. Small overrides and upward (optimistic) ones often made it worse. So report FVA by size and direction, and consider a minimum override size."],
+    ["Why use AvgRelMAE rather than MAPE to judge overrides across many items?", "MAPE is dominated by low-volume items and rewards under-forecasting. AvgRelMAE compares each item's override MAE with its own statistical MAE and averages the ratios geometrically, so every item counts equally and the scale doesn't matter."],
     ["Why look at bias as well as accuracy in FVA?", "Sales input often adds optimism: forecasts drift upwards. Accuracy may change little while bias grows, which drives excess stock."],
   ],
   diy: {
@@ -24,11 +26,16 @@ Lab.register({
       ["Score each candidate on the 6 months before this one (base shown; repeat for L, M, N in Q, R, S). Start from row 15 so every candidate has 6 months of history.", "P15: =SUMPRODUCT(ABS(B9:B14-D9:D14))/6"],
       ["Pick the candidate with the lowest recent score, and write down which one and why.", "T15: =CHOOSE(MATCH(MIN(P15:S15),P15:S15,0),\"base\",\"higher\",\"lower\",\"bias-corrected\")   U15: =CHOOSE(MATCH(MIN(P15:S15),P15:S15,0),D15,L15,M15,N15)"],
       ["Judge the rule like any other step: its WAPE against the base forecast's.", "=SUMPRODUCT(ABS(B15:B53-U15:U53))/SUM(B15:B53)"],
+      ["Portfolio view: one row per item-month with statistical forecast S, final forecast F and actual A. Override size and direction.", "adj %: =(F2-S2)/S2\nbucket: =IF(ABS(H2)<0.15,\"small \",\"large \")&IF(H2>0,\"up\",\"down\")"],
+      ["Per item: relative MAE of the override (only months where an override was made).", "=AVERAGEIFS(ABS_err_F,item,X2)/AVERAGEIFS(ABS_err_S,item,X2)"],
+      ["AvgRelMAE across items: geometric mean of the ratios (ignore items where the statistical MAE is 0).", "=GEOMEAN(ratio_range)   (below 1 = overrides helped)"],
     ],
   },
   deeper: [
     ["Fildes, Goodwin, Lawrence & Nikolopoulos (2009), Effective forecasting and judgmental adjustments, IJF 25(1)", "https://doi.org/10.1016/j.ijforecast.2008.11.010", "evidence from 60,000 forecasts: large overrides help, small ones hurt"],
     ["Fildes & Goodwin (2007), Against your better judgment? How organizations can improve their use of management judgment in forecasting, Interfaces 37(6)", "https://doi.org/10.1287/inte.1070.0309", "practical guidance on overrides"],
+    ["Davydenko & Fildes (2013), Measuring forecasting accuracy: the case of judgmental adjustments to SKU-level demand forecasts, IJF 29(3)", "https://doi.org/10.1016/j.ijforecast.2012.09.002", "why MAPE can mislead about overrides, and AvgRelMAE"],
+    ["Lawrence, Goodwin, O'Connor & Önkal (2006), Judgmental forecasting: a review of progress over the last 25 years, IJF 22(3)", "https://doi.org/10.1016/j.ijforecast.2006.03.007", "when human judgment helps and when it hurts"],
     ["Verma (2026), Forecast value add: reward-based action selection over probabilistic demand forecasts, arXiv 2611.12116", "https://arxiv.org/abs/2611.12116", "picks among values the forecast already gives, based on what scored best in similar past periods"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><g fill="currentColor"><rect x="8" y="8" width="70" height="9" opacity=".35"/><rect x="8" y="22" width="48" height="9" opacity=".6"/><rect x="8" y="36" width="40" height="9"/><rect x="8" y="50" width="54" height="9" opacity=".6"/></g><path d="M78 12 L56 26 M56 26 L48 40 M48 40 L62 54"/></svg>`,
@@ -70,6 +77,18 @@ Lab.register({
           </div>
           <div class="readouts" id="rro" style="margin:10px 0"></div>
           <div style="overflow-x:auto"><table id="rule" style="width:100%;min-width:620px;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Which overrides help? A portfolio of 300 items</h4>
+          <p class="hint" style="margin:0 0 8px">A simulated year of planner overrides on 300 items (3,600 item-months), built to show the pattern Fildes, Goodwin, Lawrence and Nikolopoulos (2009) found in 60,000 real forecasts. Large overrides usually come from real news (a promotion, a lost customer); small ones are mostly tinkering; and upward ones carry optimism. Items range from 5 to 5,000 units a month.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end">
+            <div class="ctrl" style="margin:0;min-width:200px"><label for="po">Planner optimism on upward overrides <output id="poV"></output></label><input type="range" id="po" min="0" max="40" step="5" value="20"></div>
+            <div class="ctrl" style="margin:0;min-width:200px"><label for="pi">Share of overrides based on real news <output id="piV"></output></label><input type="range" id="pi" min="10" max="90" step="5" value="40"></div>
+            <div class="ctrl" style="margin:0;min-width:200px"><label for="th">"Small" means under <output id="thV"></output></label><input type="range" id="th" min="5" max="40" step="5" value="15"></div>
+          </div>
+          <div class="readouts" id="pro" style="margin:10px 0"></div>
+          <div style="overflow-x:auto"><table id="ptab" style="width:100%;min-width:620px;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums"></table></div>
+          <p class="hint" style="margin-top:8px"><b>Relative MAE</b> = the override's MAE ÷ the statistical forecast's MAE on the same item-months; below 1 means the override helped. <b>AvgRelMAE</b> averages these ratios across items with a geometric mean, so a big item doesn't drown out the rest and one zero-error month can't blow it up (Davydenko and Fildes 2013).</p>
         </div>`,
       panel: `
         <div class="ctrl">
@@ -124,6 +143,18 @@ Lab.register({
             <li>It doesn't know about promotions, launches or lost customers. Well-informed planner overrides for those still add value on top.</li>
           </ul>
           <p>A 2026 paper (Verma, "Forecast Value Add: Reward-Based Action Selection") describes a rule like this in more detail. The author reports that across five retail and consumer-goods deployments over nine months it cut average WMAPE by 6.3% compared with the ML forecast and by 18.7% compared with statistical forecasts. Those are the author's own figures and have not yet been checked independently. The rule on this page is a simplified version of the idea.</p>
+        </section>
+        <section>
+          <h2>Which overrides help: size and direction</h2>
+          <p>The largest study of real overrides (Fildes, Goodwin, Lawrence and Nikolopoulos 2009: over 60,000 forecasts at four supply chain companies) found a consistent pattern:</p>
+          <ul>
+            <li><b>Large overrides tend to help</b>, because they usually reflect real information the model can't see.</li>
+            <li><b>Small overrides add little or make things worse.</b> They cost planner time and mostly add noise.</li>
+            <li><b>Downward overrides help more than upward ones.</b> Upward overrides are often optimistic: right direction, too far.</li>
+          </ul>
+          <p>The portfolio block above reproduces this with simulated data. Move the optimism slider to zero and upward overrides start to look like downward ones; lower the share based on real news and large overrides lose their value too. Two practical rules follow: set a minimum size for overrides (or ask for a reason code), and report FVA separately for upward and downward changes.</p>
+          <h3>Measure it fairly</h3>
+          <p>MAPE across a portfolio is dominated by small items with tiny actuals, and it rewards forecasts that are too low. Davydenko and Fildes (2013) showed that, on real adjustment data, MAPE and several other popular measures can give the wrong verdict on whether adjustments helped. Their recommendation: for each item, divide the adjusted forecast's MAE by the statistical forecast's MAE, then take the <b>geometric mean</b> of those ratios across items (AvgRelMAE). Below 1 means the overrides helped. The block shows MAPE next to it so you can see when they disagree.</p>
         </section>
         <section>
           <h2>Using FVA well</h2>
@@ -300,7 +331,62 @@ Lab.register({
     $("#gr").addEventListener("input", ruleDraw);
     $("#pg").addEventListener("change", ruleDraw);
 
-    makeData(); rebuild(); draw(); ruleDraw();
+    // ----- Portfolio: which overrides help (size and direction)
+    function portfolio() {
+      const opt = +$("#po").value / 100, pInfo = +$("#pi").value / 100, th = +$("#th").value / 100;
+      $("#poV").textContent = Math.round(opt * 100) + "%"; $("#piV").textContent = Math.round(pInfo * 100) + "%"; $("#thV").textContent = Math.round(th * 100) + "%";
+      const r = rng(4242), rows = [];
+      for (let it = 0; it < 300; it++) {
+        const scale = Math.exp(Math.log(5) + r() * Math.log(1000)); // 5 to 5,000 units
+        for (let m = 0; m < 12; m++) {
+          const S = scale * Math.exp(0.05 * r.normal());               // statistical forecast
+          let shock = 0, adj = 0;
+          if (r() < pInfo) {                                             // real news: demand really moves, planner sees it
+            shock = (r() < 0.55 ? 1 : -1) * (0.15 + 0.45 * r());
+            adj = shock * (0.6 + 0.6 * r());                            // right direction, rough size
+          } else {
+            adj = (r() < 0.6 ? 1 : -1) * (0.02 + 0.13 * r());           // tinkering, more often up
+          }
+          if (adj > 0) adj *= 1 + opt * 2;                              // optimism: upward overrides go too far
+          const A = Math.max(0, Math.round(S * (1 + shock) * Math.exp(0.25 * r.normal())));
+          rows.push({ it, A, S, F: S * (1 + adj), adj });
+        }
+      }
+      const bucket = (x) => (Math.abs(x.adj) < th ? "small" : "large") + (x.adj > 0 ? " up" : " down");
+      const names = ["small up", "large up", "small down", "large down"];
+      const stats = (list) => {
+        const n = list.length; if (!n) return null;
+        let eS = 0, eF = 0, better = 0, sumA = 0, apeS = 0, apeF = 0, nape = 0; const per = new Map();
+        for (const x of list) {
+          const es = Math.abs(x.A - x.S), ef = Math.abs(x.A - x.F);
+          eS += es; eF += ef; sumA += x.A; if (ef < es) better++;
+          if (x.A > 0) { apeS += es / x.A; apeF += ef / x.A; nape++; }
+          const q = per.get(x.it) || [0, 0]; q[0] += es; q[1] += ef; per.set(x.it, q);
+        }
+        let lg = 0, k = 0; per.forEach(([a, b]) => { if (a > 0 && b > 0) { lg += Math.log(b / a); k++; } });
+        return { n, better: better / n, fva: (eS - eF) / sumA, rel: k ? Math.exp(lg / k) : NaN, mapeS: apeS / nape, mapeF: apeF / nape };
+      };
+      const all = stats(rows), kept = rows.map((x) => (Math.abs(x.adj) < th ? { ...x, F: x.S, adj: 0 } : x)), rule = stats(kept);
+      const pc = (v, d = 1) => (v * 100).toFixed(d) + "%", sg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + " pts";
+      const tone = (good) => `class="pill ${good ? "ok" : "bad"}"`;
+      $("#pro").innerHTML = `
+        <div class="ro"><b>FVA of all overrides (WAPE)</b><span ${tone(all.fva >= 0)}>${sg(all.fva)}</span></div>
+        <div class="ro"><b>AvgRelMAE, all overrides</b><span ${tone(all.rel < 1)}>${all.rel.toFixed(3)}</span></div>
+        <div class="ro"><b>MAPE: statistical → final</b><span class="num">${pc(all.mapeS)} → ${pc(all.mapeF)}</span></div>
+        <div class="ro"><b>FVA if small overrides are dropped</b><span ${tone(rule.fva >= all.fva)}>${sg(rule.fva)}</span></div>`;
+      const th_ = (t) => `<th style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);font-weight:600">${t}</th>`;
+      const td = (t, st = "") => `<td style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid);${st}">${t}</td>`;
+      $("#ptab").innerHTML = `<tr><th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)">Override</th>${th_("Count")}${th_("Share that improved")}${th_("FVA (WAPE pts)")}${th_("AvgRelMAE")}</tr>` +
+        names.map((nm) => {
+          const st = stats(rows.filter((x) => bucket(x) === nm));
+          if (!st) return `<tr><td style="padding:4px 8px">${nm}</td>${td("0")}${td("–")}${td("–")}${td("–")}</tr>`;
+          const col = (g) => `color:var(${g ? "--good" : "--bad"});font-weight:600`;
+          return `<tr><td style="padding:4px 8px;border-bottom:1px solid var(--grid)">${nm.replace("small", "Small").replace("large", "Large")} (${nm.includes("small") ? "under" : "over"} ${Math.round(th * 100)}%)</td>${td(st.n)}${td(pc(st.better, 0))}${td(sg(st.fva), col(st.fva >= 0))}${td(st.rel.toFixed(2), col(st.rel < 1))}</tr>`;
+        }).join("");
+    }
+    ["#po", "#pi", "#th"].forEach((s) => $(s).addEventListener("input", portfolio));
+
+    makeData(); rebuild(); draw(); ruleDraw(); portfolio();
     return watch([plot.c], (resized) => { if (resized) plot.resize(); draw(); });
   },
 });
