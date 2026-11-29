@@ -3,7 +3,9 @@
 // topics (from the list below), summary and why (plain English, written for this site), related (explainer ids),
 // score: [relevance, evidence, practicality], each 1-5 (see SCORING below).
 // Topics in use: Forecasting, Foundation models, Uncertainty, Inventory & supply chain, AI agents & LLMs,
-// Tabular ML, Explainability, Experiments, Monitoring & drift, Data quality.
+// Tabular ML, Explainability, Experiments, Monitoring & drift, Data quality, Statistics, Judgment & behaviour,
+// Optimization, Deep learning.
+// Older landmark papers live in js/research-landmarks.js (landmark: true); don't add them here.
 // Refreshed weekly: add new items, keep old ones, update `updated`.
 // SCORING (each 1-5; importance = their average)
 //  relevance:    5 = directly about demand planning, inventory or supply decisions; 3 = general forecasting/ML a planner would use; 1 = niche.

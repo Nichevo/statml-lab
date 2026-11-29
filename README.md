@@ -31,7 +31,7 @@ It is plain HTML, CSS and JavaScript. There is no build step, no framework and n
 
 A **Which method when?** page has flowcharts for choosing a forecasting method, accuracy measure, statistical test, ML model, supply chain tool or risk measure, each ending at the relevant explainer.
 
-A **Research** page lists recent studies and posts in these areas, each with a plain-English summary, why it matters, and links to the explainers that cover the idea. Filter by topic, type and date; sort newest or oldest first. The list lives in `js/research.js` and is refreshed weekly.
+A **Research** page lists recent studies and posts in these areas, each with a plain-English summary, why it matters, and links to the explainers that cover the idea. Filter by topic, type and date; sort newest or oldest first. The recent list lives in `js/research.js` and is refreshed weekly. A second collection of **landmark** papers (older, much-cited work the methods come from, with OpenAlex citation counts) lives in `js/research-landmarks.js`; switch between them with Everything / Recent / Landmarks.
 
 The home page also groups pages into **learning paths**: Start-to-finish case studies, Forecasting from zero, Inventory and supply chain, Supply chain money, Supply chain risk, Optimization and network design, Data quality, Statistics for decisions, Machine learning foundations, More machine-learning models, and How LLMs work.
 
@@ -60,6 +60,7 @@ js/papers.js            one-line summaries shown under research-paper links
 js/glossary.js          glossary terms and their cross-links
 js/choose.js            "Which method when?" decision flowcharts
 js/research.js          Research list (one object per study or post)
+js/research-landmarks.js  Landmark papers for the Research tab (landmark: true)
 js/research-page.js     Research page: filters, sorting, cards
 js/ai-prompts.js        "Prompt for an AI" section: builder, copy button, general good practice per kind of model
 js/ai-prompts-pages.js  per-explainer prompt briefs (goal, clarifying questions, essentials, pitfalls)
