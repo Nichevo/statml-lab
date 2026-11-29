@@ -240,6 +240,20 @@
       ],
       p: ["Measuring the overridden forecast at a shorter lag than the statistical one", "Judging a step by a few memorable wins"],
     },
+    "planner-judgment": {
+      k: "forecast",
+      thing: "review of judgmental forecast adjustments",
+      t: "Analyse how planners adjust our statistical forecasts and design a review process that keeps the adjustments that add value and stops the ones that don't.",
+      q: ["Do you have each version of the forecast (statistical, planner, final) saved per item and period, with the lag at which it was made?", "Do planners record a reason for each override?", "Which decisions use the final forecast (production, purchasing, budgets), and what does over- vs under-forecasting cost in each?"],
+      m: [
+        "Measure each planner's implied reaction to surprises (the smoothing weight their changes imply) and compare it with the best weight for each series; flag chasing noise in stable series and slow reaction in drifting ones (Kremer et al. 2011).",
+        "Break override value down by size and direction; large downward overrides tend to help, small and upward ones tend to hurt (Fildes et al. 2009).",
+        "Track bias by planner and by direction, and check for anchoring on last year, the budget or the statistical number.",
+        "Use a relative, scale-free measure such as AvgRelMAE (Davydenko and Fildes 2013) rather than MAPE to compare across items.",
+      ],
+      p: ["Judging the model on its most visible miss rather than its record (algorithm aversion)", "Letting small routine tweaks through without a reason", "Comparing forecasts made at different lags"],
+      o: ["A one-page override policy: when to override, minimum size, reason codes, and how value will be reported"],
+    },
     backtesting: {
       k: "forecast",
       thing: "backtesting framework",
