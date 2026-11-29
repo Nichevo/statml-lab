@@ -20,12 +20,12 @@ Lab.researchPage = (main) => {
       <header class="ex-head">
         <div class="eyebrow">Reference</div>
         <h1>Research</h1>
-        <p>Studies and posts on forecasting, supply chain, statistics and machine learning, each with a plain-English summary and links to the explainers that cover the idea. There are two collections: <b>recent</b> work (refreshed weekly) and <b>landmarks</b>, the older, much-cited papers that the methods on this site come from. ${R.updated ? `Last updated ${fmtDate(R.updated)}.` : ""}</p>
+        <p>Studies and posts on forecasting, supply chain, statistics and machine learning, each with a plain-English summary and links to the explainers that cover the idea. There are three collections: <b>recent</b> work (refreshed weekly), <b>landmarks</b>, the older, much-cited papers that the methods on this site come from, and <b>discussions</b>, the blog posts, essays and forum answers that practitioners keep pointing each other to because they explain an idea better than the papers do. ${R.updated ? `Last updated ${fmtDate(R.updated)}.` : ""}</p>
       </header>
       <div class="rs-bar">
         <input id="rq" type="search" placeholder="Search titles and summaries" aria-label="Search research">
         <div class="seg" id="rColl" role="group" aria-label="Collection">
-          <button type="button" data-v="all">Everything</button><button type="button" data-v="recent">Recent</button><button type="button" data-v="landmark">Landmarks</button>
+          <button type="button" data-v="all">Everything</button><button type="button" data-v="recent">Recent</button><button type="button" data-v="landmark">Landmarks</button><button type="button" data-v="discussion">Discussions</button>
         </div>
         <div class="seg" id="rType" role="group" aria-label="Type">
           <button type="button" data-v="all">All</button><button type="button" data-v="paper">Papers</button><button type="button" data-v="post">Posts</button>
@@ -48,12 +48,13 @@ Lab.researchPage = (main) => {
           <li><b>Practicality</b>: 5 if you can use it now (a tool, rule of thumb or baseline); 3 if it changes how you evaluate or choose methods; 1 if it is research only.</li>
         </ul>
         <p>Landmark papers are scored the same way. Their <b>citation count</b> comes from OpenAlex, a free index of scholarly papers, on the date shown; counts differ between indexes (Google Scholar is usually higher), so read them as rough size, not a ranking.</p>
+        <p>Discussions are scored the same way, but <b>evidence</b> asks how well the argument is backed: 5 when it rests on data or a proof and has been checked by many readers, 3 for a clear, well-reasoned explanation of known results, 1 for opinion. Vote counts on Q&amp;A answers and forum threads are as of the date shown and only show how many readers found them useful.</p>
         <p>The scores are a judgement made when the item is added, to help you choose what to read first. They are not a measure of the authors' quality.</p>
       </details>
       <div class="rs-topics" id="rTopics" role="group" aria-label="Topics"></div>
       <p class="hint" id="rCount" aria-live="polite"></p>
       <div id="rList" class="rs-list"></div>
-      <p class="hint rs-foot">Summaries are written for this site from each paper's abstract or the post itself; follow the link for the full detail. Preprints (arXiv) have not yet been through peer review. Where a summary quotes a number that only the authors have measured, it says so. ${R.citesAsOf ? `Citation counts: OpenAlex, ${fmtDate(R.citesAsOf)}.` : ""}</p>
+      <p class="hint rs-foot">Summaries are written for this site from each paper's abstract or the post itself; follow the link for the full detail. Preprints (arXiv) have not yet been through peer review. Where a summary quotes a number that only the authors have measured, it says so. ${R.citesAsOf ? `Citation counts: OpenAlex, ${fmtDate(R.citesAsOf)}.` : ""} Discussions are opinions and explanations, not peer-reviewed findings; they are here because they are unusually clear or because they changed how people work.</p>
     </div>`;
   const $ = (s) => main.querySelector(s);
   $("#rSince").value = S.since; $("#rSort").value = S.sort; $("#rMin").value = S.min;
@@ -72,21 +73,22 @@ Lab.researchPage = (main) => {
     const list = items
       .filter((x) => S.type === "all" || x.type === S.type)
       .filter((x) => !S.topics.size || x.topics.some((t) => S.topics.has(t)))
-      .filter((x) => S.coll === "all" || (S.coll === "landmark") === !!x.landmark)
+      .filter((x) => S.coll === "all" || S.coll === (x.landmark ? "landmark" : x.discussion ? "discussion" : "recent"))
       .filter((x) => !cut || (older ? x.date < cut : x.date >= cut))
       .filter((x) => imp(x) >= Number(S.min) - 1e-9)
-      .filter((x) => !q || [x.title, x.summary, x.why || "", x.authors, x.source, x.topics.join(" ")].join(" ").toLowerCase().includes(q))
+      .filter((x) => !q || [x.title, x.summary, x.why || "", x.read || "", x.kind || "", x.authors, x.source, x.topics.join(" ")].join(" ").toLowerCase().includes(q))
       .sort((a, b) => (S.sort === "imp" ? imp(b) - imp(a) || b.date.localeCompare(a.date) : S.sort === "new" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
     $("#rCount").textContent = `${list.length} of ${items.length} ${items.length === 1 ? "item" : "items"}`;
     $("#rList").innerHTML = list.length ? list.map((x) => `
       <article class="rs-card">
-        <div class="rs-meta"><time datetime="${x.date}">${fmtDate(x.date)}</time><span class="pill ${x.type === "post" ? "warn" : "ok"}">${x.type === "post" ? "Post" : "Paper"}</span>${x.landmark ? `<span class="pill rs-lm">Landmark</span>` : ""}${x.topics.map((t) => `<span class="rs-tag">${esc(t)}</span>`).join("")}</div>
-        ${x.score ? `<div class="rs-imp" title="Relevance ${x.score[0]}/5 · Evidence ${x.score[1]}/5 · Practicality ${x.score[2]}/5"><span class="rs-bar5" aria-hidden="true"><i style="width:${(imp(x) / 5) * 100}%"></i></span><b>Importance ${imp(x).toFixed(1)}</b><span>relevance ${x.score[0]} · evidence ${x.score[1]} · practicality ${x.score[2]}</span>${x.cites ? `<span class="rs-cites" title="Citation count from OpenAlex on ${esc(R.citesAsOf || "")}">≈ ${fmtN(x.cites)} citations</span>` : ""}</div>` : ""}
+        <div class="rs-meta"><time datetime="${x.date}">${fmtDate(x.date)}</time>${x.discussion ? "" : `<span class="pill ${x.type === "post" ? "warn" : "ok"}">${x.type === "post" ? "Post" : "Paper"}</span>`}${x.landmark ? `<span class="pill rs-lm">Landmark</span>` : ""}${x.discussion ? `<span class="pill rs-disc">${esc(x.kind || "Discussion")}</span>` : ""}${x.topics.map((t) => `<span class="rs-tag">${esc(t)}</span>`).join("")}</div>
+        ${x.score ? `<div class="rs-imp" title="Relevance ${x.score[0]}/5 · Evidence ${x.score[1]}/5 · Practicality ${x.score[2]}/5"><span class="rs-bar5" aria-hidden="true"><i style="width:${(imp(x) / 5) * 100}%"></i></span><b>Importance ${imp(x).toFixed(1)}</b><span>relevance ${x.score[0]} · evidence ${x.score[1]} · practicality ${x.score[2]}</span>${x.cites ? `<span class="rs-cites" title="Citation count from OpenAlex on ${esc(R.citesAsOf || "")}">≈ ${fmtN(x.cites)} citations</span>` : ""}${x.votes ? `<span class="rs-cites" title="Votes on ${esc(R.votesAsOf || "")}">${fmtN(x.votes)} ${x.kind === "Forum thread" ? "points" : "votes"}</span>` : ""}</div>` : ""}
         <h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
         <p class="rs-by">${esc(x.authors)} · ${esc(x.source)}</p>
         <p>${esc(x.summary)}</p>
         ${x.why ? `<p class="rs-why"><b>Why it matters:</b> ${esc(x.why)}</p>` : ""}
         ${x.legacy ? `<p class="rs-why"><b>What it changed:</b> ${esc(x.legacy)}</p>` : ""}
+        ${x.read ? `<p class="rs-why"><b>Read it for:</b> ${esc(x.read)}</p>` : ""}
         ${x.related && x.related.length ? `<p class="rs-rel">On this site: ${x.related.filter((id) => Lab.titleOf(id)).map((id) => `<a href="#${id}">${esc(Lab.titleOf(id))}</a>`).join(" · ")}</p>` : ""}
       </article>`).join("") : `<p class="hint">Nothing matches these filters.</p>`;
   };
