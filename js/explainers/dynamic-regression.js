@@ -52,7 +52,9 @@ Lab.register({
         <div class="ctrl"><label for="phi">How much error carries over (true φ) <output id="phiV"></output></label><input type="range" id="phi" min="0" max="0.95" step="0.05" value="0.7"></div>
         <div class="ctrl"><label for="wx">Weather forecast error (SD, °C) <output id="wxV"></output></label><input type="range" id="wx" min="0" max="5" step="0.25" value="1.5"></div>
         <div class="ctrl"><label for="ns">Week-to-week shock SD <output id="nsV"></output></label><input type="range" id="ns" min="5" max="60" step="5" value="25"></div>
+        <div class="ctrl"><label for="pp">Promotion price planned in the forecast weeks <output id="ppV"></output></label><input type="range" id="pp" min="1.5" max="2.9" step="0.05" value="2.5"></div>
         <div class="readouts" id="ro"></div>
+        <div id="rc"></div>
         <div class="btns"><button class="btn" id="resim" type="button">New data</button><button class="btn" id="reset" type="button">Reset</button></div>`,
       notes: `
         <section>
@@ -76,15 +78,17 @@ Lab.register({
             <li>Compare the coefficient table: for temperature, which drifts slowly just like the error, plain regression reports a smaller standard error than the dynamic model. It's overconfident exactly where it matters. Price promotions jump around at random, so that bias doesn't apply to price.</li>
             <li>Switch to "Seasonal normal": the interval widens to include weather uncertainty. On the right-hand chart, once the weather forecast error passes about 3°C, the seasonal normal is as good as the forecast.</li>
             <li>Set φ to 0: the error no longer lingers, and plain regression and the dynamic model agree.</li>
+            <li>Drag the planned promotion price below $2.50, the lowest price in the history. The range check flags it. The forecast still looks fine here, only because this simulation's price effect is a perfect straight line. See <a href="#foundation-models">foundation models</a> for what happens when it isn't.</li>
           </ul>
         </section>`,
     });
-    const P = () => ({ phi: +$("#phi").value, wx: +$("#wx").value, ns: +$("#ns").value });
+    const P = () => ({ phi: +$("#phi").value, wx: +$("#wx").value, ns: +$("#ns").value, pp: +$("#pp").value });
     const normT = (t) => 18 + 8 * Math.sin((2 * Math.PI * (t - 13)) / 52);
     let D;
     function sim(p) {
       const r = rng(seed); let a = 0, e = 0; D = [];
-      for (let t = 0; t < N + H; t++) { a = 0.6 * a + 2.5 * r.normal(); const temp = normT(t) + a, price = r() < 0.2 ? 2.5 : 3; e = p.phi * e + p.ns * r.normal(); D.push({ t, temp, price, y: B0 + BT * temp + BP * (price - 3) + e, wxErr: r.normal() }); }
+      for (let t = 0; t < N + H; t++) { a = 0.6 * a + 2.5 * r.normal(); const temp = normT(t) + a, promo = r() < 0.2, price = promo ? 2.5 : 3; e = p.phi * e + p.ns * r.normal(); D.push({ t, temp, price, promo, e, y: B0 + BT * temp + BP * (price - 3) + e, wxErr: r.normal() }); }
+      plan(p);
     }
     function lsq(X, y) {
       const k = X[0].length, A = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => X.reduce((s, r) => s + r[i] * r[j], 0))), b = Array.from({ length: k }, (_, i) => X.reduce((s, r, n) => s + r[i] * y[n], 0));
@@ -93,6 +97,8 @@ Lab.register({
       const Ai = M.map((r) => r.slice(k)), beta = Ai.map((r) => r.reduce((s, v, j) => s + v * b[j], 0)), res = y.map((v, n) => v - X[n].reduce((s, x, j) => s + x * beta[j], 0)), sse = res.reduce((s, v) => s + v * v, 0), s2 = sse / (y.length - k);
       return { beta, se: Ai.map((r, i) => Math.sqrt(r[i] * s2)), res, sse, s2 };
     }
+    // The plan: promotion weeks in the forecast use the planned promotion price.
+    function plan(p) { for (let t = N; t < N + H; t++) { const d = D[t]; if (d.promo) { d.price = p.pp; d.y = B0 + BT * d.temp + BP * (d.price - 3) + d.e; } } }
     const xOf = (d, kind) => (kind === "ar" ? [1, Math.sin((2 * Math.PI * d.t) / 52), Math.cos((2 * Math.PI * d.t) / 52)] : [1, d.temp, d.price]);
     function fitModel(kind) {
       const tr = D.slice(0, N), X = tr.map((d) => xOf(d, kind)), y = tr.map((d) => d.y);
@@ -156,14 +162,19 @@ Lab.register({
         <p class="hint" style="margin:8px 0 0">Price per $1: a $0.50 promotion adds about ${fmt(-FIT.dyn.beta[2] * 0.5, 0)} units. The plain regression's standard error on temperature is ${fmt(FIT.ols.se[1], 2)} vs ${fmt(FIT.dyn.se[1], 2)} for the dynamic model: ${FIT.ols.se[1] < FIT.dyn.se[1] ? "plain regression claims more certainty than the data support." : "close, because the error barely lingers."}</p>`;
     }
     function readouts(p) {
-      const F = FIT[meth], fc = FC[meth];
+      const F = FIT[meth], fc = FC[meth], RC = Lab.rangeCheck, futP = D.slice(N).filter((d) => d.promo).map((d) => d.price);
+      $("#rc").innerHTML = `<h4 style="margin:10px 0 4px">Range check for the forecast weeks</h4>` + RC.table([
+        RC.num("Price", D.slice(0, N).map((d) => d.price), D.slice(N).map((d) => d.price), (v) => `$${v.toFixed(2)}`),
+        RC.num("Temperature fed in", D.slice(0, N).map((d) => d.temp), FC.dyn.map((f) => f.tf), (v) => `${v.toFixed(1)}°C`),
+      ], { compact: true, outMsg: futP.length && Math.min(...futP) < 2.5 ? "Here the true price effect is a straight line by construction, so the forecast happens to be right. With real data you can't know that: treat it as a guess and test the deeper promotion small first." : undefined });
       $("#ro").innerHTML = [["Estimated φ", fmt(F.phi, 2)], ["Next week's forecast", `${fmt(fc[0].mean, 0)} ± ${fmt(1.96 * fc[0].sd, 0)}`], ["12-week forecast RMSE", fmt(Math.sqrt(fc.reduce((s, f) => s + (f.act - f.mean) ** 2, 0) / H), 1)]].map(([n, v]) => `<div class="ro"><b>${n}</b><span class="num">${v}</span></div>`).join("");
     }
-    function labels(p) { $("#phiV").textContent = fmt(p.phi, 2); $("#wxV").textContent = fmt(p.wx, 2); $("#nsV").textContent = p.ns; }
+    function labels(p) { $("#ppV").textContent = `$${p.pp.toFixed(2)}`; $("#phiV").textContent = fmt(p.phi, 2); $("#wxV").textContent = fmt(p.wx, 2); $("#nsV").textContent = p.ns; }
     function refit() { FIT = { ols: fitModel("ols"), dyn: fitModel("dyn"), ar: fitModel("ar") }; }
     function draw() { const p = P(); labels(p); FC = Object.fromEntries(MS.map(([k]) => [k, forecast(FIT[k], p)])); d1(p); d2(); d3(p); tbl(); readouts(p); }
     ["phi", "ns"].forEach((id) => $("#" + id).addEventListener("input", () => { sim(P()); refit(); draw(); }));
     $("#wx").addEventListener("input", draw);
+    $("#pp").addEventListener("input", () => { plan(P()); draw(); });
     $("#ms").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; meth = b.dataset.m; $("#ms").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
     $("#fs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; fut = b.dataset.f; $("#fs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
     $("#resim").addEventListener("click", () => { seed++; sim(P()); refit(); draw(); });

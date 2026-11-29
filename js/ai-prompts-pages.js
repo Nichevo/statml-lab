@@ -199,6 +199,28 @@
       ],
       p: ["Fitting three Bass parameters to three data points", "Ignoring that launch sales may be supply-limited (censored)"],
     },
+    "foundation-models": {
+      k: "forecast",
+      thing: "forecast using pre-trained time-series foundation models",
+      t: "Test pre-trained time-series foundation models (such as Chronos-2, TimesFM-2.5, TiRex and TabPFN-TS) on my data against classical benchmarks, decide where they should be used, and check every planned driver against its past range before trusting a driver-based forecast.",
+      q: [
+        "How many series, how long is each history, and what is the frequency (daily, weekly, monthly)?",
+        "Are there known-future drivers (price, promotions, holidays, weather forecasts), and will any planned values go beyond what the history contains, or use a promotion type never used before?",
+        "Is demand intermittent (many zeros)? If so, what stock or service decision does the forecast feed?",
+        "Can the data leave our systems, or must the model run locally? What hardware (CPU only, a GPU) is available?",
+      ],
+      m: [
+        "Run at least two foundation models zero-shot through one library (for example Darts, AutoGluon or each model's own package) with the same context length and horizon.",
+        "Compare against seasonal naive, ETS and a global LightGBM on the same rolling origins; report MASE and a quantile score (pinball or CRPS).",
+        "Pass known-future drivers only to models that support them, and report results with and without them.",
+        "Build a range check: for each series and each planned driver, flag values outside the past minimum and maximum and categories never seen before; report accuracy separately for flagged and unflagged forecasts.",
+      ],
+      d: ["Keep the last weeks of every series out of the context when back-testing, so nothing from the test period leaks in.", "Check whether any public dataset you use for comparison was part of the models' pre-training data."],
+      v: ["Use several rolling origins, not one split; show whether the gap between models is bigger than the origin-to-origin noise.", "Split the results by history length, intermittency and whether the plan was in range."],
+      x: ["For intermittent items, also simulate the stock decision (fill rate, stock level) and report it next to accuracy."],
+      p: ["Trusting a 'what if' forecast for a price or promotion beyond the history", "Choosing a model from a public leaderboard without back-testing it", "Judging intermittent-demand forecasts on accuracy alone", "Fine-tuning on short series (it often hurts)"],
+      o: ["A table of where each method wins (by history length, intermittency, drivers)", "The range-check report for the current plan", "Run time and cost per 1,000 series"],
+    },
     "global-forecasting": {
       k: "forecast",
       thing: "global machine-learning forecasting model",

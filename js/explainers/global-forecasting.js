@@ -60,7 +60,7 @@ Lab.register({
           `<figure class="plot" style="margin:0"><div style="padding:4px 6px 0">${h4("What the global model leans on")}</div><div id="imp" style="padding:6px 10px 4px;display:grid;gap:7px"></div><figcaption id="impCap"></figcaption></figure>`)}
         <figure class="plot short" style="margin:0"><div style="padding:4px 6px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">${h4("Does a bigger pool help?")}<div class="btns"><button class="btn" id="poolRun" type="button">Run the experiment</button></div></div>
           <canvas id="g3" style="aspect-ratio:2/1" aria-label="Error on ten SKUs as the training pool grows"></canvas><figcaption id="g3Cap"></figcaption></figure>
-        <div class="plot" style="padding:14px">${h4("Worked out for the chosen SKU, first forecast week")}<div id="work" style="font:.82rem/1.8 var(--font-mono);overflow-x:auto"></div></div>`,
+        <div class="plot" style="padding:14px">${h4("Worked out for the chosen SKU, first forecast week")}<div id="work" style="font:.82rem/1.8 var(--font-mono);overflow-x:auto"></div><div id="rcg" style="margin-top:10px"></div></div>`,
       panel: `
         <p class="hint" style="margin:0">${POP} simulated SKUs in three categories, two years of weekly sales (some launched recently), random promotions. Forecast the next 12 weeks, which run into Christmas.</p>
         <div class="ctrl"><label for="pool">SKUs the global model trains on <output id="poolV"></output></label><input type="range" id="pool" min="5" max="80" step="5" value="40"></div>
@@ -103,6 +103,7 @@ Lab.register({
             <li><b>Leaderboard rankings are often within the noise.</b> A study of public forecasting leaderboards found the top models usually could not be told apart. Backtest the shortlist on your own data and check the gap is bigger than the noise (see <a href="#backtesting">backtesting</a>).</li>
             <li><b>Give them enough history.</b> The same study found that giving most open models a shorter history made them less accurate.</li>
             <li><b>Don't trust "what if" answers beyond past experience.</b> A benchmark of 88,476 series (CovNovBench) found no model reliable when future inputs, such as a deeper discount than ever, were outside the history (see <a href="#promo-regression">promotion models</a>).</li>
+            <li><b>More on these models</b>, where each fits and a live range test: see <a href="#foundation-models">foundation models for forecasting</a>.</li>
           </ul>
         </section>
         <section>
@@ -265,6 +266,20 @@ Lab.register({
         `local: smoothed level ${fmt(L.lvl, 1)} × own seasonal index for week ${w + 1} of the year ${fmt(L.idx[w], 2)}${L.seas ? "" : " (no year of history, so 1)"}${s.promo[H] ? ` × own promo uplift ${fmt(L.lift, 2)}` : ""} = ${b(fmt(L.f[0], 1))}`,
         `actual: ${b(s.y[H])}`,
       ].map((l) => `<div style="margin-bottom:4px">${l}</div>`).join("");
+      // Range check: has this SKU itself seen the promotions and the weeks of the year it is being forecast for?
+      const RC = Lab.rangeCheck, own = (t) => t >= s.start && t <= H, hist = [], plan = [];
+      for (let t = 1; t <= H + TW; t++) (t <= H ? hist : plan).push(t);
+      const rows = [
+        RC.cat("Promotion", hist.map((t) => (own(t) && s.promo[t - 1] ? "on promotion" : 0)), plan.map((t) => (s.promo[t - 1] ? "on promotion" : 0)), () => "yes"),
+        RC.cat("Weeks of the year being forecast", hist.map((t) => (own(t) ? WOY(t) + 1 : 0)), plan.map((t) => WOY(t) + 1), (v) => `wk ${v}`),
+      ];
+      rows[1].plan = `wk ${WOY(H + 1) + 1}–${WOY(H + TW) + 1}`;
+      if (rows[1].status === "in") rows[1].past = "all 52"; else rows[1].past = `${new Set(hist.filter(own).map((t) => WOY(t))).size} of 52`;
+      const donors = R.pool.filter((x) => x !== s && x.promo.slice(0, H).some((v, i) => v && i + 1 >= x.start)).length;
+      $("#rcg").innerHTML = `<h4 style="margin:0 0 4px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Range check: has this SKU seen it before?</h4>` + RC.table(rows, {
+        inMsg: "This SKU's own history covers the promotions and the weeks being forecast.",
+        outMsg: `Its own model has no evidence for these weeks, so it guesses (no season, no uplift). The global model borrows them from the other SKUs in the pool, ${donors} of which have run promotions and many of which have been through these weeks. The CovNovBench authors suggest the same idea for drivers that are new to a series: learn the effect from series that have seen it.`,
+      });
     }
     function readouts() {
       const P = R.pool, eg = P.reduce((a, s) => a + s.eg, 0) / P.length, el = P.reduce((a, s) => a + s.el, 0) / P.length, w = P.filter((s) => s.eg < s.el).length;
