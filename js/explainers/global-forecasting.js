@@ -8,6 +8,7 @@ Lab.register({
     ["Why must each SKU's sales be scaled (for example, divided by its recent average) before training a global model?", "Otherwise the model mostly learns which SKUs are big. Scaling puts a 20-a-week item and a 400-a-week item on the same footing, so the model learns shared shapes (seasonality, promo lift, ramp-up) that transfer between them. Multiply back by the level afterwards."],
     ["A SKU launched 16 weeks ago and has never been through a Christmas. How can the global model predict its December peak?", "The week-of-year and category features tie this SKU to other gift SKUs that do have December history. The trees learn 'gift + week 48 → about 2× level' from them and apply it to the new item. A per-SKU model has no December data, so it forecasts a flat line."],
     ["On long, stable SKUs the per-SKU model is often as good as or better than the global one. Why?", "With two or more years of its own history, a local model can capture that SKU's exact seasonal shape and promo response. The global model shares one shape per category, which is a small compromise for any single SKU. The global model's advantage is largest where data per SKU is thin."],
+    ["A vendor's pre-trained forecasting model ranks first on a public leaderboard. What should you check before switching?", "Whether its lead is bigger than the leaderboard can measure (often it isn't), and how it does in a backtest on your own SKUs, including short-history items and promotion weeks. Compare it with a simple baseline and with a global model built on your own features."],
     ["What's the risk of adding 'same week last year' as a feature?", "For SKUs without a year of history it doesn't exist, so it has to be coded as missing (here −1). That's fine for trees, but you must build every feature only from data known at the forecast origin. Using information from after the origin (leakage) makes back-test accuracy look far better than real life."],
     ["Feature importance says 'week of year' matters most. Does that mean seasonality causes most sales?", "No. Importance measures how much each feature reduced training error in the tree splits. It tells you what the model leans on, not what causes demand, and correlated features share or steal credit from each other."],
   ],
@@ -26,6 +27,11 @@ Lab.register({
     ["Montero-Manso & Hyndman (2021), Principles and algorithms for forecasting groups of time series: Locality and globality, IJF 37(4)", "https://doi.org/10.1016/j.ijforecast.2021.03.004", "why one model for many series can beat many models"],
     ["Makridakis, Spiliotis & Assimakopoulos (2022), M5 accuracy competition: Results, findings, and conclusions, IJF 38(4)", "https://doi.org/10.1016/j.ijforecast.2021.11.013", "Walmart sales: global LightGBM models won"],
     ["Januschowski et al. (2020), Criteria for classifying forecasting methods, IJF 36(1)", "https://doi.org/10.1016/j.ijforecast.2019.05.008", "local vs global, and other ways to sort methods"],
+    ["Ansari et al. (2024), Chronos: learning the language of time series, arXiv 2403.07815", "https://arxiv.org/abs/2403.07815", "a pre-trained forecaster that treats scaled values as tokens, like words"],
+    ["Das, Kong, Sen & Zhou (2024), A decoder-only foundation model for time-series forecasting (TimesFM), ICML", "https://arxiv.org/abs/2310.10688", "Google's pre-trained forecaster"],
+    ["Chen, Tian, Wang et al. (2026), SWIFT: sample-wise instance fine-tuning of time-series foundation models for forecasting, arXiv 2611.17915", "https://arxiv.org/abs/2611.17915", "tuning a pre-trained model to each series using only its own history"],
+    ["Sikder & Pillutla (2026), What a forecasting leaderboard can establish: resolution reporting for zero-shot time-series models, arXiv 2611.31619", "https://arxiv.org/abs/2611.31619", "most public leaderboards cannot separate their top entries"],
+    ["Pan, Selvam, Mahoney et al. (2026), CovNovBench: a benchmark for evaluating time series foundation models under covariate novelty, arXiv 2611.33732", "https://arxiv.org/abs/2611.33732", "no model stayed reliable when future drivers went beyond past ranges"],
     ["Friedman (2001), Greedy function approximation: a gradient boosting machine, Annals of Statistics 29(5)", "https://doi.org/10.1214/aos/1013203451", "the original gradient boosting paper"],
     ["Bandara, Bergmeir & Smyl (2020), Forecasting across time series databases using recurrent neural networks on groups of similar series, Expert Systems with Applications 140", "https://doi.org/10.1016/j.eswa.2019.112896", "pooling similar series to train one model"],
   ],
@@ -81,6 +87,22 @@ Lab.register({
             <li><b>Global wins</b> with many related series, short histories, new products, frequent promotions and plenty of features (price, promo, calendar, store).</li>
             <li><b>Local holds its own</b> on long, stable series with a distinctive pattern of their own, and it's easier to explain to planners.</li>
             <li><b>Watch for:</b> leakage (features built from data after the origin), a pool of unrelated series, and drift. Retrain regularly and back-test on a rolling origin (see <a href="#backtesting">backtesting</a>).</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Pre-trained "foundation" models</h2>
+          <p>A newer option goes one step further than a global model. Large forecasting models (Chronos, TimesFM, Moirai and others) are pre-trained on many thousands of unrelated series, from electricity to web traffic. You give one your sales history and it forecasts straight away, with no training on your data at all. There are three ways to use one:</p>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.88rem">
+            <tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">Approach</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">What you do</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">Trade-off</th></tr>
+            <tr><td style="padding:6px;border-bottom:1px solid var(--grid)"><b>Use as-is</b> (zero-shot)</td><td style="padding:6px;border-bottom:1px solid var(--grid)">Pass each SKU's history in, read the forecast out.</td><td style="padding:6px;border-bottom:1px solid var(--grid)">No training, a decent forecast for new or short series. Knows nothing about your promotions unless you give it those inputs.</td></tr>
+            <tr><td style="padding:6px;border-bottom:1px solid var(--grid)"><b>Tune to each series</b></td><td style="padding:6px;border-bottom:1px solid var(--grid)">Adjust the model a little on each SKU's own history before forecasting it.</td><td style="padding:6px;border-bottom:1px solid var(--grid)">A middle path. One 2026 paper (SWIFT) reports about 6% lower MASE and 5% lower range error on public benchmarks. Those are the authors' own figures. It costs extra computing time for every SKU.</td></tr>
+            <tr><td style="padding:6px;border-bottom:1px solid var(--grid)"><b>Train your own global model</b></td><td style="padding:6px;border-bottom:1px solid var(--grid)">What this page does: one model trained on all your SKUs with your own features.</td><td style="padding:6px;border-bottom:1px solid var(--grid)">Uses your promotions, prices and calendar directly. Needs data, features and retraining.</td></tr>
+          </table></div>
+          <p>Three cautions from 2026 research:</p>
+          <ul>
+            <li><b>Leaderboard rankings are often within the noise.</b> A study of public forecasting leaderboards found the top models usually could not be told apart. Backtest the shortlist on your own data and check the gap is bigger than the noise (see <a href="#backtesting">backtesting</a>).</li>
+            <li><b>Give them enough history.</b> The same study found that giving most open models a shorter history made them less accurate.</li>
+            <li><b>Don't trust "what if" answers beyond past experience.</b> A benchmark of 88,476 series (CovNovBench) found no model reliable when future inputs, such as a deeper discount than ever, were outside the history (see <a href="#promo-regression">promotion models</a>).</li>
           </ul>
         </section>
         <section>
@@ -219,12 +241,14 @@ Lab.register({
       const a = pts[0], b = pts[pts.length - 1];
       $("#g3Cap").innerHTML = `Blue: global model error on SKUs 1–10 as the pool grows. Orange dashed: local models (no pooling). From ${a.n} to ${b.n} SKUs, global error goes from <b>${Math.round(a.g * 100)}%</b> to <b>${Math.round(b.g * 100)}%</b>, against ${Math.round(a.l * 100)}% for local. ${b.g < a.g - 0.02 ? "More related series means more examples of each season and promo to learn from." : "Here the gain from a bigger pool is small; try new random SKUs or a shorter history for the new SKU."} The curve is bumpy because each pool trains a fresh model and ten SKUs is a small test set.`;
     }
+    let dead = false; // set when the page is left, so a running experiment stops
     function runPool() {
       const sizes = [5, 10, 20, 40, 80], out = [], trees = +$("#trees").value, ev = POPS.slice(0, 10);
       const lAvg = ev.reduce((a, s) => a + wape(s.loc.f, s), 0) / ev.length;
       $("#poolRun").disabled = true; $("#poolRun").textContent = "Training…";
       let i = 0;
       const step = () => {
+        if (dead) return;
         const n = sizes[i], G = globalFit(POPS.slice(0, n), trees);
         out.push({ n, g: ev.reduce((a, s) => a + wape(gfc(G.m, s), s), 0) / ev.length, l: lAvg });
         poolRes = out.slice(); d3();
@@ -263,6 +287,7 @@ Lab.register({
     $("#reseed").addEventListener("click", () => { seed = (seed * 7 + 13) % 9973; fitAll(); });
     $("#reset").addEventListener("click", () => { root.querySelectorAll("input[type=range]").forEach((e) => (e.value = e.defaultValue)); seed = 7; labels(); $("#sku").value = "0"; fitAll(); $("#sku").value = "0"; render(); });
     labels(); fitAll();
-    return watch([$("#g1"), $("#g2"), $("#g3")], () => R && render());
+    const unwatch = watch([$("#g1"), $("#g2"), $("#g3")], () => R && render());
+    return () => { dead = true; clearTimeout(timer); unwatch(); };
   },
 });

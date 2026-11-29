@@ -20,6 +20,10 @@ Lab.register({
       ["Range for a new prediction in C200.", "lower: =C200-$F$3   upper: =C200+$F$3"],
       ["Adaptive version: with a spread estimate s for each row in E2:E101, score the scaled errors instead.", "G2: =D2/E2   q: =SMALL(G2:G101, F2)   range: =C200 ± q*E200"],
       ["Check on a test block: share of actuals inside their ranges.", "=AVERAGE(--(ABS(B300:B499-C300:C499)<=$F$3))"],
+      ["Pool of simple methods, for a monthly series in B2:B85. Four forecasts for each month in columns C to F, from row 26 down. Seasonal naive, plus the year-on-year change, two-year average plus trend, and last year scaled by the recent trend:", "C26: =B14   D26: =B14+(SUM(B14:B25)-SUM(B2:B13))/12   E26: =(B14+B2)/2+(SUM(B14:B25)-SUM(B2:B13))/16   F26: =B14*SUM(B23:B25)/SUM(B11:B13)"],
+      ["Errors of each method, side by side.", "H26: =$B26-C26   (fill right to K, and down)"],
+      ["Possible outcomes for next month: each method's new forecast plus each of its last 24 errors. With the new forecasts in C86:F86, put this in N2 and fill to Q25.", "N2: =C$86+INDEX(H$62:H$85,ROW()-1)"],
+      ["The 90% range and the middle.", "low: =PERCENTILE.INC(N2:Q25,0.05)   middle: =MEDIAN(N2:Q25)   high: =PERCENTILE.INC(N2:Q25,0.95)"],
     ],
   },
   deeper: [
@@ -28,6 +32,7 @@ Lab.register({
     ["Vovk, Gammerman & Shafer (2005), Algorithmic Learning in a Random World, Springer", "https://doi.org/10.1007/b106715", "the original book"],
     ["Romano, Patterson & Candès (2019), Conformalized quantile regression, NeurIPS", "https://arxiv.org/abs/1905.03222", "conformal on top of quantile forecasts, for ranges that adapt"],
     ["Gibbs & Candès (2021), Adaptive conformal inference under distribution shift, NeurIPS", "https://arxiv.org/abs/2106.00170", "keeping coverage when the data drifts, as in forecasting"],
+    ["Manokhin (2026), Conformal expert pools: training-free probabilistic time-series forecasting beyond seasonality, arXiv 2611.21267", "https://arxiv.org/abs/2611.21267", "forecast ranges from a pool of simple methods and their past errors"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 44 L88 14" /><path d="M8 50 L88 4 M8 38 L88 24" stroke-dasharray="4 3"/><circle cx="20" cy="42" r="2.5" fill="currentColor"/><circle cx="34" cy="31" r="2.5" fill="currentColor"/><circle cx="48" cy="34" r="2.5" fill="currentColor"/><circle cx="62" cy="18" r="2.5" fill="currentColor"/><circle cx="76" cy="26" r="2.5"/><path d="M8 58 H90" stroke-opacity=".5"/></svg>`,
 
@@ -44,7 +49,19 @@ Lab.register({
       figure: `
         <figure class="plot wide" style="margin:0 0 14px"><div style="padding:4px 6px 0">${h4("New weeks and their 90% ranges")}</div><canvas id="c1" style="height:320px" aria-label="Scatter of demand against promotion depth with the prediction range of the chosen method"></canvas><figcaption id="c1Cap"></figcaption></figure>
         ${two(fig("c2", "Calibration errors, sorted", 260, "Sorted calibration scores with the chosen quantile marked"), fig("c3", "Coverage by promotion depth", 260, "Coverage of each method in five bands of promotion depth"))}
-        <div class="plot" style="padding:14px;margin-top:14px;min-width:0;overflow-x:auto">${h4("Over 400 repeats with fresh data")}<div id="tbl"></div></div>`,
+        <div class="plot" style="padding:14px;margin-top:14px;min-width:0;overflow-x:auto">${h4("Over 400 repeats with fresh data")}<div id="tbl"></div></div>
+        <figure class="plot wide" style="margin:14px 0 0;padding:0 0 8px"><div style="padding:8px 10px 0">${h4("Forecast ranges from a pool of simple methods")}
+          <p class="hint" style="margin:0 0 8px">Monthly sales. Each month in the last two years gets a one-month-ahead range built only from past errors. No model is trained.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px 18px">
+            <div class="ctrl" style="margin:0"><label>Range from</label><div class="seg" id="pm"><button type="button" data-v="pool" aria-pressed="true">Pool of 4 methods</button><button type="button" data-v="one" aria-pressed="false">Seasonal naive only</button></div></div>
+            <div class="ctrl" style="margin:0"><label>Coverage</label><div class="seg" id="pc"><button type="button" data-v="0.8" aria-pressed="false">80%</button><button type="button" data-v="0.9" aria-pressed="true">90%</button><button type="button" data-v="0.95" aria-pressed="false">95%</button></div></div>
+            <div class="ctrl" style="margin:0"><label>Past errors used</label><div class="seg" id="pw"><button type="button" data-v="12" aria-pressed="false">12 months</button><button type="button" data-v="24" aria-pressed="true">24</button><button type="button" data-v="36" aria-pressed="false">36</button></div></div>
+            <div class="btns" style="margin:0;align-self:end"><button class="btn" id="pnew" type="button">New series</button></div>
+          </div></div>
+          <canvas id="c4" style="height:280px" aria-label="Monthly sales with one-month-ahead ranges built from a pool of simple forecasting methods"></canvas>
+          <div style="padding:0 10px;overflow-x:auto"><table id="ptbl" style="width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums"></table></div>
+          <figcaption id="c4Cap"></figcaption>
+        </figure>`,
       panel: `
         <p class="hint" style="margin:0">Weekly demand for a product against promotion depth (0 to 10% off). A straight-line model was fitted on ${NT} past weeks. Bigger promotions give bigger, noisier spikes.</p>
         <div class="ctrl"><label>Range shown on the chart</label><div class="seg" id="ms">${MS.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${k === meth}">${n}</button>`).join("")}</div></div>
@@ -75,11 +92,24 @@ Lab.register({
           <p>Time series break the "drawn the same way" condition: errors drift with season, regime and horizon. Practical fixes: calibrate on recent <a href="#backtesting">backtest</a> errors, per horizon; recalibrate on a rolling window; or use adaptive conformal inference, which raises α after a hit and lowers it after a miss so long-run coverage tracks the target. Tick the drift box to see what happens without a fix. See <a href="#prediction-intervals">prediction intervals</a> for turning a range into stock.</p>
         </section>
         <section>
+          <h2>Ranges from a pool of simple methods</h2>
+          <p>You don't need a fancy model to get honest ranges. Run a few simple forecasters side by side, keep a record of how wrong each one was, and build the range from those past errors:</p>
+          <ol>
+            <li>Each month, forecast next month with four simple methods: seasonal naive (same month last year), seasonal naive plus the year-on-year change, the average of the same month in the last two years plus the trend, and last year's month scaled by how the last three months compare with a year earlier.</li>
+            <li>For each method, list its one-month-ahead errors over a recent window (say the last 24 months).</li>
+            <li>Add each method's errors to its own new forecast. Four methods × 24 errors gives 96 possible outcomes.</li>
+            <li>The middle of those outcomes is the point forecast. For a 90% range take the 5th and 95th percentiles.</li>
+          </ol>
+          <p>Because the errors are real past errors, skewed or heavy-tailed demand is handled automatically. Because several methods disagree, the range widens when they disagree, which is often when the future is genuinely less certain. Compare the pool with seasonal naive alone in the chart above, using the interval score: width plus a penalty for each miss (the lower the better, see <a href="#pinball-crps">pinball loss and CRPS</a>).</p>
+          <p>This is a simplified version of an idea from recent research. A 2026 paper (Manokhin, "Conformal Expert Pools") builds ranges this way with no model training and reports lower CRPS than the earlier Conformal Seasonal Pools method on most of 232 datasets, and better results than several Amazon baseline methods on most datasets. Those results come from the author and have not yet been tested independently. Either way, it makes a strong, cheap baseline to hold fancier models against.</p>
+        </section>
+        <section>
           <h2>Try this</h2>
           <ul>
             <li>Switch the error shape: with normal errors the normal range lands on 90% overall, but with skewed errors it covers about 94% (wider than needed), and with heavy tails at a 98% target it falls short at about 96.5%. Both conformal ranges hit the target overall in every case.</li>
             <li>Raise the noise slider to 1 and compare plain and adaptive conformal on the coverage-by-depth chart: plain over-covers small promotions and under-covers big ones.</li>
             <li>Drop calibration weeks to 9: the 90% half-width is set by the very largest of only 9 errors. Coverage still averages about 90%, but it swings widely from one data set to the next: in the unluckiest one in twenty it's around 70% (the table's “worst 5%” column).</li>
+            <li>In the pool chart, switch between the pool and seasonal naive alone. Press New series a few times: the pool usually covers more often and has the lower interval score. Coverage still falls short of target because of the surge, a reminder that past errors can't foresee a shock.</li>
             <li>Tick drift: every method's coverage falls (both conformal ranges to about 75–78%), because the calibration errors no longer describe the future.</li>
           </ul>
         </section>`,
@@ -163,7 +193,59 @@ Lab.register({
     $("#ns").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; noise = b.dataset.n; $("#ns").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); sim(); draw(); });
     $("#resim").addEventListener("click", () => { seed++; sim(); draw(); });
     $("#reset").addEventListener("click", () => { root.querySelectorAll("input[type=range]").forEach((e) => (e.value = e.defaultValue)); $("#drift").checked = false; seed = 7; meth = "adapt"; noise = "skew"; $("#ms").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m === meth)); $("#ns").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.n === noise)); sim(); draw(); });
+    // ---- pool of simple methods (one-month-ahead ranges from past errors) ----
+    const C4 = new Plot($("#c4"), { pad: { l: 52, b: 34 } });
+    const PN = 84, PT = 60; let pSeed = 5, pMode = "pool", pCov = 0.9, pWin = 24, PD = null;
+    const sum = (y, a, b) => y.slice(a, b).reduce((u, v) => u + v, 0);
+    const EXP = [
+      (y, t) => y[t - 12],
+      (y, t) => y[t - 12] + (sum(y, t - 12, t) - sum(y, t - 24, t - 12)) / 12,
+      (y, t) => (y[t - 12] + y[t - 24]) / 2 + (sum(y, t - 12, t) - sum(y, t - 24, t - 12)) / 24 * 1.5,
+      (y, t) => y[t - 12] * (sum(y, t - 3, t) / sum(y, t - 15, t - 12)),
+    ];
+    const qtl = (a, p) => { const b = a.slice().sort((u, v) => u - v), i = p * (b.length - 1), lo = Math.floor(i); return b[lo] + (b[Math.min(lo + 1, b.length - 1)] - b[lo]) * (i - lo); };
+    function pBuild() {
+      const r = rng(pSeed), y = [];
+      for (let t = 0; t < PN; t++) { const shock = t > 68 && t < 75 ? 30 : 0; y.push(100 + 0.5 * t + 22 * Math.sin((2 * Math.PI * (t - 2)) / 12) + shock + 9 * (Math.exp(0.5 * r.normal()) - 1.13) * 1.6); }
+      const F = EXP.map((f) => y.map((_, t) => (t >= 24 ? f(y, t) : NaN)));
+      const run = (ids) => {
+        const out = [];
+        for (let t = PT; t < PN; t++) {
+          const samp = [];
+          ids.forEach((j) => { for (let s = t - pWin; s < t; s++) samp.push(F[j][t] + (y[s] - F[j][s])); });
+          const a = (1 - pCov) / 2, lo = qtl(samp, a), hi = qtl(samp, 1 - a);
+          out.push({ t, lo, hi, mid: qtl(samp, 0.5), y: y[t] });
+        }
+        const a = 1 - pCov, cov = out.filter((o) => o.y >= o.lo && o.y <= o.hi).length / out.length, w = out.reduce((s2, o) => s2 + o.hi - o.lo, 0) / out.length;
+        const ws = out.reduce((s2, o) => s2 + (o.hi - o.lo) + (2 / a) * (Math.max(0, o.lo - o.y) + Math.max(0, o.y - o.hi)), 0) / out.length;
+        return { out, cov, w, ws };
+      };
+      PD = { y, pool: run([0, 1, 2, 3]), one: run([1]) };
+    }
+    function pDraw() {
+      const R4 = PD[pMode], y = PD.y; C4.resize(); C4.x = [47.5, PN - 0.5];
+      const vals = y.slice(48).concat(R4.out.flatMap((o) => [o.lo, o.hi])); C4.y = [Math.min(...vals) - 5, Math.max(...vals) + 5]; C4.clear();
+      C4.axes({ xLabel: "month", yLabel: "units", xTicks: [48, 54, 60, 66, 72, 78, 83] });
+      const g = C4.ctx, col = css(pMode === "pool" ? "--accent" : "--warm");
+      g.save(); g.globalAlpha = 0.2; g.fillStyle = col; g.beginPath();
+      R4.out.forEach((o, i) => (i ? g.lineTo(C4.sx(o.t), C4.sy(o.hi)) : g.moveTo(C4.sx(o.t), C4.sy(o.hi))));
+      R4.out.slice().reverse().forEach((o) => g.lineTo(C4.sx(o.t), C4.sy(o.lo))); g.closePath(); g.fill(); g.restore();
+      C4.path(R4.out.map((o) => o.t), R4.out.map((o) => o.mid), col, 2, [5, 4]);
+      const xs = y.map((_, t) => t).slice(48); C4.path(xs, y.slice(48), css("--ink"), 2);
+      xs.forEach((t) => { const o = R4.out.find((q) => q.t === t), miss = o && (y[t] < o.lo || y[t] > o.hi); C4.dot(t, y[t], miss ? 4.5 : 3, miss ? css("--bad") : css("--ink"), css("--surface")); });
+      const th2 = (t, l) => `<th style="text-align:${l ? "left" : "right"};padding:5px 6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">${t}</th>`;
+      const td2 = (t, l, b) => `<td style="text-align:${l ? "left" : "right"};padding:5px 6px;border-bottom:1px solid var(--grid);${b ? "font-weight:700" : ""}">${t}</td>`;
+      const best = PD.pool.ws <= PD.one.ws ? "pool" : "one";
+      $("#ptbl").innerHTML = `<tr>${th2("Range built from", 1)}${th2("Coverage (target " + fmt(pCov * 100, 0) + "%)")}${th2("Average width")}${th2("Interval score (lower is better)")}</tr>` +
+        [["pool", "Pool of 4 simple methods"], ["one", "Seasonal naive only"]].map(([k, n]) => `<tr>${td2(n, 1, k === pMode)}${td2(fmt(PD[k].cov * 100, 0) + "%")}${td2(fmt(PD[k].w, 1))}${td2(`<span class="pill ${k === best ? "ok" : "idle"}">${fmt(PD[k].ws, 1)}</span>`)}</tr>`).join("");
+      $("#c4Cap").textContent = `Shaded: the ${fmt(pCov * 100, 0)}% range for each month, set only from the last ${pWin} months of errors. Dashed: the middle of the range. Red dots fell outside. Months 69 to 74 have a demand surge none of the methods expected: ranges built from past errors miss its start, which pulls coverage below target.`;
+    }
+    const pSeg = (id, set) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v); $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pBuild(); pDraw(); });
+    pSeg("#pm", (v) => (pMode = v)); pSeg("#pc", (v) => (pCov = +v)); pSeg("#pw", (v) => (pWin = +v));
+    $("#pnew").addEventListener("click", () => { pSeed++; pBuild(); pDraw(); });
+    pBuild(); pDraw();
+
     sim(); draw();
-    return watch([$("#c1"), $("#c2"), $("#c3")], draw);
+    return watch([$("#c1"), $("#c2"), $("#c3"), $("#c4")], () => { draw(); pDraw(); });
   },
 });

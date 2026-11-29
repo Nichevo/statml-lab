@@ -26,6 +26,7 @@ Lab.register({
     ["Simchi-Levi, Schmidt & Wei (2014), From superstorms to factory fires, Harvard Business Review", "https://hbr.org/2014/01/from-superstorms-to-factory-fires-managing-unpredictable-supply-chain-disruptions", "the TTR/TTS risk exposure index"],
     ["Simchi-Levi et al. (2015), Identifying risks and mitigating disruptions in the automotive supply chain, Interfaces 45(5)", "https://doi.org/10.1287/inte.2015.0804", "the Ford case in detail"],
     ["Tomlin (2006), On the value of mitigation and contingency strategies for managing supply chain disruption risks, Management Science 52(5)", "https://doi.org/10.1287/mnsc.1060.0515", "when to hold stock, dual-source or wait"],
+    ["Giordano, Lo Iudice, Olm et al. (2026), Survivability guarantees for delayed serial supply chains under demand shocks, arXiv 2611.16951", "https://arxiv.org/abs/2611.16951", "exact stock per stage to keep serving through a surge, with delays and capacity limits"],
     ["Sheffi & Rice (2005), A supply chain view of the resilient enterprise, MIT Sloan Management Review", "https://sloanreview.mit.edu/article/a-supply-chain-view-of-the-resilient-enterprise/", "redundancy versus flexibility"],
     ["US Department of Justice, Herfindahl-Hirschman Index", "https://www.justice.gov/atr/herfindahl-hirschman-index", "the concentration measure and its thresholds"],
   ],
@@ -75,6 +76,7 @@ Lab.register({
             <li><b>A second source</b> cuts TTR, because the other supplier can ramp up. It costs qualification work and usually a price premium, and it only helps if the two don't share a hidden tier-2 supplier or region.</li>
           </ul>
           <p>Tomlin's result fits what you'll see here: stock suits frequent short disruptions, second sources suit rare long ones. Try the display maker (TTR 26 weeks).</p>
+          <p>Time to survive works on the demand side too. Instead of setting buffer stock from a service-level percentage, ask the business: "if demand jumps above what we can make and ship, how many weeks must we keep serving customers?" Then work out the stock each stage needs. Delays decide where it must sit: stock at the factory can't help the store until it has travelled. The <a href="#stress-test">stress test page</a> has a calculator for this, based on a 2026 study of supply chains with delays and capacity limits (tested in simulation only).</p>
         </section>
         <section>
           <h2>Concentration: the HHI</h2>
