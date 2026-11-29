@@ -342,6 +342,7 @@ footer .wrap { padding-block: 20px; }
 .rs-how summary { cursor: pointer; color: var(--muted); }
 .pill.rs-lm { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
 .rs-cites { color: var(--ink); }
+.pill.rs-disc { background: color-mix(in srgb, var(--warm) 14%, transparent); color: var(--ink); }
 .rs-how ul { padding-left: 20px; }
 /* Forecast lab: who wins where */
 .fw-ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 10px; }
