@@ -9,6 +9,8 @@ Lab.register({
     ["What is WAPE and why do planners like it?", "Total absolute error ÷ total actuals. It's MAPE weighted by volume, so big items count more, and it works with zeros as long as the total isn't zero."],
     ["MASE = 0.8. Is that good?", "Yes: the forecast's MAE is 80% of a naive 'same as last period' forecast's in-sample MAE. Above 1 means a naive forecast would have done better."],
     ["Your MAE is low but bias is +15%. What's wrong?", "The errors are small on average but mostly in one direction: you over-forecast consistently. Accuracy measures hide this; always track bias (mean error) alongside."],
+    ["An item sells zero in 70% of weeks. Which flat forecast minimises MAE, and why is that a problem?", "Zero. MAE is minimised by the median, and the median of this demand is zero. A forecast of zero would hold no stock at all, so MAE is the wrong yardstick here; use a measure of the mean or a quantile, or judge by stock outcomes."],
+    ["Actual 100. Forecast A is 150, forecast B is 50. Which has the bigger sMAPE?", "B. sMAPE = |error| / ((actual + forecast)/2): A scores 50/125 = 40%, B scores 50/75 ≈ 67%. sMAPE punishes under-forecasts more, despite its name."],
     ["Why might RMSE rank two forecasts differently from MAE?", "RMSE squares errors, so it punishes a few big misses heavily. A forecast with occasional large errors loses on RMSE even if its typical error is smaller."],
   ],
   diy: {
@@ -20,6 +22,7 @@ Lab.register({
       ["MAPE, skipping zero actuals.", "=AVERAGE(IF(B2:B25<>0,E2:E25/ABS(B2:B25)))   (Ctrl+Shift+Enter in older Excel)"],
       ["sMAPE.", "=AVERAGE(2*E2:E25/(ABS(B2:B25)+ABS(C2:C25)))"],
       ["WAPE (also called MAD/mean ratio).", "=SUM(E2:E25)/SUM(B2:B25)"],
+      ["Which forecast does each measure reward? Put a column of candidate flat forecasts in H2:H50 and score each against all actuals.", "MAE: =AVERAGE(ABS($B$2:$B$25-H2))\nRMSE: =SQRT(AVERAGE(($B$2:$B$25-H2)^2))\nthen compare the best H with =AVERAGE(B2:B25) and =MEDIAN(B2:B25)"],
       ["MASE: scale by the naive forecast's in-sample MAE (use the training period; here the same range for simplicity).", "F3: =ABS(B3-B2)\n=AVERAGE(E2:E25)/AVERAGE(F3:F25)"],
     ],
   },
@@ -27,6 +30,8 @@ Lab.register({
     ["Hyndman & Koehler (2006), Another look at measures of forecast accuracy, IJF 22(4)", "https://doi.org/10.1016/j.ijforecast.2006.03.001", "introduces MASE and explains the problems with percentage errors"],
     ["Hyndman & Athanasopoulos, FPP3 §5.8: Evaluating point forecast accuracy", "https://otexts.com/fpp3/accuracy.html", "free textbook"],
     ["Makridakis (1993), Accuracy measures: theoretical and practical concerns, IJF 9(4)", "https://doi.org/10.1016/0169-2070(93)90079-3", "the case for sMAPE"],
+    ["Kolassa (2020), Why the 'best' point forecast depends on the error or accuracy measure, IJF 36(1)", "https://doi.org/10.1016/j.ijforecast.2019.02.017", "mean, median, and why MAE can reward forecasting zero for intermittent items"],
+    ["Goodwin & Lawton (1999), On the asymmetry of the symmetric MAPE, IJF 15(4)", "https://doi.org/10.1016/S0169-2070(99)00007-2", "why sMAPE punishes under-forecasts more"],
     ["Gneiting (2011), Making and evaluating point forecasts, JASA 106(494)", "https://doi.org/10.1198/jasa.2011.r10138", "which error measure rewards which kind of forecast (mean vs median)"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 40 L20 30 L34 36 L48 22 L62 28 L76 16 L90 24"/><path d="M6 46 L20 26 L34 42 L48 30 L62 20 L76 26 L90 18" stroke-dasharray="4 3" opacity=".6"/><g opacity=".5"><line x1="20" y1="26" x2="20" y2="30"/><line x1="34" y1="36" x2="34" y2="42"/><line x1="48" y1="22" x2="48" y2="30"/><line x1="62" y1="20" x2="62" y2="28"/><line x1="76" y1="16" x2="76" y2="26"/></g></svg>`,
@@ -106,6 +111,21 @@ Lab.register({
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 10px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Every error, worked out</h4>
           <div style="overflow-x:auto"><table id="tbl" style="width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">What does each measure reward?</h4>
+          <p class="hint" style="margin:0 0 8px">Imagine you must give one flat forecast for 2,000 weeks of demand drawn from the pattern below. Each curve shows how a measure scores every possible forecast (1.0 = that measure's best score). The dot marks the forecast each measure would pick.</p>
+          <div class="seg" id="rwd" role="group" aria-label="Demand pattern" style="max-width:520px;margin-bottom:8px"><button type="button" data-v="norm" aria-pressed="true">Steady</button><button type="button" data-v="skew" aria-pressed="false">Skewed (a few big weeks)</button><button type="button" data-v="int" aria-pressed="false">Intermittent (mostly zeros)</button></div>
+          <canvas id="rwc" aria-label="Score of each error measure against the flat forecast" style="width:100%;height:260px"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--accent)"></i>MAE / WAPE</span>
+            <span><i style="background:var(--violet)"></i>RMSE</span>
+            <span><i style="background:var(--bad)"></i>MAPE</span>
+            <span><i style="background:var(--warm)"></i>sMAPE</span>
+            <span><i style="background:var(--muted)"></i>Mean / median of demand</span>
+          </div>
+          <div style="overflow-x:auto"><table id="rwt" style="width:100%;min-width:520px;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-top:8px"></table></div>
+          <p class="hint" style="margin-top:8px" id="rwn"></p>
         </div>`,
       panel: `
         <div>
@@ -143,6 +163,13 @@ Lab.register({
             <li><b>1 − xMAPE</b>: a bounded 0 to 100% accuracy score that managers can read like a grade. Symmetric, and safe with zeros, but still unweighted, so small months count as much as big ones.</li>
             <li><b>Bias</b>: not a size measure. Pair it with one of the others to catch systematic over- or under-forecasting.</li>
           </ul>
+        </section>
+        <section>
+          <h2>Each measure rewards a different number</h2>
+          <p>An error measure is also an instruction. Squared error (RMSE) is smallest when you forecast the <b>mean</b>. Absolute error (MAE, and WAPE, which is MAE divided by a constant) is smallest at the <b>median</b>. MAPE is smallest somewhere <b>below the median</b>, because over-forecasts on small actuals cost so much. The block above shows this for three demand patterns.</p>
+          <p>For intermittent demand the result is stark: if more than half the weeks are zero, the median is zero, so <b>MAE is minimised by forecasting zero every week</b>. That forecast is useless for stock. Kolassa (2020) works through this; the fix is to choose the measure that matches the decision (for stock, a measure of the mean or a quantile, such as RMSE, MASE scaled on squared errors, or <a href="#pinball-crps">pinball loss</a>), and to judge intermittent items by their stock outcomes.</p>
+          <h3>sMAPE is not symmetric</h3>
+          <p>sMAPE divides by the average of actual and forecast. For an actual of 100, forecasting 150 scores 50 / 125 = 40%, but forecasting 50 scores 50 / 75 = 67%. The same 50-unit miss is punished much more when you under-forecast (Goodwin and Lawton 1999). MAPE leans the other way: it caps under-forecasts at 100% but has no cap on over-forecasts. Neither is neutral.</p>
         </section>
         <section>
           <h2>Try this</h2>
@@ -321,7 +348,55 @@ Lab.register({
     chart.c.addEventListener("pointerup", end);
     chart.c.addEventListener("pointercancel", () => { dragIdx = -1; });
 
-    load("steady");
-    return watch([chart.c, bars.c], (resized) => { if (resized) { chart.resize(); bars.resize(); } draw(true); });
+    // ----- What does each measure reward?
+    const pR = new Plot($("#rwc"), { pad: { l: 44 } });
+    let rwKind = "norm";
+    const rwData = {};
+    function rwSample(kind) {
+      if (rwData[kind]) return rwData[kind];
+      const r = Lab.rng(77), N = 2000, a = [];
+      for (let i = 0; i < N; i++) {
+        if (kind === "norm") a.push(Math.max(0, Math.round(20 + 5 * r.normal())));
+        else if (kind === "skew") a.push(Math.round(Math.exp(Math.log(12) + 0.75 * r.normal())));
+        else a.push(r() < 0.7 ? 0 : 1 + Math.floor(-Math.log(1 - r()) * 6));
+      }
+      return (rwData[kind] = a);
+    }
+    function rwDraw() {
+      const a = rwSample(rwKind), N = a.length, mean = a.reduce((x, y) => x + y, 0) / N, srt = a.slice().sort((x, y) => x - y), med = srt[Math.floor(N / 2)];
+      const hiF = rwKind === "norm" ? 35 : rwKind === "skew" ? 40 : 10, fs = [];
+      for (let f = 0; f <= hiF + 1e-9; f += hiF / 200) fs.push(f);
+      const meas = {
+        mae: (f) => a.reduce((s, y) => s + Math.abs(y - f), 0) / N,
+        rmse: (f) => Math.sqrt(a.reduce((s, y) => s + (y - f) ** 2, 0) / N),
+        mape: (f) => { let s = 0, k = 0; for (const y of a) if (y > 0) { s += Math.abs(y - f) / y; k++; } return s / k; },
+        smape: (f) => a.reduce((s, y) => s + (y === 0 && f === 0 ? 0 : (2 * Math.abs(y - f)) / (y + f)), 0) / N,
+      };
+      const cols = { mae: "--accent", rmse: "--violet", mape: "--bad", smape: "--warm" }, best = {};
+      pR.x = [0, hiF]; pR.y = [1, 2.2]; pR.clear();
+      pR.axes({ xLabel: "flat forecast (units a week)", yLabel: "score ÷ best score", yCount: 4 });
+      pR.path([mean, mean], [1, 2.2], css("--muted"), 1.2, [5, 4]);
+      pR.path([med, med], [1, 2.2], css("--muted"), 1.2, [2, 3]);
+      for (const k of Object.keys(meas)) {
+        const v = fs.map(meas[k]); let bi = 0; v.forEach((x, i) => { if (x < v[bi]) bi = i; });
+        best[k] = { f: fs[bi], s: v[bi] };
+        pR.path(fs, v.map((x) => Math.min(2.3, x / v[bi])), css(cols[k]), 2.2);
+        pR.dot(fs[bi], 1, 5, css(cols[k]), css("--surface"));
+      }
+      const nm = { mae: "MAE (and WAPE)", rmse: "RMSE", mape: "MAPE", smape: "sMAPE" };
+      const th_ = (t) => `<th style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)">${t}</th>`;
+      const td = (t) => `<td style="text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid)">${t}</td>`;
+      $("#rwt").innerHTML = `<tr><th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)">Measure</th>${th_("Best flat forecast")}${th_("Compared with the mean")}${th_("Stock it implies")}</tr>` +
+        Object.keys(meas).map((k) => { const f = best[k].f, d = (f - mean) / mean; return `<tr><td style="padding:4px 8px;border-bottom:1px solid var(--grid)">${nm[k]}</td>${td(fmt(f, 1))}${td((d >= 0 ? "+" : "−") + Math.abs(d * 100).toFixed(0) + "%")}${td(f < 0.05 ? "none at all" : f < mean * 0.9 ? "too little" : f > mean * 1.1 ? "too much" : "about right")}</td></tr>`; }).join("") +
+        `<tr><td style="padding:4px 8px;color:var(--muted)">Demand</td>${td(`mean ${fmt(mean, 1)}`)}${td(`median ${fmt(med, 0)}`)}${td("")}</tr>`;
+      $("#rwn").innerHTML = rwKind === "int"
+        ? `With ${Math.round((a.filter((y) => y === 0).length / N) * 100)}% zero weeks the median is 0, so MAE's best forecast is <b>zero</b>. MAPE ignores the zero weeks entirely, and sMAPE scores every non-zero forecast in a zero week as 200%.`
+        : rwKind === "skew" ? `With a long right tail the mean sits above the median. RMSE aims at the mean, MAE at the median, and MAPE lower still.`
+        : `With symmetric demand the mean and median coincide, so MAE and RMSE agree. MAPE still pulls a little low.`;
+    }
+    $("#rwd").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { rwKind = b.dataset.v; $("#rwd").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); rwDraw(); }));
+
+    load("steady"); rwDraw();
+    return watch([chart.c, bars.c, pR.c], (resized) => { if (resized) { chart.resize(); bars.resize(); pR.resize(); } draw(true); rwDraw(); });
   },
 });
