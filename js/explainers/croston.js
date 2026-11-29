@@ -8,6 +8,7 @@ Lab.register({
     ["Why does simple exponential smoothing struggle with intermittent demand?", "It updates every period, so it drops after each zero and jumps after each order. The forecast is always too high just after a sale and too low just before the next."],
     ["Croston's size z = 6 units and gap p = 4 weeks. What's the forecast?", "z ÷ p = 1.5 units per week. Not a prediction that 1.5 units will sell next week, but the average rate for stock and ordering decisions."],
     ["What's wrong with plain Croston, and what's the fix?", "It's biased upwards, because the average of z/p isn't z̄/p̄. The Syntetos–Boylan approximation (SBA) multiplies the forecast by (1 − α/2)."],
+    ["Croston says 1.5 units a week and the lead time is 4 weeks. Why isn't 'mean 6, plus z × SD' a good stock level for a spare part?", "Lead-time demand for an intermittent item is far from normal: there's a big chance of a low total and a long tail of high ones. A normal curve misplaces the percentile. Bootstrapping the item's own history (Willemain et al. 2004) gives the distribution directly, and the stock level is its percentile."],
     ["Why is MAPE useless here?", "Most actuals are zero, so the percentage error is undefined for most periods. Use MAE, MASE or, better, measures of stock outcomes."],
   ],
   diy: {
@@ -19,6 +20,8 @@ Lab.register({
       ["Update gap only in weeks with demand, using the weeks since the previous order.", "D3: =IF(B3>0,$H$1*E3+(1-$H$1)*D2,D2)"],
       ["Croston forecast per week, and the SBA bias-corrected version.", "F3: =C3/D3\nG3: =(1-$H$1/2)*C3/D3"],
       ["Compare with simple exponential smoothing on the same data.", "I2: =B2\nI3: =$H$1*B3+(1-$H$1)*I2"],
+      ["Bootstrap lead-time demand (Willemain et al. 2004), simplified: chance an order follows an order week (P11) and follows a zero week (P01).", "P11: =COUNTIFS(B2:B104,\">0\",B3:B105,\">0\")/COUNTIF(B2:B104,\">0\")\nP01: =COUNTIFS(B2:B104,0,B3:B105,\">0\")/COUNTIF(B2:B104,0)"],
+      ["One simulated lead time (L rows): order this week? then a size drawn from past order sizes; repeat the block 1,000+ times (copy down, or a Data Table) and take the percentile.", "order?: =RAND()<IF(prev_order,P11,P01)\nsize: =IF(order,INDEX(FILTER($B$2:$B$105,$B$2:$B$105>0),RANDBETWEEN(1,COUNTIF($B$2:$B$105,\">0\"))),0)\nstock level: =PERCENTILE.INC(totals,0.95)"],
       ["Classify the item (Syntetos et al.): ADI = average gap, CV² of non-zero sizes. ADI > 1.32 means intermittent; CV² > 0.49 means lumpy.", "=D2\n=(STDEV.S(IF(B2:B105>0,B2:B105))/AVERAGE(IF(B2:B105>0,B2:B105)))^2"],
     ],
   },
@@ -27,6 +30,7 @@ Lab.register({
     ["Syntetos & Boylan (2005), The accuracy of intermittent demand estimates, IJF 21(2)", "https://doi.org/10.1016/j.ijforecast.2004.10.001", "the SBA bias correction"],
     ["Syntetos, Boylan & Croston (2005), On the categorization of demand patterns, JORS 56(5)", "https://doi.org/10.1057/palgrave.jors.2601841", "the ADI / CV² classification"],
     ["Teunter, Syntetos & Babai (2011), Intermittent demand: linking forecasting to inventory obsolescence, EJOR 214(3)", "https://doi.org/10.1016/j.ejor.2011.05.018", "the TSB method for items that may die out"],
+    ["Willemain, Smart & Schwarz (2004), A new approach to forecasting intermittent demand for service parts inventories, IJF 20(3)", "https://doi.org/10.1016/S0169-2070(03)00013-X", "bootstrapping lead-time demand with a Markov chain and jitter"],
     ["Hyndman & Athanasopoulos, FPP3 §13.2: Time series of counts", "https://otexts.com/fpp3/counts.html#sec-counts", "free textbook section on Croston"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="56" x2="92" y2="56"/><g fill="currentColor"><rect x="10" y="30" width="6" height="26"/><rect x="34" y="40" width="6" height="16"/><rect x="40" y="22" width="6" height="34"/><rect x="70" y="34" width="6" height="22"/></g><path d="M4 44 L92 44" stroke-dasharray="5 3"/></svg>`,
@@ -50,6 +54,22 @@ Lab.register({
           <h4 style="margin:0 0 8px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Croston, worked out at each order</h4>
           <p class="hint" style="margin:0 0 8px">Croston only updates in weeks with demand. Between orders, the forecast stays flat. It starts from the average order size and average gap in the training weeks.</p>
           <div style="overflow-x:auto;max-height:360px;overflow-y:auto"><table id="work" style="width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums;font-family:var(--font-mono)"></table></div>
+        </div>
+        <div class="plot" style="padding:14px">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">How much stock for the lead time? Bootstrap vs normal</h4>
+          <p class="hint" style="margin:0 0 8px">A rate isn't enough to set stock: you need the chance of 0, 1, 2 … units over the lead time. The bars resample this item's own ${TRAIN} training weeks 5,000 times (Willemain, Smart and Schwarz 2004): a two-state chain decides which weeks have an order, and each order size is drawn from the past sizes with a little jitter. The curve is the usual normal approximation.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px">
+            <div class="ctrl"><label for="blt">Lead time <output id="bltV"></output></label><input type="range" id="blt" min="1" max="12" step="1" value="4"></div>
+            <div class="ctrl"><label for="bsl">Target cycle service <output id="bslV"></output></label><input type="range" id="bsl" min="80" max="99" step="1" value="95"></div>
+          </div>
+          <canvas id="bsc" aria-label="Distribution of total demand over the lead time" style="width:100%;height:240px"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--accent)"></i>Bootstrap distribution</span>
+            <span><i style="background:var(--warm)"></i>Normal approximation</span>
+            <span><i style="background:var(--good)"></i>Stock level from bootstrap</span>
+            <span><i style="background:var(--bad)"></i>Stock level from normal</span>
+          </div>
+          <div id="bwork" style="font-family:var(--font-mono);font-size:.84rem;line-height:1.9;overflow-x:auto;margin-top:6px"></div>
         </div>`,
       panel: `
         <div>
@@ -86,6 +106,18 @@ Lab.register({
           </ol>
         </section>
         <section>
+          <h2>From a rate to a stock level: the bootstrap</h2>
+          <p>Croston gives an average rate, but a stock decision needs the whole distribution of demand over the lead time: how likely is 0, 3 or 12 units in the next four weeks? The usual shortcut, a normal curve with mean L × rate, fits badly when most weeks are zero: it puts weight on negative demand and misses the long right tail.</p>
+          <p>Willemain, Smart and Schwarz (2004) proposed resampling the item's own history instead:</p>
+          <ol>
+            <li>Estimate how often an order week follows a zero week and an order week (a two-state Markov chain), so runs of zeros are kept.</li>
+            <li>Simulate which of the next L weeks have an order.</li>
+            <li>For each order week, draw a size from the past order sizes and jitter it slightly, so the simulation can produce sizes not seen before.</li>
+            <li>Add up the L weeks. Repeat thousands of times. The stock level is the chosen percentile of these totals.</li>
+          </ol>
+          <p>The authors report that on service-parts data from several companies this gave more accurate lead-time demand distributions than exponential smoothing or Croston. In the block above, "service achieved" checks each stock level against the true demand process set by the sliders on the right.</p>
+        </section>
+        <section>
           <h2>In practice</h2>
           <ul>
             <li>A flat rate forecast is right on average but never matches a single week. For stock decisions, what matters is the chance of a stock-out over the lead time, which needs the full distribution of demand.</li>
@@ -97,10 +129,11 @@ Lab.register({
 
     const $ = (s) => root.querySelector(s);
     const plot = new Plot($("#crc"), { pad: { l: 46 } });
-    let seed = 2, y = [], drag = -1;
+    let seed = 2, y = [], drag = -1, ownData = false;
 
     function makeData() {
       const r = rng(seed), pd = +$("#pd").value, sz = +$("#sz").value, sv = +$("#sv").value;
+      ownData = false;
       y = Array.from({ length: N }, () => (r() < pd ? Math.max(1, Math.round(sz * Math.exp(sv * r.normal() - (sv * sv) / 2))) : 0));
       $("#own").value = y.join(", ");
     }
@@ -137,6 +170,7 @@ Lab.register({
     }
 
     function draw() {
+      btDraw();
       $("#pdV").textContent = Math.round(+$("#pd").value * 100) + "%"; $("#szV").textContent = $("#sz").value;
       $("#svV").textContent = (+$("#sv").value).toFixed(2); $("#alV").textContent = (+$("#al").value).toFixed(2);
       $("#truth").textContent = (+$("#pd").value * +$("#sz").value).toFixed(2);
@@ -178,7 +212,7 @@ Lab.register({
       const v = $("#own").value.split(/[\s,;]+/).filter(Boolean).map(Number);
       if (v.some((x) => !isFinite(x) || x < 0)) { $("#ownMsg").textContent = "Use whole numbers of 0 or more."; return; }
       if (v.length < N) { $("#ownMsg").textContent = `This page needs ${N} weeks; you pasted ${v.length}.`; return; }
-      y = v.slice(-N); $("#ownMsg").textContent = `Using your last ${N} weeks.`; draw();
+      ownData = true; y = v.slice(-N); $("#ownMsg").textContent = `Using your last ${N} weeks.`; draw();
     });
     const pos = (e) => { const r = plot.c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     plot.c.addEventListener("pointerdown", (e) => {
@@ -189,7 +223,57 @@ Lab.register({
     const end = () => { if (drag >= 0) { drag = -1; $("#own").value = y.join(", "); draw(); } };
     plot.c.addEventListener("pointerup", end); plot.c.addEventListener("pointercancel", end);
 
+    // ----- Bootstrap lead-time demand (Willemain et al. 2004) vs a normal approximation
+    const pB = new Plot($("#bsc"), { pad: { l: 46 } });
+    function btDraw() {
+      const L = +$("#blt").value, tgt = +$("#bsl").value / 100, z = Lab.qnorm(tgt), h = y.slice(0, TRAIN);
+      $("#bltV").textContent = L + (L === 1 ? " week" : " weeks"); $("#bslV").textContent = Math.round(tgt * 100) + "%";
+      const sizes = h.filter((v) => v > 0);
+      let n11 = 0, n1 = 0, n01 = 0, n0 = 0;
+      for (let t = 1; t < h.length; t++) { if (h[t - 1] > 0) { n1++; if (h[t] > 0) n11++; } else { n0++; if (h[t] > 0) n01++; } }
+      const p11 = n1 ? n11 / n1 : 0, p01 = n0 ? n01 / n0 : 0, R = 5000, r = rng(99), tot = new Int32Array(R);
+      for (let k = 0; k < R && sizes.length; k++) {
+        let st = h[h.length - 1] > 0, s = 0;
+        for (let w = 0; w < L; w++) {
+          st = r() < (st ? p11 : p01);
+          if (st) { const x = sizes[Math.floor(r() * sizes.length)], j = 1 + Math.round(x + r.normal() * Math.sqrt(x)); s += j <= 0 ? x : j; }
+        }
+        tot[k] = s;
+      }
+      const sorted = Array.from(tot).sort((a, b) => a - b), q = (p) => sorted[Math.min(R - 1, Math.floor(p * R))];
+      const mean = h.reduce((a, b) => a + b, 0) / h.length, vr = h.reduce((a, b) => a + (b - mean) ** 2, 0) / (h.length - 1);
+      const nMu = L * mean, nSd = Math.sqrt(L * vr), lvlB = sizes.length ? q(tgt) : 0, lvlN = Math.max(0, Math.ceil(nMu + z * nSd));
+      // truth from the slider settings
+      let okB = NaN, okN = NaN;
+      if (!ownData) {
+        const pd = +$("#pd").value, sz = +$("#sz").value, sv = +$("#sv").value, rt = rng(555), RT = 20000; let a = 0, b = 0;
+        for (let k = 0; k < RT; k++) { let s = 0; for (let w = 0; w < L; w++) if (rt() < pd) s += Math.max(1, Math.round(sz * Math.exp(sv * rt.normal() - (sv * sv) / 2))); if (s <= lvlB) a++; if (s <= lvlN) b++; }
+        okB = a / RT; okN = b / RT;
+      }
+      // histogram
+      const top = Math.max(q(0.995), lvlN, lvlB) + 2, bins = new Array(top + 1).fill(0);
+      for (const v of sorted) if (v <= top) bins[v]++;
+      const pk = Math.max(...bins) / R;
+      pB.x = [-0.5, top + 0.5]; pB.y = [0, pk * 1.15]; pB.clear();
+      pB.axes({ xLabel: `total demand over ${L} week${L > 1 ? "s" : ""}`, yLabel: "probability", yFormat: (v) => Math.round(v * 100) + "%", yCount: 4 });
+      const g = pB.ctx; g.save(); g.fillStyle = css("--accent"); g.globalAlpha = 0.55;
+      bins.forEach((c, v) => { const x0 = pB.sx(v - 0.4), x1 = pB.sx(v + 0.4), y0 = pB.sy(c / R); g.fillRect(x0, y0, x1 - x0, pB.sy(0) - y0); });
+      g.restore();
+      pB.fn((x) => Lab.dnorm((x - nMu) / nSd) / nSd, css("--warm"), 2);
+      pB.path([lvlB, lvlB], [0, pk * 1.1], css("--good"), 2.2, [6, 3]);
+      pB.path([lvlN, lvlN], [0, pk * 1.1], css("--bad"), 2.2, [2, 3]);
+      const pc = (v) => (isFinite(v) ? (v * 100).toFixed(1) + "%" : "unknown (own data)");
+      const b = (t) => `<b style="color:var(--ink)">${t}</b>`, mu = (t) => `<span style="color:var(--muted)">${t}</span>`;
+      $("#bwork").innerHTML = [
+        `chain from the training weeks: P(order | order last week) = ${n11}/${n1} = ${b(p11.toFixed(2))} · P(order | none last week) = ${n01}/${n0} = ${b(p01.toFixed(2))} ${mu(`· ${sizes.length} past order sizes to draw from`)}`,
+        `bootstrap: ${Math.round(tgt * 100)}th percentile of 5,000 simulated totals = ${b(lvlB)} units ${mu("→ service achieved")} ${b(pc(okB))}`,
+        `normal: ${L} × ${mean.toFixed(2)} + ${z.toFixed(2)} × √(${L} × ${vr.toFixed(2)}) = ${nMu.toFixed(1)} + ${(z * nSd).toFixed(1)} → ${b(lvlN)} units ${mu("→ service achieved")} ${b(pc(okN))}`,
+        `${mu(`chance of zero demand over the lead time: bootstrap ${((bins[0] / R) * 100).toFixed(0)}%; the normal curve puts ${(Lab.pnorm(-nMu / nSd) * 100).toFixed(0)}% of its weight below zero`)}`,
+      ].map((l) => `<div style="padding-left:2ch;text-indent:-2ch">${l}</div>`).join("");
+    }
+    ["#blt", "#bsl"].forEach((s) => $(s).addEventListener("input", btDraw));
+
     makeData(); draw();
-    return watch([plot.c], (resized) => { if (resized) plot.resize(); draw(); });
+    return watch([plot.c, pB.c], (resized) => { if (resized) { plot.resize(); pB.resize(); } draw(); });
   },
 });
