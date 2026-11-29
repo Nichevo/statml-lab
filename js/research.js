@@ -23,7 +23,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A map of the ways to adapt a big pre-trained forecaster to one business: adjusting its weights, giving it extra context, combining it with other models, recalibrating its ranges, and shrinking it to run cheaply. It sorts these into five families and lists what is still unsolved, such as controlling uncertainty once deployed.",
       why: "If you trial one of these models on your own demand data, this is the menu of things you can do when it doesn't fit out of the box.",
-      related: ["global-forecasting", "prediction-intervals"],
+      related: ["foundation-models", "global-forecasting", "prediction-intervals"],
     },
     {
       date: "2026-06-25", type: "paper", title: "Unified Zero-Shot Time Series Forecasting: A Darts Foundation",
@@ -32,7 +32,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "The open-source Python library Darts now wraps four pre-trained forecasters (Chronos-2, TimesFM 2.5, TiRex and PatchTST-FM) behind one interface. An existing Darts pipeline can switch to one of them by changing the model name, and keep its backtesting and prediction intervals.",
       why: "It turns 'should we try a foundation model?' into a one-line experiment that you can back-test against your current method.",
-      related: ["backtesting", "forecast-lab"],
+      related: ["foundation-models", "backtesting", "forecast-lab"],
     },
     {
       date: "2026-04-13", type: "paper", title: "TempusBench: An Evaluation Framework for Time-Series Forecasting",
@@ -41,7 +41,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "An open test bench for forecasters that uses fresh datasets the big pre-trained models have not seen, harder tasks, and a fixed tuning budget so simple models such as XGBoost get a fair chance.",
       why: "Many headline results for new forecasters are inflated by test data that leaked into training. Benchmarks like this are how to tell real gains from marketing.",
-      related: ["backtesting", "forecast-accuracy", "feature-engineering"],
+      related: ["foundation-models", "backtesting", "forecast-accuracy", "feature-engineering"],
     },
     {
       date: "2026-03-05", type: "paper", title: "Timer-S1: A Billion-Scale Time Series Foundation Model with Serial Scaling",
@@ -50,7 +50,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A very large forecasting model (8.3 billion parameters, of which 0.75 billion are used per prediction) trained on about a trillion data points. It reports the best MASE and CRPS among pre-trained models on the public GIFT-Eval leaderboard.",
       why: "Shows how far the 'bigger model' route goes. The claim rests on one leaderboard, so treat it as a candidate to back-test, not a verdict.",
-      related: ["forecast-accuracy", "pinball-crps", "transformer"],
+      related: ["foundation-models", "forecast-accuracy", "pinball-crps", "transformer"],
     },
     {
       date: "2026-02-19", type: "paper", title: "Reverso: Efficient Time Series Foundation Models for Zero-shot Forecasting",
@@ -59,7 +59,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Small models built from convolutions and simple recurrent layers match much larger transformer forecasters on data they were never trained on, while being more than a hundred times smaller.",
       why: "The opposite direction to Timer-S1: a forecaster 100× smaller is cheap enough to run across thousands of SKUs and sites every night.",
-      related: ["rnn-lstm", "global-forecasting"],
+      related: ["foundation-models", "rnn-lstm", "global-forecasting"],
     },
     {
       date: "2026-02-12", type: "paper", title: "It's TIME: Towards the Next Generation of Time Series Forecasting Benchmarks",
@@ -68,7 +68,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A new benchmark of 50 fresh datasets and 98 tasks framed around real operational questions, used to compare 12 pre-trained forecasters on a public leaderboard.",
       why: "A cleaner yardstick for comparing the new models, built to avoid test data the models may already have seen.",
-      related: ["forecast-accuracy", "backtesting"],
+      related: ["foundation-models", "forecast-accuracy", "backtesting"],
     },
     {
       date: "2025-10-15", type: "paper", title: "Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges",
@@ -77,7 +77,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A position paper finding two kinds of leakage in how pre-trained forecasters are tested: test series that were also in the training data, and test series that overlap in time with closely related training series. Both make accuracy look better than it will be in use.",
       why: "The same trap as the delay-scan feature in the ML project case study, at the scale of whole benchmarks. Discount vendor scores unless the test data was kept apart.",
-      related: ["case-ml-project", "feature-engineering", "backtesting"],
+      related: ["foundation-models", "case-ml-project", "feature-engineering", "backtesting"],
     },
 
     // ---------- Uncertainty and prediction intervals
@@ -246,7 +246,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Hyndman argues that pre-trained forecasting models change how forecasts are produced but have not yet been shown to be more accurate. Public benchmarks are contaminated: one study found only 6% of 401 test datasets had never appeared in any of 22 models' training data. His advice: back-test on your own data and weigh total cost, since simple statistical models are cheap and transparent.",
       why: "A sober guide from the author of the standard forecasting textbook, for anyone being sold an AI forecasting tool.",
-      related: ["backtesting", "forecast-value-added", "exponential-smoothing"],
+      related: ["foundation-models", "backtesting", "forecast-value-added", "exponential-smoothing"],
     },
     {
       date: "2026-07-07", type: "paper", title: "When Do Foundation Models Pay Off? A Break-Even Analysis of Pretrained Time Series Forecasters",
@@ -255,7 +255,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Pre-trained forecasters against classical methods on 30 datasets, with different amounts of history. The pre-trained models won at every history length on 16 of 30 datasets. Rule of thumb: with fewer than about 700 data points and clear seasonality, use the pre-trained model as is; fine-tuning rarely helps and made short series up to 52% worse.",
       why: "A practical rule for when a pre-trained model is worth trying, e.g. new products with short, seasonal histories.",
-      related: ["new-product", "exponential-smoothing", "backtesting"],
+      related: ["foundation-models", "new-product", "exponential-smoothing", "backtesting"],
     },
     {
       date: "2026-05-23", type: "paper", title: "Assessing the Operational Viability of Foundation Models for Time Series Forecasting",
@@ -264,7 +264,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Pre-trained models did well on regular seasonal series and brand-new series with little history; supervised models trained on the task were more precise where physical limits apply. A 'router' that picks the model series by series beat using one pre-trained model everywhere, on both accuracy and running cost.",
       why: "Supports the 'right method per series' approach on the site's flowcharts rather than one model for the whole catalogue.",
-      related: ["which-method", "global-forecasting", "ensemble-forecasts"],
+      related: ["foundation-models", "which-method", "global-forecasting", "ensemble-forecasts"],
     },
     {
       date: "2026-03-05", type: "post", title: "On foundation models for time series",
@@ -273,7 +273,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A researcher's reflection on whether the 'one big pre-trained model' approach suits time series. Training on mixed domains can hurt (negative transfer), and on the FEV benchmark traditional baselines match or beat the pre-trained models on 17 of 100 tasks.",
       why: "A readable counterpoint to the hype, from someone who works on these models.",
-      related: ["global-forecasting", "forecast-accuracy"],
+      related: ["foundation-models", "global-forecasting", "forecast-accuracy"],
     },
     {
       date: "2025-10-01", type: "paper", title: "How Foundational are Foundation Models for Time Series Forecasting?",
@@ -282,7 +282,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "How well a pre-trained forecaster does on new data depends heavily on what kinds of data it was trained on. On unseen real-world data, fine-tuned large models did not reliably beat smaller dedicated models, despite being far bigger.",
       why: "Ask what a vendor's model was trained on: if it never saw demand like yours, don't expect it to shine.",
-      related: ["global-forecasting", "bias-variance"],
+      related: ["foundation-models", "global-forecasting", "bias-variance"],
     },
 
     // ---------- Intermittent demand
@@ -370,7 +370,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Nine pre-trained forecasters were tested on whether they can update forecasts on a small local device as new data arrives, without slowing down or running out of memory. Only TiRex-2 met all three tests, refreshing in 14 ms on a GPU and 120 ms on a Raspberry Pi 5. Most models lost accuracy well before using their full history.",
       why: "Matters if forecasts have to run at a site, such as a warehouse or plant, rather than in the cloud.",
-      related: ["global-forecasting", "rnn-lstm"],
+      related: ["foundation-models", "global-forecasting", "rnn-lstm"],
     },
     {
       date: "2026-11-21", type: "paper", title: "A hybrid Graph-based Machine Learning Model for predicting Delivery Times in Supply Chain Logistics",
@@ -397,7 +397,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Five pre-trained forecasters were tested on Nasdaq and S&P 500 futures, with the test rules fixed in advance. None of 160 combinations of model, input and horizon beat a simple 'no change' forecast on the unseen data.",
       why: "A clean reminder to always compare against the naive forecast: where there's little pattern to find, big models find nothing either.",
-      related: ["forecast-value-added", "multiple-testing"],
+      related: ["foundation-models", "forecast-value-added", "multiple-testing"],
     },
     {
       date: "2026-10-30", type: "paper", title: "A Deep Learning Framework for Quantile Demand Forecasting in E-commerce with Doubly Censored Data",
@@ -415,7 +415,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Fixed public leaderboards get over-tuned, and one overall score hides where each model is strong or weak. This method builds a fresh test set by varying patterns (trend, seasonality, noise and so on) and scores each model per pattern. Models it picked beat the leaderboard's picks on real data with those patterns.",
       why: "Choose a forecaster by how it handles series like yours (seasonal, lumpy, trending), not by its overall rank.",
-      related: ["which-method", "seasonal-decomposition", "forecast-accuracy"],
+      related: ["foundation-models", "which-method", "seasonal-decomposition", "forecast-accuracy"],
     },
     {
       date: "2026-10-05", type: "paper", title: "Benchmarking Time Series Foundation Models for Load Forecasting Under Covariate Uncertainty",
@@ -424,7 +424,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Four purpose-built and four pre-trained models forecast short-term electricity load on three datasets. Chronos-2 was best when the inputs it relied on, like weather forecasts, were accurate, but got worse as those inputs got noisier; TimesNet held up better.",
       why: "A model that leans on drivers (weather, promotions) is only as good as the forecasts of those drivers. Test it with realistic, imperfect inputs.",
-      related: ["dynamic-regression", "promo-regression"],
+      related: ["foundation-models", "dynamic-regression", "promo-regression"],
     },
     {
       date: "2026-10-01", type: "paper", title: "Validated Data Onboarding for AI Demand Forecasting on U.S. Building Meter Data: Design, Controlled Evaluation, and a Corrected Negative Result",
@@ -470,7 +470,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "37,665 'what if' tasks, such as how a series responds if a price or setting is changed to a new value, built from simulators of power grids, traffic and water networks. Models did well when the future repeated past settings (48% to 85% skill) but fell to between −7% and 50% when the settings were new. Language models did best.",
       why: "Promotion and price what-ifs outside past experience are exactly where forecasting models are weakest. Treat those forecasts with extra caution.",
-      related: ["promo-regression", "dynamic-regression", "diff-in-diff"],
+      related: ["foundation-models", "promo-regression", "dynamic-regression", "diff-in-diff"],
     },
     {
       date: "2026-09-08", type: "paper", title: "ACT, WAIT, or EXPERIMENT: A Causal Governance Framework for Retail Price Optimization Under Abstentions",
@@ -552,7 +552,7 @@ Lab.research = {
       topics: ["Inventory & supply chain", "Foundation models"],
       summary: "When shelves run empty, sales understate demand. This method uses a pre-trained forecasting model to generate plausible demand scenarios despite the missing sales, then sets orders against them. It matched a benchmark that knows the true demand and did well on a retail dataset, especially when stock-outs were frequent.",
       why: "Stock-outs hide demand and then get built into the next forecast. This is one way to stop the cycle.",
-      related: ["censored-demand", "newsvendor"],
+      related: ["foundation-models", "censored-demand", "newsvendor"],
     },
     {
       date: "2026-02-18", type: "paper", title: "What is the Value of Censored Data? An Exact Analysis for the Data-driven Newsvendor",
@@ -610,13 +610,31 @@ Lab.research = {
       related: ["forecast-value-added", "ensemble-forecasts", "forecast-accuracy"],
     },
     {
+      date: "2026-10-18", type: "paper", title: "Forecasting Retail Sales at Every Grain: Trees, Foundation Models, Transformers and World Models Compared on Four Public Data Sets",
+      authors: "Iyer, Dabbeeru", source: "arXiv 2610.25170", url: "https://arxiv.org/abs/2610.25170",
+      score: [4, 4, 4],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "Compares LightGBM, pre-trained models (TimesFM, Chronos-Bolt, Timestral), the Temporal Fusion Transformer and a 'world model' that carries each item forward under the price and promotion plan, on M5, Dominick's, Breakfast at the Frat and Favorita. The average of the world model and LightGBM, summed up to every level, had the lowest error in 22 of 27 cases. LightGBM was best on heavily promoted and fast-selling lines; the world model on short histories.",
+      why: "Evidence that, for promotion-driven retail, models trained on your own price and promotion history are still the ones to beat, and that averaging two good ones is a safe default.",
+      related: ["foundation-models", "global-forecasting", "ensemble-forecasts", "reconciliation"],
+    },
+    {
+      date: "2026-09-12", type: "paper", title: "Accuracy Is Not Service: A Decision-Aware Benchmark for Intermittent-Demand Forecasting",
+      authors: "Chin, Cheng, Gunawan", source: "arXiv 2609.13840", url: "https://arxiv.org/abs/2609.13840",
+      score: [5, 4, 5],
+      topics: ["Forecasting", "Foundation models", "Inventory & supply chain"],
+      summary: "Benchmarks 38 methods (classical, intermittent-demand, ML, deep learning and pre-trained models) on spare-parts demand and asks whether the most accurate forecast gives the best order fill rate. It doesn't: accuracy rank and service rank were negatively correlated (−0.555) across 20,330 real orders. Service tracked the direction of the bias. A training-free fix to Chronos-2's scaling raised the fill proxy from 77.5% to 92.0%.",
+      why: "For lumpy demand, pick a forecast by the stock decision it drives, not by MASE alone.",
+      related: ["foundation-models", "intermittent-demand", "service-level-cost", "forecast-accuracy"],
+    },
+    {
       date: "2026-11-25", type: "paper", title: "CovNovBench: A Benchmark for Evaluating Time Series Foundation Models under Covariate Novelty",
       authors: "Pan, Selvam, Mahoney et al.", source: "arXiv 2611.33732", url: "https://arxiv.org/abs/2611.33732",
       score: [4, 4, 3],
       topics: ["Forecasting", "Foundation models"],
       summary: "Pre-trained forecasters that take extra inputs (price, promotions, weather) are often used for 'what if' questions, such as what happens if we cut the price further than ever before. This benchmark tests exactly that case, where future inputs fall outside anything seen in the history, using 88,476 series from four datasets and six models. No model was consistently reliable, and point errors almost always rose.",
       why: "Before trusting a model's answer to 'what if we run a deeper promo than ever', expect it to be least accurate exactly there; keep a sanity check from past promo uplifts.",
-      related: ["promo-regression", "dynamic-regression", "global-forecasting"],
+      related: ["foundation-models", "promo-regression", "dynamic-regression", "global-forecasting"],
     },
     {
       date: "2026-11-23", type: "paper", title: "What a Forecasting Leaderboard Can Establish: Resolution Reporting for Zero-Shot Time-Series Models",
@@ -625,7 +643,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Measures the 'resolution' of a forecasting leaderboard: the smallest score gap its datasets can actually detect. On most of the public leaderboards studied, the top entries cannot be told apart, and rankings can shift when unrelated new models are added. It also finds that giving most open models a shorter history raised their error. The tool (Vernier) is released.",
       why: "A first-place ranking may be within the noise. When a vendor quotes a leaderboard, ask whether the gap is bigger than the board can measure, and back-test on your own data.",
-      related: ["forecast-accuracy", "backtesting", "hypothesis-test"],
+      related: ["foundation-models", "forecast-accuracy", "backtesting", "hypothesis-test"],
     },
     {
       date: "2026-11-16", type: "paper", title: "Conformal Expert Pools: Training-Free Probabilistic Time-Series Forecasting Beyond Seasonality",
@@ -652,7 +670,7 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "Tunes a pre-trained forecaster to each individual series using only that series' own history, with no extra dataset. Across four models it reports average error reductions of 6.41% (MASE) and 4.83% (WQL, a range score) on public benchmark data.",
       why: "A middle path between using a big model as-is and training your own; worth knowing about, though it adds compute per SKU.",
-      related: ["global-forecasting", "forecast-accuracy"],
+      related: ["foundation-models", "global-forecasting", "forecast-accuracy"],
     },
     {
       date: "2026-11-18", type: "paper", title: "Variance-Optimal Counterfactual Policy Design for Sample-Efficient Online A/B Testing",
