@@ -8,6 +8,7 @@ Lab.register({
     ["Shoppers buy exactly 100 a week, every week. Is there any bullwhip?", "No. With perfectly steady demand every forecast stays at 100, every target stays fixed, and every stage orders exactly 100. The bullwhip needs variation to amplify. Try noise 0 with the steady pattern."],
     ["Lead time is 2 weeks and the forecast is a 4-week moving average. Demand jumps by 20 for one week. Roughly how much extra does the retailer order that week?", "The forecast rises by 20/4 = 5, so the target (forecast × 2 weeks) rises by 10. The order is the extra 20 of demand plus the 10 rise in target: about 30 extra, a 50% overreaction to a one-week change."],
     ["Why does sharing point-of-sale data help, if every stage still uses the same ordering rule?", "Without it, each stage forecasts from the already-amplified orders of the stage below, so the overreactions multiply. With it, each stage forecasts from real demand, so the overreactions only add."],
+    ["In the Beer Game, demand changes once and then stays flat, yet orders swing for weeks. What is the main behavioural cause?", "Players under-count the supply line: stock already ordered but not yet arrived. Seeing low on-hand stock, they keep ordering, then get flooded when it all arrives. Ordering against the full inventory position prevents it."],
     ["Order smoothing reduces swings. What's the catch?", "Each stage closes only part of its gap each week, so after a real change in demand, stock takes longer to recover. You trade order stability for more backorders or more stock."],
     ["The factory's orders swing wildly, but shopper demand barely changed. Where would you look first in a real business?", "At what each stage forecasts from (orders vs sales), at lead times, at batching (monthly or full-truck orders) and at promotions or price deals that cause forward buying."],
   ],
@@ -18,6 +19,7 @@ Lab.register({
       ["Order-up-to target = forecast × (L + 1) + safety stock.", "D12: =C12*($H$1+1)+$H$3*STDEV.S(OFFSET(B12,-$H$2+1,0,$H$2))*SQRT($H$1+1)"],
       ["Inventory position (on hand + on order) after this week's demand; previous position in E11.", "E12: =E11+F11-B12"],
       ["Order = target − position, not below zero.", "F12: =MAX(0,D12-E12)"],
+      ["Beer Game behaviour: if planners count only a share w of what is on order (Sterman's supply-line weight), the position they act on is lower. Stock on order in G11, w in H4.", "E12 (perceived position): =on_hand-backorders+$H$4*G11+(1-$H$4)*($H$1-1)*C12"],
       ["Bullwhip ratio: variance of orders ÷ variance of demand.", "=VAR.S(F20:F105)/VAR.S(B20:B105)"],
       ["Theoretical lower bound (Chen et al.).", "=1+2*$H$1/$H$2+2*$H$1^2/$H$2^2"],
     ],
@@ -26,6 +28,9 @@ Lab.register({
     ["Lee, Padmanabhan & Whang (1997), \"The Bullwhip Effect in Supply Chains\"", "https://sloanreview.mit.edu/article/the-bullwhip-effect-in-supply-chains/", "the classic MIT Sloan article naming the four causes"],
     ["Bullwhip effect — Wikipedia", "https://en.wikipedia.org/wiki/Bullwhip_effect", "overview, history and countermeasures"],
     ["The Beer Distribution Game", "https://en.wikipedia.org/wiki/Beer_distribution_game", "the MIT classroom game that makes people feel the bullwhip"],
+    ["Sterman (1989), Modeling managerial behavior: misperceptions of feedback in a dynamic decision making experiment, Management Science 35(3)", "https://doi.org/10.1287/mnsc.35.3.321", "the Beer Game analysed: players ignore the supply line"],
+    ["Chen, Drezner, Ryan & Simchi-Levi (2000), Quantifying the bullwhip effect in a simple supply chain, Management Science 46(3)", "https://doi.org/10.1287/mnsc.46.3.436.12069", "the formula linking lead time and forecast window to order swings"],
+    ["Cachon & Fisher (2000), Supply chain inventory management and the value of shared information, Management Science 46(8)", "https://doi.org/10.1287/mnsc.46.8.1032.12029", "sharing data vs cutting lead times and batch sizes"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 32 Q12 29 20 32 T36 32" opacity=".45"/><path d="M36 32 Q44 24 52 32 T68 32" opacity=".7"/><path d="M68 32 Q76 6 84 32 T92 50"/><g fill="currentColor"><circle cx="4" cy="32" r="3"/></g></svg>`,
 
@@ -79,6 +84,7 @@ Lab.register({
           <div class="ctrl"><label for="lt">Lead time <output id="ltV"></output></label><input type="range" id="lt" min="1" max="6" step="1" value="2"></div>
           <div class="ctrl"><label for="p">Forecast: moving average of <output id="pV"></output></label><input type="range" id="p" min="1" max="12" step="1" value="4"></div>
           <div class="ctrl"><label for="ssw">Safety stock <output id="sswV"></output></label><input type="range" id="ssw" min="0" max="3" step="0.25" value="1"></div>
+          <div class="ctrl"><label for="wsl">Stock on order that planners count <output id="wslV"></output></label><input type="range" id="wsl" min="0" max="1" step="0.1" value="1"></div>
           <div class="ctrl"><label for="beta">Order smoothing <output id="betaV"></output></label><input type="range" id="beta" min="0.1" max="1" step="0.05" value="1"></div>
           <label class="check"><input type="checkbox" id="share"> Share shopper sales data with every stage</label>
         </div>
@@ -120,6 +126,13 @@ Lab.register({
           </ol>
         </section>
         <section>
+          <h2>The Beer Game: forgetting what's already on order</h2>
+          <p>In the classroom Beer Game, four players run a retailer, wholesaler, distributor and brewery. Customer demand changes once, from 4 to 8 cases a week, and stays there. Yet orders upstream swing wildly. Sterman (1989) analysed the players' decisions and found the main cause: <b>they paid too little attention to the supply line</b>, the stock already ordered but not yet delivered. Seeing low stock, they ordered again, and again, then were flooded when everything arrived. Team costs were many times what a simple rule would have achieved.</p>
+          <p>The slider "Stock on order that planners count" reproduces this. At 100% each stage counts its whole pipeline. Lower it and each stage counts only part of what is in transit and assumes the rest is normal. Set it to 30% with the step pattern: the factory's swings grow sharply even though nothing else changed. The fix is a planning habit: <b>always order against inventory position (on hand + on order − backorders), never on-hand stock alone.</b></p>
+          <h3>Which fixes are worth most?</h3>
+          <p>Cachon and Fisher (2000) simulated a supplier serving several retailers and compared sharing retailers' inventory data with fixing the physical flow. The authors report that sharing data cut costs by about 2% on average, while shorter lead times or smaller batches cut them by around 20%. Information helps, but shorter, steadier flows usually help more. Try it here: compare ticking "Share shopper sales data" with cutting the lead time from 4 to 2.</p>
+        </section>
+        <section>
           <h2>Causes and cures in real supply chains</h2>
           <ul>
             <li><b>Forecasting from orders, not sales.</b> The cure is sharing point-of-sale data (here, the checkbox), vendor-managed inventory, or collaborative planning (CPFR).</li>
@@ -150,7 +163,7 @@ Lab.register({
     }
 
     function simulate() {
-      const L = +$("#lt").value, p = +$("#p").value, beta = +$("#beta").value, share = $("#share").checked;
+      const L = +$("#lt").value, p = +$("#p").value, beta = +$("#beta").value, share = $("#share").checked, w = +$("#wsl").value;
       const SS = Math.round(+$("#ssw").value * MU); // safety stock as weeks of average demand, held constant
       const st = TIERS.map(() => ({
         I: SS, B: 0, pipe: Array(L).fill(MU), onOrder: L * MU, hist: Array(p).fill(MU),
@@ -167,7 +180,8 @@ Lab.register({
           if (k > 0) st[k - 1].pipe[L - 1] += ship; // arrives downstream L weeks later
           s.hist.push(share ? demand[t] : d); s.hist.shift();
           const F = s.hist.reduce((a, b) => a + b, 0) / p;
-          const S = F * L + SS, IP = s.I - s.B + s.onOrder;
+          // Planners who under-count the supply line see w × what is really on order, and assume the rest is "normal" ((L − 1) weeks of forecast).
+          const S = F * L + SS, IP = s.I - s.B + w * s.onOrder + (1 - w) * (L - 1) * F;
           const q = Math.max(0, Math.round((1 - beta) * F + beta * (S - IP)));
           s.onOrder += q;
           if (k === 3) s.pipe[L - 1] += q; // factory: production takes L weeks, unlimited capacity
@@ -186,6 +200,7 @@ Lab.register({
       $("#ltV").textContent = $("#lt").value + (+$("#lt").value === 1 ? " week" : " weeks");
       $("#pV").textContent = $("#p").value + (+$("#p").value === 1 ? " week" : " weeks");
       $("#sswV").textContent = $("#ssw").value + (+$("#ssw").value === 1 ? " week" : " weeks") + " of demand";
+      $("#wslV").textContent = Math.round(+$("#wsl").value * 100) + "%";
       $("#betaV").textContent = (+$("#beta").value).toFixed(2) + (+$("#beta").value === 1 ? " (none)" : "");
       const { st, L, p } = sim, xs = demand.map((_, i) => i);
 
@@ -233,7 +248,7 @@ Lab.register({
     }
 
     const rerun = () => { makeDemand(); sim = simulate(); draw(); };
-    ["#lt", "#p", "#beta", "#nz", "#ssw"].forEach((s) => $(s).addEventListener("input", rerun));
+    ["#lt", "#p", "#beta", "#nz", "#ssw", "#wsl"].forEach((s) => $(s).addEventListener("input", rerun));
     ["#pat", "#share"].forEach((s) => $(s).addEventListener("change", rerun));
     $("#wt").addEventListener("change", draw);
     $("#newd").addEventListener("click", () => { seed++; rerun(); });
