@@ -13,7 +13,7 @@
 //                3 = solid benchmark or simulation; 2 = claims with few numbers; 1 = opinion only.
 //  practicality: 5 = usable now (a tool, rule of thumb or baseline you can apply); 3 = changes how you evaluate or choose; 1 = research only.
 Lab.research = {
-  updated: "2026-11-29",
+  updated: "2026-12-06",
   items: [
     // ---------- Forecasting and foundation models
     {
@@ -680,6 +680,70 @@ Lab.research = {
       summary: "Shows how to choose which version each user sees, together with a correction term, so that an A/B test reaches a reliable answer with fewer users. The best assignment rule has a simple formula, and in simulations it gave more accurate effect estimates than existing variance-reduction methods in every setting tested.",
       why: "Mainly for web and app testing, but the idea that smart design shrinks the sample you need applies to store and pricing trials too.",
       related: ["ab-power", "hypothesis-test"],
+    },
+    // ---------- Added 2026-12-06: weekly refresh (late November to early December 2026)
+    {
+      date: "2026-12-02", type: "paper", title: "Supporting Time Series and Tabular Foundation Models in BigQuery",
+      authors: "Chen, Hao, Cheng et al.", source: "arXiv 2612.03125", url: "https://arxiv.org/abs/2612.03125",
+      score: [4, 3, 4],
+      topics: ["Forecasting", "Foundation models", "Tabular ML"],
+      summary: "Google engineers describe how they built pre-trained forecasting (TimesFM, called with AI.FORECAST) and pre-trained tabular prediction (called with AI.PREDICT) straight into BigQuery SQL, so no model has to be trained first. Speed-ups such as an 8-bit version of TimesFM cut its memory use 4.15 times overall while moving average MASE by only 0.29%. The authors claim it scales to 10 million series and matches or beats fully trained models such as XGBoost.",
+      why: "If your sales history already sits in BigQuery, a baseline forecast for every SKU is now one SQL query away, which makes it cheap to back-test against your current numbers. The accuracy claims come from the vendor, so test them yourself.",
+      related: ["foundation-models", "backtesting", "gradient-boosting"],
+    },
+    {
+      date: "2026-11-24", type: "paper", title: "Agentic Discovery of Simple Symbolic Inventory Policies",
+      authors: "Chen, Chen, Mo et al.", source: "arXiv 2611.29440", url: "https://arxiv.org/abs/2611.29440",
+      score: [5, 3, 3],
+      topics: ["Inventory & supply chain", "AI agents & LLMs", "Optimization"],
+      summary: "An LLM proposes new ordering formulas (variations on 'order up to a level, minus what is on hand and on order'), a numerical engine tunes and scores each one, and the best ideas are kept and combined. Tested on 15,600 simulated cases across 50 demand patterns, the discovered formulas beat the standard simple rules overall and came close to policies that need heavy computation. For lost sales with a three-period lead time, the authors prove one discovered rule beats every capped base-stock policy.",
+      why: "The output is a short formula a planner can read and put in a spreadsheet, not a black box, which makes AI-found ordering rules something you can actually check and adopt.",
+      related: ["inventory-policies", "rl-ordering", "reorder-point"],
+    },
+    {
+      date: "2026-12-02", type: "paper", title: "Double Conditioning Architecture: A Hybrid Neural Approach for Refining Multi-Horizon Demand Forecasts",
+      authors: "Gonzalez, Parada", source: "arXiv 2612.04348", url: "https://arxiv.org/abs/2612.04348",
+      score: [4, 3, 2],
+      topics: ["Forecasting", "Deep learning"],
+      summary: "Takes an existing demand forecast (from picking the best statistical method) and uses a neural network to correct it, with a control that keeps the corrected total volume close to the original. Across nine datasets, three time splits and a 12-period horizon, the corrections gave statistically significant drops in WAPE and sMAPE overall, but the gain varied with the type of demand.",
+      why: "It is the 'start from a good baseline and only adjust it' idea from forecast value added, done by a model; the volume guard stops the correction drifting away from the plan total.",
+      related: ["forecast-value-added", "deep-learning-forecasting", "forecast-accuracy"],
+    },
+    {
+      date: "2026-12-03", type: "paper", title: "The Price of Generality in Time Series Foundation Models: GRAIN for Yearly Forecasting",
+      authors: "Long, Wu, Dempster et al.", source: "arXiv 2612.05032", url: "https://arxiv.org/abs/2612.05032",
+      score: [3, 3, 2],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "Argues that a model trained to forecast everything can be worse on one specific kind of data, especially when each series is short. The authors build GRAIN, a small specialist model trained on simulated yearly series shaped like real ones, and report that it beats the general pre-trained models and the classic statistical methods on the yearly part of the GIFT-Eval benchmark, with no test data leaking into training.",
+      why: "For annual budgets and long-range plans with only a handful of years of history, a big general model is not automatically the best choice; a simple or specialist method can win.",
+      related: ["foundation-models", "exponential-smoothing", "bias-variance"],
+    },
+    {
+      date: "2026-12-01", type: "paper", title: "Probabilistic forecasting with exogenous predictors and tempered fractional dynamics",
+      authors: "Li, Quiroz, Wang", source: "arXiv 2612.00749", url: "https://arxiv.org/abs/2612.00749",
+      score: [3, 3, 3],
+      topics: ["Forecasting", "Uncertainty", "Statistics"],
+      summary: "Extends ARIMA-style models so that a shock fades slowly over the medium term (not forever), and lets outside drivers such as price or temperature feed in. An automatic version picks the model by AIC, or by how good its forecast ranges are (CRPS) with a 'prefer the simpler model' rule. It comes as open-source Python and is shown on M5 retail sales totals and Victorian electricity demand.",
+      why: "A statistical, explainable option for series where effects linger for weeks, with honest forecast ranges, that you can try alongside auto-ARIMA.",
+      related: ["arima", "dynamic-regression", "pinball-crps"],
+    },
+    {
+      date: "2026-11-24", type: "paper", title: "Variable Importance Recovery in Tabular Foundation Models: A Simulation Study",
+      authors: "Yasenov, Adams-Cohen", source: "arXiv 2611.28241", url: "https://arxiv.org/abs/2611.28241",
+      score: [3, 3, 3],
+      topics: ["Tabular ML", "Explainability", "Foundation models"],
+      summary: "Checks whether pre-trained tabular models (TabPFN-3, TabICLv2) find the drivers that really matter as well as XGBoost, LightGBM and CatBoost do, using 48 simulated scenarios with known true drivers. They were generally as good or better: for curved relationships, TabPFN-3 picked the right drivers with an F1 of 0.942 against 0.774 to 0.845 for boosted trees. On purely straight-line data a plain regularised regression still predicted best.",
+      why: "If you use 'which factors drive demand' charts from a new model to argue a case, this suggests the pre-trained tabular models give trustworthy rankings, though not in every setting.",
+      related: ["shap", "gradient-boosting", "regularisation"],
+    },
+    {
+      date: "2026-12-01", type: "paper", title: "Sequential monitoring of concept drift with neural networks",
+      authors: "Bastian, Kutta, Langer", source: "arXiv 2612.01521", url: "https://arxiv.org/abs/2612.01521",
+      score: [3, 4, 2],
+      topics: ["Monitoring & drift", "Statistics"],
+      summary: "A method for raising an alarm when the relationship a model learned (for example, between price and sales) has changed. A neural network learns the normal relationship, and a CUSUM-style chart watches its recent errors at several time scales, with a proven limit on false alarms. The paper is mathematical and gives no headline numbers.",
+      why: "It is the control-chart idea applied to a model's errors: the right way to know when a demand model needs retraining instead of waiting for a bad month.",
+      related: ["model-drift", "spc-control-charts", "change-points"],
     },
   ],
 };
