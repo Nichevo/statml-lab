@@ -13,7 +13,7 @@
 //                3 = solid benchmark or simulation; 2 = claims with few numbers; 1 = opinion only.
 //  practicality: 5 = usable now (a tool, rule of thumb or baseline you can apply); 3 = changes how you evaluate or choose; 1 = research only.
 Lab.research = {
-  updated: "2026-12-06",
+  updated: "2026-12-13",
   items: [
     // ---------- Forecasting and foundation models
     {
@@ -744,6 +744,70 @@ Lab.research = {
       summary: "A method for raising an alarm when the relationship a model learned (for example, between price and sales) has changed. A neural network learns the normal relationship, and a CUSUM-style chart watches its recent errors at several time scales, with a proven limit on false alarms. The paper is mathematical and gives no headline numbers.",
       why: "It is the control-chart idea applied to a model's errors: the right way to know when a demand model needs retraining instead of waiting for a bad month.",
       related: ["model-drift", "spc-control-charts", "change-points"],
+    },
+    // ---------- Added 2026-12-13: weekly refresh (early to mid December 2026)
+    {
+      date: "2026-12-01", type: "paper", title: "New Product Forecasting in CPG & Retail",
+      authors: "Verma, Raj", source: "arXiv 2612.00936", url: "https://arxiv.org/abs/2612.00936",
+      score: [5, 3, 4],
+      topics: ["Forecasting", "Inventory & supply chain"],
+      summary: "A practical recipe for launching items with no sales history: brand-new items borrow a 90-day history from similar items at the same life stage, and items with less than a season of sales get a synthetic year built from the closest analogue products. On a masked consumer-goods and retail portfolio, the authors report that this cut launch error (WMAPE) by about 10% against both the statistical forecast and a cold-start ML model, and that a learning agent choosing between forecasts cut launch bias from +18.5% to +1.6%.",
+      why: "New launches are where planners over-forecast most; the life-stage and analogue tricks are things you can copy in a spreadsheet.",
+      related: ["new-product", "global-forecasting", "forecast-accuracy"],
+    },
+    {
+      date: "2026-12-01", type: "paper", title: "Retail Merchandise Planning using Reinforcement Learning",
+      authors: "Verma, Gupta, Shahi et al.", source: "arXiv 2612.00913", url: "https://arxiv.org/abs/2612.00913",
+      score: [5, 2, 2],
+      topics: ["Inventory & supply chain", "Optimization"],
+      summary: "Instead of forecasting, buying and markdown pricing each optimising on their own, every team keeps its model but offers a small menu of allowed actions, and a learning agent picks the combination that serves one shared goal. The authors claim that in a live apparel deployment it beat siloed planning on fill rate, in-stock and margin, but the abstract gives no figures; their starting point was that markdowns deepened price cuts on 60% of stocked styles.",
+      why: "It names a familiar problem (pricing, buying and replenishment working against each other) and shows one way to make them share a single objective.",
+      related: ["rl-ordering", "inventory-simulation", "decision-focused"],
+    },
+    {
+      date: "2026-12-01", type: "paper", title: "SupplyChain-JEPA: Pretraining a Predictive World Model for Supply Chain Operations",
+      authors: "Zhang, Lin, Zhan et al.", source: "arXiv 2611.40608", url: "https://arxiv.org/abs/2611.40608",
+      score: [4, 2, 1],
+      topics: ["Inventory & supply chain", "Foundation models"],
+      summary: "A pre-trained model of how a supply chain behaves, which records for each number whether it was actually observed and when it became known. It is tested on three jobs: estimating true demand behind stock-outs, flagging risky shipments early, and choosing between replenishment plans. The authors say it beats a conventional baseline on each, without giving numbers in the abstract.",
+      why: "An early sign of 'foundation models' moving from forecasting single series to whole supply chain decisions, including lost sales hidden by stock-outs.",
+      related: ["censored-demand", "foundation-models"],
+    },
+    {
+      date: "2026-12-04", type: "paper", title: "Coverage as a Constraint: Learning Dual-Ascent Calibration for Conformal Quantile Forecasting",
+      authors: "Wang, Wu, Cao et al.", source: "arXiv 2612.07369", url: "https://arxiv.org/abs/2612.07369",
+      score: [3, 4, 3],
+      topics: ["Uncertainty", "Forecasting"],
+      summary: "A way to make 90% forecast ranges really cover about 90%: the upper and lower edges each get their own safety margin, set from validation data and then nudged up or down as new actuals arrive. Across eight benchmark datasets it reached 89.7% coverage for a 90% target, against 85.5–87.9% for the alternatives. Accepted at the AAAI-27 conference.",
+      why: "Ranges that cover too little lead straight to under-sized safety stock; treating the upper and lower sides separately matches lopsided demand.",
+      related: ["conformal-prediction", "prediction-intervals", "pinball-crps"],
+    },
+    {
+      date: "2026-12-09", type: "paper", title: "Instance-Dependent Conformal Prediction with Temporal Adaptation for Time-Series Forecasting",
+      authors: "Aviv, Shavit, Goldberger", source: "arXiv 2612.15806", url: "https://arxiv.org/abs/2612.15806",
+      score: [3, 3, 4],
+      topics: ["Uncertainty", "Forecasting"],
+      summary: "Two simple tweaks to conformal prediction ranges: scale each past error by how uncertain the model said that forecast was, and keep re-fitting on a rolling window of recent errors. On standard benchmarks this kept coverage near target while making ranges about 30% narrower than a common baseline (CQR). A short 5-page conference submission.",
+      why: "Narrower ranges at the same coverage mean less safety stock for the same service level; both tweaks are easy to try in a spreadsheet of past errors.",
+      related: ["conformal-prediction", "prediction-intervals"],
+    },
+    {
+      date: "2026-12-08", type: "paper", title: "TimeH2O: A Foundation Model for Time Series Forecasting",
+      authors: "Murray, Artley, Ozturk et al.", source: "arXiv 2612.13597", url: "https://arxiv.org/abs/2612.13597",
+      score: [3, 3, 3],
+      topics: ["Forecasting", "Foundation models"],
+      summary: "A new pre-trained forecaster from the H2O.ai team, trained on real series plus synthetic ones with trends, seasons and knock-on effects between series, with an add-on that uses known future inputs such as planned promotions. The authors report first place on the fev-bench leaderboard (50.8% skill score) and the best MASE (0.654) and CRPS (0.441) among pre-trained models on GIFT-Eval, as of October 2026.",
+      why: "Support for known future drivers like promotions and price changes is what most pre-trained forecasters lack for demand planning; still a vendor's own leaderboard claim to back-test.",
+      related: ["foundation-models", "dynamic-regression", "pinball-crps"],
+    },
+    {
+      date: "2026-12-08", type: "paper", title: "Overlap Measures for Data Drift Monitoring in Production AI Systems: Asymptotic Laws and Operational Application",
+      authors: "Ba", source: "arXiv 2612.14100", url: "https://arxiv.org/abs/2612.14100",
+      score: [3, 3, 3],
+      topics: ["Monitoring & drift"],
+      summary: "Proposes measuring drift as how much this month's data overlaps last period's (a score between 0 and 1) rather than with open-ended divergence numbers, and works out the statistics needed to set alarm thresholds and know how likely an alarm is to fire. It is illustrated on car-insurance claims, including a no-drift check, and on two waves of polling data.",
+      why: "Gives a bounded, easy-to-read drift score with a proper threshold, so 'has the input data changed?' becomes a pass/fail check instead of a judgement call.",
+      related: ["model-drift", "hypothesis-test", "spc-control-charts"],
     },
   ],
 };
