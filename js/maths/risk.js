@@ -165,6 +165,22 @@ Object.assign(Lab.maths, {
 \[ \hat\tau = \arg\min_\tau \Big[\sum_{t\le\tau}(x_t - \bar x_{1:\tau})^2 + \sum_{t>\tau}(x_t - \bar x_{\tau+1:n})^2\Big]. \]
 <p>Binary segmentation and PELT repeat this with a penalty per change point to find several.</p>`,
 
+  "bayesian-change-points": String.raw`
+<h3>The run-length recursion</h3>
+<p>Let \(r_t\) be the number of points in the current segment after seeing \(x_t\). With a constant hazard \(H = 1/\lambda\) and a predictive density \(\pi_t(r) = p(x_t \mid r_{t-1}=r, x^{(r)})\) from the last r points (Adams &amp; MacKay, 2007):</p>
+\[ P(r_t = r+1, x_{1:t}) = P(r_{t-1}=r, x_{1:t-1})\,\pi_t(r)\,(1-H), \]
+\[ P(r_t = 0, x_{1:t}) = \sum_r P(r_{t-1}=r, x_{1:t-1})\,\pi_t(r)\,H, \qquad P(r_t \mid x_{1:t}) = \frac{P(r_t, x_{1:t})}{\sum_{r'} P(r_t = r', x_{1:t})}. \]
+<p>Summing the two lines shows the normaliser is \(\sum_r P(r_{t-1}=r)\pi_t(r)\), so \(P(r_t = 0 \mid x_{1:t}) = H\) always: evidence for a change only shows up at later steps, as mass on small run lengths.</p>
+<h3>Known noise: a normal model per segment</h3>
+<p>With \(x \sim N(\mu, \sigma^2)\) and prior \(\mu \sim N(\mu_0, \sigma_0^2)\), the segment mean after r points with sum \(S_r\) has</p>
+\[ \tau_r = \frac{1}{\sigma_0^2} + \frac{r}{\sigma^2}, \qquad m_r = \frac{\mu_0/\sigma_0^2 + S_r/\sigma^2}{\tau_r}, \qquad \pi(r) = N\!\left(x;\; m_r,\; \tfrac{1}{\tau_r} + \sigma^2\right). \]
+<h3>Unknown noise: Normal-Gamma</h3>
+<p>With prior \((\mu, \sigma^{-2}) \sim NG(\mu_0, \kappa_0, \alpha_0, \beta_0)\), each new point updates</p>
+\[ \kappa' = \kappa + 1,\quad \mu' = \frac{\kappa\mu + x}{\kappa+1},\quad \alpha' = \alpha + \tfrac12,\quad \beta' = \beta + \frac{\kappa (x-\mu)^2}{2(\kappa+1)}, \]
+<p>and the predictive is a Student-t with \(2\alpha\) degrees of freedom, location μ and scale² \(\beta(\kappa+1)/(\alpha\kappa)\). Heavy tails make single outliers less likely to start a new segment. On this page \(\kappa_0 = 1/s_0^2\), \(\alpha_0 = 2\), \(\beta_0 = \sigma^2\).</p>
+<h3>Cost</h3>
+<p>Run length t needs t + 1 states, so a series of n points costs \(O(n^2)\). In practice run lengths with probability below, say, \(10^{-6}\) are dropped, which makes it roughly linear.</p>`,
+
   "missing-data": String.raw`
 <h3>Three mechanisms</h3>
 <ul>

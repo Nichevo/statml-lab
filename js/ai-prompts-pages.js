@@ -1156,6 +1156,17 @@
       q: ["What kind of change matters: a level shift, a trend change, or a change in variability?", "How large a change is worth detecting, and how quickly?", "Are you looking back for past shifts, or monitoring live?"],
       m: ["Use CUSUM for monitoring and PELT or binary segmentation for retrospective detection.", "Choose penalty or threshold by false-alarm rate.", "Confirm detected changes against known events."],
     },
+    "bayesian-change-points": {
+      k: "data",
+      thing: "Bayesian change point detection",
+      t: "Detect regime changes in my series with Bayesian online change point detection (BOCPD), report the probability of a change at each point, and tune it to a sensible false-alarm rate.",
+      q: ["What kind of change matters: level, trend, spread, or the whole pattern?", "How often do you expect real changes (once a quarter, once a year)? This sets the hazard rate.", "Do you need live alerts as data arrives, or a look back over history?", "Are there known events (price changes, new customers, system changes) to test against?"],
+      m: ["Implement the run-length recursion of Adams & MacKay (2007) with a conjugate model: Normal with unknown mean and variance (Normal-Gamma, Student-t predictive) as the default.", "Set the hazard from the expected time between changes; set priors from a stable stretch of history, wide enough that a new segment's data dominate after a few points.", "Remove trend and seasonality first (or use a model with them), so the method detects breaks, not the seasonal cycle.", "Report P(run length < w) over time and the most likely segmentation, not just one alarm.", "Prune run lengths with negligible probability to keep it fast on long series."],
+      v: ["Measure detection delay and false alerts on simulated shifts of realistic sizes and on known past events.", "Compare with CUSUM and an offline method (PELT or binary segmentation) on the same history."],
+      u: ["Show how the detected changes move as the hazard and the noise prior change."],
+      p: ["Using a fixed, too-small noise SD so every outlier looks like a change", "Reading P(run length = 0), which always equals the hazard, instead of mass on short run lengths", "Running it on raw seasonal data"],
+      o: ["A chart of the data with detected segments, the run-length heat map, and a table of change dates with their probabilities"],
+    },
     "missing-data": {
       k: "data",
       thing: "missing-data treatment",

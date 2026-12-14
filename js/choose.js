@@ -81,6 +81,7 @@
           ["Three or more group averages", L("ANOVA", "anova-chi-square", "One test across all groups before comparing pairs.")],
           ["Counts or shares across categories", L("Chi-square test", "anova-chi-square", "Do the observed counts differ from what independence predicts?")],
           ["Before vs after a change in a series", L("Change-point detection", "change-points", "Find when the level of a series shifted.")],
+          ["When did a series change, and how sure am I?", L("Bayesian change points", "bayesian-change-points", "A probability for how long the current regime has lasted, updated every week.")],
           ["The effect of a change, with a comparison group", L("Difference-in-differences", "diff-in-diff", "Compare how much the changed group moved with how much an untouched group moved.")],
         ])],
         ["Is my process still running normally?", L("Control charts (SPC)", "spc-control-charts", "Plot the measure with 3-sigma limits from a stable period; investigate points outside or unusual runs.")],
