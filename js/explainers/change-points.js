@@ -76,7 +76,7 @@ Lab.register({
             <li>Set the shift to 0 and h to 2. You'll see false alarms: that's the cost of a low threshold.</li>
             <li>Try a negative shift; the lower CUSUM picks it up.</li>
           </ol>
-          <p>Related: <a href="#ts-anomalies">time-series anomalies</a> (one-off spikes), <a href="#forecast-accuracy">forecast bias tracking</a>, <a href="#demand-sensing">demand sensing</a>.</p>
+          <p>Related: <a href="#ts-anomalies">time-series anomalies</a> (one-off spikes), <a href="#forecast-accuracy">forecast bias tracking</a>, <a href="#demand-sensing">demand sensing</a>, and <a href="#bayesian-change-points">Bayesian change point detection</a> (no target needed: a probability for how long the current regime has lasted).</p>
         </section>`,
     });
 

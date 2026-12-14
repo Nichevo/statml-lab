@@ -5,6 +5,13 @@
     // Optimization
     "https://doi.org/10.1126/science.220.4598.671": "Borrowed the physics of slowly cooling metal to escape local optima: accept some worse moves early, fewer later. Simulated annealing became a go-to method for hard routing and scheduling problems.",
 
+    // Bayesian change point detection
+    "https://arxiv.org/abs/0710.3742": "Showed that change points can be tracked live by keeping a probability for every possible 'time since the last change' (the run length) and updating it with one simple Bayes step per new point. Any model with a predictive distribution can be plugged in, which made BOCPD a standard tool for monitoring streams.",
+    "https://doi.org/10.1111/j.1467-9868.2007.00601.x": "Developed the same online run-length idea independently and showed how to keep it fast on long series by resampling away unlikely run lengths, with little loss of accuracy. The basis for practical, memory-bounded versions of Bayesian change point monitoring.",
+    "https://doi.org/10.1007/s11222-006-8450-8": "Gave exact recursions for the full posterior of the number and position of change points in a whole series, in time that grows roughly with the square of its length. Lets you say 'there is a 70% chance of a change between weeks 38 and 42' after the fact.",
+    "https://arxiv.org/abs/1805.05383": "Extended BOCPD so each segment can choose among several candidate models (e.g. different autoregressive structures) and to handle many related series at once, with robustness to outliers. Useful when a change can alter the dynamics, not just the level.",
+    "https://arxiv.org/abs/2003.06222": "Built a benchmark of 37 real-world series with change points marked by five human annotators and scored 14 detection methods, BOCPD included, against it. Shows how differently methods behave on real data and why a 'no change' baseline is a fair test.",
+
     // Added with the 2026 research-led improvements
     "https://hbr.org/1997/03/what-is-the-right-supply-chain-for-your-product": "Split products into functional (steady demand, long life, low margin) and innovative (unpredictable, short life, high margin). Functional products need an efficient, low-cost chain; innovative ones need a responsive chain with buffers and speed. Mismatches cause most of the problems. A simple lens for segmenting supply strategy, often combined with ABC/XYZ in planning.",
     "https://doi.org/10.1109/TAC.1974.1100705": "Introduced AIC, a score that rewards a model for fitting the data and penalises it for each extra parameter, as an estimate of how well it will predict new data. auto.arima and automatic exponential smoothing pick their model by AIC.",
