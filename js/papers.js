@@ -2,6 +2,17 @@
 // Key = the exact URL used in an explainer's `deeper` list. One or two sentences: what it found, why it matters.
 (function () {
   Lab.paperSummaries = {
+    // Data cleaning
+    "https://doi.org/10.18637/jss.v059.i10": "Defined 'tidy' data (each variable a column, each observation a row, each kind of unit a table) and showed that a few reshaping verbs turn most messy layouts into it. The basis of the tidyverse and of how most analysis tools expect data.",
+    "https://doi.org/10.1080/00031305.2017.1375989": "Twelve plain rules for spreadsheets, such as one value per cell, consistent codes, ISO dates, no colour as data and a data dictionary. Following them removes most cleaning work before it starts.",
+    "http://sites.computer.org/debull/A00DEC-CD.pdf": "Classified data quality problems by whether they arise in one source or when merging several, and at schema or instance level, and laid out the cleaning steps: analysis, transformation, verification and backflow of fixes to the source.",
+    "https://doi.org/10.1145/2882903.2912574": "Surveyed how errors are detected (rules, patterns, outliers, duplicates) and repaired, and argued for treating cleaning as an iterative process with humans in the loop, not a one-off script.",
+    "https://doi.org/10.18637/jss.v097.i10": "Described the R validate package, which stores data rules as data so they can be reviewed, reused and run against any dataset, with a summary of passes, fails and missing values per rule.",
+    "https://doi.org/10.1145/375360.375365": "A tour of approximate string matching: edit distance, the dynamic-programming grid that computes it, and faster bit-parallel and filtering algorithms for large texts.",
+    "https://doi.org/10.1080/01621459.1969.10501049": "Gave record linkage a statistical footing: compare records field by field, weigh each agreement by how likely it is for true versus false matches, and set two thresholds that split pairs into links, non-links and a band for clerical review.",
+    "https://doi.org/10.1007/978-3-642-31164-2": "A book-length treatment of matching records without a shared ID: cleaning and standardising, blocking to cut the number of pairs, field comparison, classification and evaluation.",
+    "https://www.cs.cmu.edu/~wcohen/postscript/kdd-2003-match-ws.pdf": "Compared edit-distance, Jaro–Winkler and token-based measures on name-matching benchmarks. Jaro–Winkler did well on short personal names; token-based TF-IDF measures and hybrids did best overall.",
+
     // Optimization
     "https://doi.org/10.1126/science.220.4598.671": "Borrowed the physics of slowly cooling metal to escape local optima: accept some worse moves early, fewer later. Simulated annealing became a go-to method for hard routing and scheduling problems.",
 
