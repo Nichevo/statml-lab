@@ -430,6 +430,22 @@ Lab.terms = [
   ["Patch (time series)", "A short run of consecutive points (for example 16 or 32) that a forecasting transformer treats as one token, the way a language model treats a word.", "foundation-models"],
   ["Interval score", "A score for a forecast range: its width plus a penalty for each actual that falls outside it, scaled by 2 / α. Lower is better. Rewards ranges that are narrow but still honest.", "conformal-prediction"],
   ["Resolution (of a comparison)", "The smallest difference in error that a test can tell apart from luck, about 2 standard errors of the paired differences. Gaps smaller than this are ties.", "backtesting"],
+  ["Data cleaning", "Fixing a dataset's errors and inconsistencies (spellings, types, duplicates, gaps, rule breaks) so it can be analysed, while keeping a record of what changed.", "data-cleaning"],
+  ["Data profiling", "Summarising each column before using it: type, blanks, distinct values, minimum and maximum, most common values. The first step of any cleaning.", "cleaning-cookbook"],
+  ["Tidy data", "A table with one row per observation, one column per variable and one value per cell. Most analysis tools expect this long shape.", "cleaning-cookbook"],
+  ["Number stored as text", "A value like '$12.50' or '18,00' that looks numeric but is text, so sums and models skip it without warning.", "data-cleaning"],
+  ["Excel serial date", "Excel stores dates as the number of days since 30 Dec 1899 (Windows), so 46086 is 5 March 2026. Exports sometimes show the number instead of the date.", "data-cleaning"],
+  ["ISO 8601 date", "The unambiguous year-month-day format, 2026-03-05. It sorts correctly as text and can't be confused between day-first and month-first.", "data-cleaning"],
+  ["Validation rule", "A written test that valid data must pass, such as 'quantity is above zero' or 'ship date is on or after order date'. Rows that fail are flagged and counted.", "data-cleaning"],
+  ["Mapping table", "A two-column list (from, to) that turns known variants into one standard value, kept as data so it can be reviewed and reused.", "cleaning-cookbook"],
+  ["Deduplication", "Finding and removing repeated records, either identical rows or rows with the same business key, after the text has been standardised.", "cleaning-cookbook"],
+  ["Orphan record", "A row whose key has no match in the table it should join to, such as a sale for an SKU missing from the product master.", "cleaning-cookbook"],
+  ["Fuzzy matching", "Treating two strings as the same when their similarity score is above a threshold, to catch typos and spelling variants that exact matching misses.", "fuzzy-matching"],
+  ["Levenshtein (edit) distance", "The fewest single-character inserts, deletes and substitutions that turn one string into another. 'Acme Lt' to 'Acme Ltd' is 1.", "fuzzy-matching"],
+  ["Jaro–Winkler similarity", "A 0-to-1 string similarity that counts shared letters in roughly the same position, penalises swaps and rewards a shared start. Popular for names.", "fuzzy-matching"],
+  ["Jaccard similarity", "Shared items divided by all distinct items in two sets. For strings, the sets are usually letter pairs (bigrams) or words.", "fuzzy-matching"],
+  ["Record linkage", "Matching records that refer to the same real entity across or within files when there is no shared ID, using names, addresses and other fields.", "fuzzy-matching"],
+  ["Blocking", "In record linkage, only comparing records that share something reliable (postcode, first letter) so the number of pairs stays manageable.", "fuzzy-matching"],
 ];
 
 Lab.glossaryPage = (main) => {
@@ -448,7 +464,7 @@ Lab.glossaryPage = (main) => {
       <dl id="gl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-block:20px 64px;margin:0"></dl>
     </div>`;
   // Each term's area comes from the group of the explainer it links to.
-  const AREA = { "Statistical analysis": "Statistics", Probability: "Statistics", Regression: "Statistics" };
+  const AREA = { "Data cleaning": "Data quality", "Statistical analysis": "Statistics", Probability: "Statistics", Regression: "Statistics" };
   const CASE = { "case-cold-brew": "Supply chain", "case-ml-project": "Machine learning" };
   const groupOf = Object.fromEntries((Lab.explainers || []).map((e) => [e.id, e.group]));
   const areaOf = (see) => CASE[see] || AREA[groupOf[see]] || groupOf[see] || "Other";

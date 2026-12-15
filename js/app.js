@@ -2,7 +2,7 @@
 (function () {
   const explainers = [];
   Lab.explainers = explainers;
-  const groups = ["Case studies", "Regression", "Machine learning", "Probability", "Statistical analysis", "Forecasting", "Supply chain", "Risk", "Optimization", "Data quality"];
+  const groups = ["Case studies", "Regression", "Machine learning", "Probability", "Statistical analysis", "Forecasting", "Supply chain", "Risk", "Optimization", "Data quality", "Data cleaning"];
   Lab.register = (ex) => explainers.push(ex);
   Lab.titleOf = (id) => (explainers.find((e) => e.id === id) || { title: id }).title;
 
@@ -59,6 +59,8 @@
       ["linear-programming", "integer-programming", "tsp", "simulated-annealing", "genetic-algorithm", "network-design", "supply-network"]],
     ["Data quality", "Check your data before you trust it: outliers, gaps, shifts, shapes and misleading correlations.",
       ["outliers", "distributions", "missing-data", "ts-anomalies", "isolation-forest", "change-points", "bayesian-change-points", "correlation-traps", "benford", "pca-clustering"]],
+    ["Data cleaning", "Turn a messy extract into a table you can trust, with code to copy in Python, R, SQL or Excel.",
+      ["data-cleaning", "cleaning-cookbook", "fuzzy-matching", "missing-data", "outliers", "case-cold-brew"]],
     ["Statistics for decisions", "What a sample can and can't tell you.",
       ["central-limit", "confidence-intervals", "hypothesis-test", "nonparametric-tests", "anova-chi-square", "ab-power", "multiple-testing", "diff-in-diff", "bayesian-updating", "bayesian-change-points", "rollup", "r-squared", "least-squares", "dummies-interactions", "regression-pitfalls", "survival-analysis", "spc-control-charts"]],
     ["Machine learning foundations", "How models learn, and why they overfit.",
