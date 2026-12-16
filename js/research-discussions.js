@@ -152,7 +152,7 @@
   D({
     date: "2015", kind: "Blog post", title: "Understanding the beta distribution (using baseball statistics)",
     authors: "David Robinson", source: "Variance Explained", url: "http://varianceexplained.org/statistics/beta_distribution_and_baseball/",
-    score: [3, 3, 4], topics: ["Statistics"],
+    score: [3, 3, 4], topics: ["Statistics", "Bayesian"],
     summary: "The beta distribution describes what you believe about an unknown rate, such as a batting average or a conversion rate. Start from a sensible prior, add the hits and misses you observe, and the estimate moves from the average towards the player's own record as evidence builds up.",
     why: "The same idea stops you over-reacting to a new product's first few weeks of sales or a supplier's first few late deliveries.",
     read: "The friendliest introduction to Bayesian updating there is.",
@@ -208,7 +208,7 @@
   D({
     date: "2018", kind: "Tutorial", title: "How to explain gradient boosting",
     authors: "Terence Parr, Jeremy Howard", source: "explained.ai", url: "https://explained.ai/gradient-boosting/",
-    score: [3, 3, 4], topics: ["Tabular ML"],
+    score: [3, 3, 4], topics: ["Tabular ML", "Gradient boosting"],
     summary: "A three-part series that builds gradient boosting from scratch with small worked examples: each new tree fits what the previous trees got wrong. It covers squared-error and absolute-error versions and then shows why the method is really gradient descent on the predictions.",
     why: "Gradient-boosted trees (XGBoost, LightGBM) win most tabular and retail forecasting competitions. This is the clearest explanation of how they work.",
     read: "Worked numbers you can redo in a spreadsheet.",
