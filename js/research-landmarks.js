@@ -96,7 +96,7 @@
   L({
     date: "2017-09", title: "Forecasting at scale (Prophet)",
     authors: "Taylor, Letham", source: "The American Statistician 72(1), 2018; preprint 2017", url: "https://doi.org/10.1080/00031305.2017.1380080",
-    score: [4, 3, 4], cites: 4339, topics: ["Forecasting"],
+    score: [4, 3, 4], cites: 4339, topics: ["Forecasting", "Bayesian"],
     summary: "Facebook's Prophet treats a series as a trend plus yearly and weekly seasonality plus holiday effects, fitted like a regression, with settings an analyst can understand and adjust.",
     why: "Very widely used because it is easy. Later independent comparisons have often found it no more accurate than simple exponential smoothing, so back-test it rather than trust it by default.",
     related: ["seasonal-decomposition", "dummies-interactions", "backtesting"],
@@ -156,7 +156,7 @@
   L({
     date: "2022-10", title: "M5 accuracy competition: Results, findings, and conclusions",
     authors: "Makridakis, Spiliotis, Assimakopoulos", source: "International Journal of Forecasting 38(4)", url: "https://doi.org/10.1016/j.ijforecast.2021.11.013",
-    score: [5, 5, 5], cites: 1141, topics: ["Forecasting", "Tabular ML"],
+    score: [5, 5, 5], cites: 1141, topics: ["Forecasting", "Tabular ML", "Gradient boosting"],
     summary: "42,840 daily Walmart product-store series with prices, promotions and calendar events. This time machine learning won clearly: most top teams used gradient-boosted trees (LightGBM) trained across many series at once, with engineered features.",
     why: "The most relevant competition for retail and CPG demand planning. It is the evidence that 'one global model with good features' beats one model per SKU when you have drivers and many related series.",
     related: ["global-forecasting", "gradient-boosting", "feature-engineering", "promo-regression"],
@@ -645,7 +645,7 @@
   L({
     date: "2001-10", title: "Greedy function approximation: A gradient boosting machine",
     authors: "Friedman", source: "Annals of Statistics 29(5)", url: "https://doi.org/10.1214/aos/1013203451",
-    score: [4, 4, 4], cites: 40283, topics: ["Tabular ML"],
+    score: [4, 4, 4], cites: 40283, topics: ["Tabular ML", "Gradient boosting"],
     summary: "Introduced gradient boosting: build a model step by step, each new small tree fitted to the errors of the model so far. Works with any loss, including absolute and quantile loss.",
     why: "The method behind most winning entries on tabular data and in the M5 forecasting competition.",
     related: ["gradient-boosting", "global-forecasting", "gradient-descent"],
@@ -653,7 +653,7 @@
   L({
     date: "2016-08", title: "XGBoost: A scalable tree boosting system",
     authors: "Chen, Guestrin", source: "KDD 2016", url: "https://doi.org/10.1145/2939672.2939785",
-    score: [4, 4, 5], cites: 77477, topics: ["Tabular ML"],
+    score: [4, 4, 5], cites: 77477, topics: ["Tabular ML", "Gradient boosting"],
     summary: "A fast, regularised implementation of gradient boosting that handles missing values and large data, and runs in parallel.",
     why: "Made gradient boosting the everyday default for tabular prediction.",
     related: ["gradient-boosting", "hyperparameter-tuning", "shap"],
@@ -661,7 +661,7 @@
   L({
     date: "2017-12", title: "LightGBM: A highly efficient gradient boosting decision tree",
     authors: "Ke, Meng, Finley et al.", source: "NeurIPS 2017", url: "https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
-    score: [4, 4, 5], topics: ["Tabular ML", "Forecasting"],
+    score: [4, 4, 5], topics: ["Tabular ML", "Forecasting", "Gradient boosting"],
     summary: "Speeds up gradient boosting by bucketing values into histograms, sampling the rows with the largest errors, and bundling sparse columns. The authors report training up to about 20 times faster than earlier implementations at similar accuracy.",
     why: "The library most top teams used in the M5 Walmart forecasting competition, and the usual engine for global ML demand forecasts.",
     related: ["gradient-boosting", "global-forecasting"],
@@ -677,7 +677,7 @@
   L({
     date: "2021-06", title: "Tabular data: Deep learning is not all you need",
     authors: "Shwartz-Ziv, Armon", source: "Information Fusion 81, 2022; arXiv 2106.03253", url: "https://doi.org/10.1016/j.inffus.2021.11.011",
-    score: [4, 4, 4], cites: 3408, topics: ["Tabular ML"],
+    score: [4, 4, 4], cites: 3408, topics: ["Tabular ML", "Gradient boosting"],
     summary: "Tested recent deep learning models for tables on datasets they were not tuned on. XGBoost usually did better and needed far less tuning; an ensemble of both did best.",
     why: "Support for starting with gradient-boosted trees on business tables.",
     related: ["gradient-boosting", "neural-net", "model-zoo"],
@@ -797,5 +797,241 @@
     summary: "Let a language model alternate between thinking in words and taking actions (searching, looking things up), reading the results before its next step. It made fewer factual errors than reasoning alone.",
     why: "The basic loop behind today's AI agents, including the planning agents in the recent Research list.",
     related: ["llm-sampling-rag"],
+  });
+  // ---------------------------------------------------------------- Bayesian methods (added 2026-12-16)
+  L({
+    date: "1763-12", title: "An essay towards solving a problem in the doctrine of chances",
+    authors: "Bayes (published by Price)", source: "Philosophical Transactions of the Royal Society 53", url: "https://doi.org/10.1098/rstl.1763.0053",
+    score: [2, 4, 2], cites: 5762, topics: ["Statistics", "Bayesian"],
+    summary: "Published after Thomas Bayes's death by Richard Price. It asks how to infer an unknown probability from a count of successes and failures, and answers by combining a prior belief with the evidence: the idea now called Bayes' theorem.",
+    why: "Where every 'update your belief as the data comes in' method on this site starts.",
+    related: ["bayesian-updating", "naive-bayes", "distributions"],
+  });
+  L({
+    date: "1975-06", title: "Data analysis using Stein's estimator and its generalizations",
+    authors: "Efron, Morris", source: "Journal of the American Statistical Association 70(350)", url: "https://doi.org/10.1080/01621459.1975.10479864",
+    score: [4, 4, 4], cites: 1025, topics: ["Statistics", "Bayesian"],
+    summary: "Showed with real data, including early-season batting averages of 18 baseball players, that pulling each individual estimate part of the way towards the group average predicts the rest of the season better than using each player's own record. The less data a player has, the further it should be pulled.",
+    why: "This 'shrinkage' is exactly how to treat a new product's first few weeks or a store with little history: trust its own numbers in proportion to how much evidence it has.",
+    legacy: "Made empirical Bayes and shrinkage mainstream; the same idea is inside hierarchical models, credibility pricing and many retail forecasting systems.",
+    related: ["bayesian-updating", "new-product", "regularisation"],
+  });
+  L({
+    date: "1976-07", title: "Bayesian forecasting",
+    authors: "Harrison, Stevens", source: "Journal of the Royal Statistical Society B 38(3)", url: "https://doi.org/10.1111/j.2517-6161.1976.tb01586.x",
+    score: [4, 4, 3], cites: 937, topics: ["Forecasting", "Bayesian"],
+    summary: "Set out the dynamic linear model: level, trend and seasonality are uncertain quantities that drift over time, and each new observation updates the belief about them (the same arithmetic as the Kalman filter). It also allowed several models to run at once so the forecast can react quickly to a sudden step or outlier.",
+    why: "Explains why exponential smoothing works and how to get proper forecast ranges from it. The basis of the West and Harrison book used in many commercial planning systems.",
+    related: ["kalman-filter", "exponential-smoothing", "bayesian-updating", "bayesian-change-points"],
+  });
+  L({
+    date: "1999-11", title: "Bayesian model averaging: A tutorial",
+    authors: "Hoeting, Madigan, Raftery, Volinsky", source: "Statistical Science 14(4)", url: "https://doi.org/10.1214/ss/1009212519",
+    score: [3, 4, 3], cites: 4667, topics: ["Statistics", "Bayesian"],
+    summary: "Instead of picking one 'best' model and acting as if it were true, average the predictions of all plausible models, each weighted by how well the data supports it. The tutorial shows how to do it in practice and that it predicts better than any single chosen model.",
+    why: "The principled version of 'combine forecasts': it also gives honest uncertainty, because doubt about which model is right is included.",
+    related: ["ensemble-forecasts", "bayesian-updating", "regression-pitfalls"],
+  });
+  L({
+    date: "2007-10", title: "Bayesian online changepoint detection",
+    authors: "Adams, MacKay", source: "arXiv 0710.3742", url: "https://arxiv.org/abs/0710.3742",
+    score: [4, 4, 4], cites: 1299, topics: ["Forecasting", "Monitoring & drift", "Bayesian"],
+    summary: "Tracks, as each new point arrives, the probability of every possible 'time since the last change'. A sudden collapse of the long run lengths signals a new regime, and the forecast is automatically rebuilt from the data since the change.",
+    why: "The method behind this site's Bayesian change points page: a live, probabilistic answer to 'has demand just shifted?'.",
+    related: ["bayesian-change-points", "change-points", "model-drift"],
+  });
+  L({
+    date: "2010-01", title: "Bayesian forecasting of parts demand",
+    authors: "Yelland", source: "International Journal of Forecasting 26(2)", url: "https://doi.org/10.1016/j.ijforecast.2009.11.001",
+    score: [5, 4, 3], cites: 74, topics: ["Forecasting", "Inventory & supply chain", "Bayesian"],
+    summary: "From Sun Microsystems' supply chain: a Bayesian model with hierarchical priors for demand of computer parts, so each part's forecast borrows strength from related parts and comes with a full distribution for planning, not just one number.",
+    why: "An early, real-company case of the hierarchical Bayesian approach to component demand. Less cited than the others here, but unusually close to day-to-day planning.",
+    related: ["bayesian-updating", "intermittent-demand", "mrp-bom"],
+  });
+  L({
+    date: "2010-03", title: "BART: Bayesian additive regression trees",
+    authors: "Chipman, George, McCulloch", source: "Annals of Applied Statistics 4(1)", url: "https://doi.org/10.1214/09-AOAS285",
+    score: [3, 4, 4], cites: 2706, topics: ["Tabular ML", "Bayesian"],
+    summary: "A sum of many small trees, like boosting, but fitted in a Bayesian way with priors that keep each tree weak. It predicts about as well as boosting or random forests and gives uncertainty ranges for every prediction without extra work.",
+    why: "The Bayesian cousin of gradient boosting. Popular for estimating the effect of a promotion or treatment because of its built-in uncertainty.",
+    related: ["gradient-boosting", "random-forest", "decision-tree", "prediction-intervals"],
+  });
+  L({
+    date: "2012-06", title: "Practical Bayesian optimization of machine learning algorithms",
+    authors: "Snoek, Larochelle, Adams", source: "NeurIPS 2012; arXiv 1206.2944", url: "https://arxiv.org/abs/1206.2944",
+    score: [3, 4, 5], cites: 9370, topics: ["Tabular ML", "Bayesian"],
+    summary: "Chooses which hyperparameters to try next by fitting a Bayesian model (a Gaussian process) of how settings affect the score, then trying the setting with the best expected improvement. It found good settings in fewer runs than grid search or hand tuning.",
+    why: "The idea behind Optuna-style tuners now routinely used to tune LightGBM and XGBoost.",
+    related: ["hyperparameter-tuning", "gradient-boosting"],
+  });
+  L({
+    date: "2013-05", title: "Bayesian estimation supersedes the t test",
+    authors: "Kruschke", source: "Journal of Experimental Psychology: General 142(2)", url: "https://doi.org/10.1037/a0029146",
+    score: [3, 4, 4], cites: 1760, topics: ["Experiments", "Statistics", "Bayesian"],
+    summary: "Compares two groups the Bayesian way (the BEST method): instead of a p-value, you get a full distribution for the difference in means and the effect size, and can say how likely it is that the difference is practically meaningful.",
+    why: "Answers the question managers actually ask after a test: 'how likely is it that B is better, and by how much?'",
+    related: ["hypothesis-test", "ab-power", "bayesian-updating", "confidence-intervals"],
+  });
+  L({
+    date: "2014-01", title: "Predicting the present with Bayesian structural time series",
+    authors: "Scott, Varian", source: "International Journal of Mathematical Modelling and Numerical Optimisation 5(1–2)", url: "https://doi.org/10.1504/IJMMNO.2014.059942",
+    score: [3, 4, 4], cites: 524, topics: ["Forecasting", "Bayesian"],
+    summary: "A trend-and-seasonal state-space model plus a regression on many candidate drivers (here Google search terms), where a 'spike-and-slab' prior picks which few drivers matter and averages over the uncertainty. Used to nowcast economic series before official figures are out.",
+    why: "A clean way to choose among many possible external drivers without overfitting, and the engine behind CausalImpact.",
+    related: ["dynamic-regression", "kalman-filter", "feature-engineering", "regularisation"],
+  });
+  L({
+    date: "2011-11", title: "The No-U-Turn sampler: Adaptively setting path lengths in Hamiltonian Monte Carlo",
+    authors: "Hoffman, Gelman", source: "JMLR 15 (2014); arXiv 1111.4246", url: "https://arxiv.org/abs/1111.4246",
+    score: [2, 4, 3], cites: 3676, topics: ["Statistics", "Bayesian"],
+    summary: "Made Hamiltonian Monte Carlo, a fast way to sample from complicated posteriors, work without the user having to tune how far each step travels. The sampler decides for itself when to stop a trajectory.",
+    why: "This is why Stan, PyMC and similar tools can fit Bayesian models 'out of the box'. You don't need to know the maths, but it is what's running underneath.",
+    related: ["bayesian-updating", "monte-carlo-risk"],
+  });
+  L({
+    date: "2015-03", title: "Inferring causal impact using Bayesian structural time-series models",
+    authors: "Brodersen, Gallusser, Koehler, Remy, Scott", source: "Annals of Applied Statistics 9(1)", url: "https://doi.org/10.1214/14-AOAS788",
+    score: [4, 4, 5], cites: 1244, topics: ["Experiments", "Forecasting", "Bayesian"],
+    summary: "To measure the effect of a campaign or change, forecast what the metric would have done without it, using similar unaffected series as controls, and compare with what actually happened. The Bayesian model gives a range for the effect, and Google released it as the CausalImpact R package.",
+    why: "The standard tool for 'did the promotion / price change / new DC actually work?' when you couldn't run a proper A/B test.",
+    related: ["diff-in-diff", "promo-regression", "kalman-filter", "forecast-value"],
+  });
+  L({
+    date: "2015-06", title: "Dropout as a Bayesian approximation: Representing model uncertainty in deep learning",
+    authors: "Gal, Ghahramani", source: "ICML 2016; arXiv 1506.02142", url: "https://arxiv.org/abs/1506.02142",
+    score: [2, 4, 4], cites: 10687, topics: ["Uncertainty", "Deep learning", "Bayesian"],
+    summary: "Showed that leaving dropout switched on at prediction time and running the network many times gives an approximate Bayesian spread of predictions. The spread is wider where the network has seen little similar data.",
+    why: "A cheap way to get 'how sure is the model?' out of an ordinary neural network, used widely in neural demand forecasting.",
+    related: ["neural-net", "prediction-intervals", "deep-learning-forecasting"],
+  });
+  L({
+    date: "2016-08", title: "Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC",
+    authors: "Vehtari, Gelman, Gabry", source: "Statistics and Computing 27(5)", url: "https://doi.org/10.1007/s11222-016-9696-4",
+    score: [2, 4, 4], cites: 7082, topics: ["Statistics", "Bayesian"],
+    summary: "A fast way to estimate how well a Bayesian model will predict new data, close to leave-one-out cross-validation but computed from a single fit, with a warning when the shortcut is unreliable. Implemented in the R and Python 'loo' tools.",
+    why: "How you compare two Bayesian models fairly, the Bayesian counterpart of back-testing.",
+    related: ["cross-validation", "backtesting", "bayesian-updating"],
+  });
+  L({
+    date: "2016-12", title: "Bayesian intermittent demand forecasting for large inventories",
+    authors: "Seeger, Salinas, Flunkert", source: "NeurIPS 2016", url: "https://papers.nips.cc/paper/2016/hash/03255088ed63354a54e0e5ed957e9008-Abstract.html",
+    score: [5, 4, 3], topics: ["Forecasting", "Inventory & supply chain", "Bayesian"],
+    summary: "Amazon's Bayesian model for sparse, bursty item sales, made fast enough to run on millions of items by reducing the maths to Kalman smoothing. On large real sales datasets it beat competing methods for fast- and medium-moving items.",
+    why: "Proof that Bayesian demand models can run at retail scale. The same team went on to build DeepAR.",
+    related: ["intermittent-demand", "kalman-filter", "count-regression", "bayesian-updating"],
+  });
+  L({
+    date: "2017-01", title: "Stan: A probabilistic programming language",
+    authors: "Carpenter, Gelman, Hoffman et al.", source: "Journal of Statistical Software 76(1)", url: "https://doi.org/10.18637/jss.v076.i01",
+    score: [2, 4, 5], cites: 9401, topics: ["Statistics", "Bayesian"],
+    summary: "Describes Stan: write down a model (priors and likelihood) in a short program and Stan fits it with the No-U-Turn sampler, with diagnostics that warn when the fit can't be trusted. It runs from R, Python and other languages.",
+    why: "The tool that made custom Bayesian models practical for analysts. Prophet is built on it.",
+    related: ["bayesian-updating", "monte-carlo-risk"],
+  });
+  L({
+    date: "2020-11", title: "Bayesian workflow",
+    authors: "Gelman, Vehtari, Simpson et al.", source: "arXiv 2011.01808", url: "https://arxiv.org/abs/2011.01808",
+    score: [3, 3, 4], topics: ["Statistics", "Bayesian"],
+    summary: "Applied Bayesian analysis is not one fit but a loop: build a simple model, check its predictions against the data, fix computation problems, expand the model, and compare versions. Worked examples show each step and the warning signs to look for.",
+    why: "The most practical guide to doing Bayesian modelling well, and a good habit for any modelling: start simple and check before you trust.",
+    related: ["bayesian-updating", "cross-validation", "case-ml-project"],
+  });
+
+  // ---------------------------------------------------------------- Gradient boosting and LightGBM (added 2026-12-16)
+  L({
+    date: "2002-02", title: "Stochastic gradient boosting",
+    authors: "Friedman", source: "Computational Statistics & Data Analysis 38(4)", url: "https://doi.org/10.1016/S0167-9473(01)00065-2",
+    score: [3, 4, 4], cites: 8433, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "Fit each new tree on a random half (or so) of the rows instead of all of them. This both sped up boosting and made it more accurate, because the randomness stops the trees chasing noise.",
+    why: "The origin of the bagging_fraction / subsample setting in LightGBM and XGBoost, one of the first knobs to tune.",
+    related: ["gradient-boosting", "bias-variance", "hyperparameter-tuning"],
+  });
+  L({
+    date: "2013", title: "Gradient boosting machines, a tutorial",
+    authors: "Natekin, Knoll", source: "Frontiers in Neurorobotics 7", url: "https://doi.org/10.3389/fnbot.2013.00021",
+    score: [3, 3, 4], cites: 4947, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "A free, readable walk-through of gradient boosting: how each step fits the slope of the loss, the choice of loss (squared, absolute, quantile, classification), learning rate, tree size and subsampling, with examples of what each setting does.",
+    why: "A good next step after this site's gradient boosting page if you want the reasoning behind the LightGBM settings.",
+    related: ["gradient-boosting", "gradient-descent", "hyperparameter-tuning"],
+  });
+  L({
+    date: "2017-06", title: "CatBoost: Unbiased boosting with categorical features",
+    authors: "Prokhorenkova, Gusev, Vorobev et al.", source: "NeurIPS 2018; arXiv 1706.09516", url: "https://arxiv.org/abs/1706.09516",
+    score: [3, 4, 5], cites: 10300, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "Showed that the usual way of turning a category (store, product, supplier) into a number using the target's average leaks the answer into training. CatBoost fixes it by only using earlier rows for each row's encoding (ordered boosting), which gave better accuracy than LightGBM and XGBoost on their benchmarks.",
+    why: "The main alternative to LightGBM when you have many category columns; the VN2 competition winner used it.",
+    related: ["gradient-boosting", "dummies-interactions", "feature-engineering"],
+  });
+  L({
+    date: "2019-10", title: "NGBoost: Natural gradient boosting for probabilistic prediction",
+    authors: "Duan, Avati, Ding et al.", source: "ICML 2020; arXiv 1910.03225", url: "https://arxiv.org/abs/1910.03225",
+    score: [3, 4, 4], cites: 832, topics: ["Uncertainty", "Tabular ML", "Gradient boosting"],
+    summary: "Boosts the parameters of a whole distribution (for example the mean and spread of a normal, or the rate of a Poisson) instead of a single number, using a 'natural gradient' so the learning is stable. Gives competitive accuracy plus a full forecast range from a tree model.",
+    why: "One way to get prediction intervals from boosted trees without fitting a separate model for each quantile.",
+    related: ["gradient-boosting", "prediction-intervals", "pinball-crps", "distributions"],
+  });
+  L({
+    date: "2020-01", title: "From local explanations to global understanding with explainable AI for trees (TreeSHAP)",
+    authors: "Lundberg, Erion, Chen et al.", source: "Nature Machine Intelligence 2", url: "https://doi.org/10.1038/s42256-019-0138-9",
+    score: [3, 4, 5], cites: 14846, topics: ["Explainability", "Gradient boosting"],
+    summary: "An exact, fast way to compute SHAP values for tree models, so every prediction of a LightGBM, XGBoost or random forest model can be split into the contribution of each input. Also shows how to combine these into summary plots and interaction effects.",
+    why: "This is what you are running when you call shap.TreeExplainer on a LightGBM model to explain why a forecast went up.",
+    related: ["shap", "gradient-boosting", "random-forest"],
+  });
+  L({
+    date: "2020-09", title: "Kaggle forecasting competitions: An overlooked learning opportunity",
+    authors: "Bojer, Meldgaard", source: "International Journal of Forecasting 37(2)", url: "https://doi.org/10.1016/j.ijforecast.2020.07.007",
+    score: [4, 4, 4], cites: 389, topics: ["Forecasting", "Gradient boosting"],
+    summary: "Reviewed six Kaggle sales and traffic forecasting competitions (including Rossmann, Favorita and Walmart) and what the winners did. Gradient-boosted trees, especially LightGBM, with careful features and one model across many series, were the most common winning ingredient.",
+    why: "Explains where LightGBM's reputation in demand forecasting came from, before the M5 competition confirmed it.",
+    related: ["global-forecasting", "gradient-boosting", "feature-engineering"],
+  });
+  L({
+    date: "2021-06", title: "Principles and algorithms for forecasting groups of time series: Locality and globality",
+    authors: "Montero-Manso, Hyndman", source: "International Journal of Forecasting 37(4)", url: "https://doi.org/10.1016/j.ijforecast.2021.03.004",
+    score: [4, 4, 4], cites: 354, topics: ["Forecasting"],
+    summary: "Proved that one model trained across many series (a global model) can be as flexible as fitting each series separately, and showed on large datasets that fairly simple global models, given enough lags, beat per-series methods.",
+    why: "The theory behind the 'one LightGBM model for all SKUs' approach and how much history (lags) to give it.",
+    related: ["global-forecasting", "gradient-boosting", "feature-engineering"],
+  });
+  L({
+    date: "2021-12", title: "Forecasting with trees",
+    authors: "Januschowski, Wang, Torkkola et al.", source: "International Journal of Forecasting 38(4)", url: "https://doi.org/10.1016/j.ijforecast.2021.10.004",
+    score: [5, 4, 4], cites: 200, topics: ["Forecasting", "Gradient boosting"],
+    summary: "Asked why tree ensembles such as LightGBM did so well in M5 and Kaggle forecasting. They handle many series at once, mixed and missing inputs, and different loss functions, and need little tuning, but they can't extrapolate beyond the values seen in training.",
+    why: "The best single paper on when to use LightGBM for demand forecasting and what to watch out for.",
+    related: ["gradient-boosting", "global-forecasting", "random-forest", "model-trees"],
+  });
+  L({
+    date: "2021-12", title: "The M5 uncertainty competition: Results, findings and conclusions",
+    authors: "Makridakis, Spiliotis, Assimakopoulos et al.", source: "International Journal of Forecasting 38(4)", url: "https://doi.org/10.1016/j.ijforecast.2021.10.009",
+    score: [5, 5, 4], cites: 185, topics: ["Forecasting", "Uncertainty", "Gradient boosting"],
+    summary: "The probabilistic half of M5: forecast nine quantiles for 42,840 Walmart series. As in the accuracy track, the strongest entries relied on machine learning, often LightGBM trained with quantile (pinball) loss, and beat the statistical benchmarks, especially at the lowest levels of the hierarchy.",
+    why: "The largest test of forecast ranges for retail demand, and the reference point for using LightGBM to produce quantiles for safety stock.",
+    related: ["pinball-crps", "prediction-intervals", "gradient-boosting", "global-forecasting"],
+  });
+  L({
+    date: "2022-04", title: "Distributional gradient boosting machines",
+    authors: "März, Kneib", source: "arXiv 2204.00778", url: "https://arxiv.org/abs/2204.00778",
+    score: [3, 3, 4], cites: 26, topics: ["Uncertainty", "Gradient boosting"],
+    summary: "Extends XGBoost and LightGBM to predict a whole distribution (its mean, spread and shape, or a flexible mix) for each row, so you get any quantile you need from one model. Released as the LightGBMLSS and XGBoostLSS Python packages.",
+    why: "A practical route to full demand distributions from the LightGBM setup you already have.",
+    related: ["gradient-boosting", "prediction-intervals", "pinball-crps", "distributions"],
+  });
+  L({
+    date: "2022-07", title: "Why do tree-based models still outperform deep learning on typical tabular data?",
+    authors: "Grinsztajn, Oyallon, Varoquaux", source: "NeurIPS 2022 (Datasets and Benchmarks); arXiv 2207.08815", url: "https://arxiv.org/abs/2207.08815",
+    score: [3, 4, 4], cites: 1143, topics: ["Tabular ML", "Deep learning", "Gradient boosting"],
+    summary: "On 45 medium-sized tabular datasets, tuned tree models (XGBoost, random forests, gradient boosting) beat deep learning. The reasons: trees cope with useless columns and irregular, step-like relationships, while neural networks prefer smooth patterns.",
+    why: "Why boosted trees are still the sensible first model for business data with many mixed columns.",
+    related: ["gradient-boosting", "neural-net", "random-forest"],
+  });
+  L({
+    date: "2023-05", title: "When do neural nets outperform boosted trees on tabular data?",
+    authors: "McElfresh, Khandagale, Valverde et al.", source: "NeurIPS 2023 (Datasets and Benchmarks); arXiv 2305.02997", url: "https://arxiv.org/abs/2305.02997",
+    score: [3, 4, 4], cites: 686, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "Compared 19 methods on 176 datasets. For many datasets the gap between neural nets and boosted trees was negligible, and light tuning of the boosted tree mattered more than which family you chose. Boosted trees handled skewed or heavy-tailed inputs much better.",
+    why: "Spend your time tuning LightGBM and cleaning features before switching model families.",
+    related: ["gradient-boosting", "hyperparameter-tuning", "neural-net"],
   });
 })();
