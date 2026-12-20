@@ -13,7 +13,7 @@
 //                3 = solid benchmark or simulation; 2 = claims with few numbers; 1 = opinion only.
 //  practicality: 5 = usable now (a tool, rule of thumb or baseline you can apply); 3 = changes how you evaluate or choose; 1 = research only.
 Lab.research = {
-  updated: "2026-12-16",
+  updated: "2026-12-20",
   items: [
     // ---------- Forecasting and foundation models
     {
@@ -808,6 +808,61 @@ Lab.research = {
       summary: "Proposes measuring drift as how much this month's data overlaps last period's (a score between 0 and 1) rather than with open-ended divergence numbers, and works out the statistics needed to set alarm thresholds and know how likely an alarm is to fire. It is illustrated on car-insurance claims, including a no-drift check, and on two waves of polling data.",
       why: "Gives a bounded, easy-to-read drift score with a proper threshold, so 'has the input data changed?' becomes a pass/fail check instead of a judgement call.",
       related: ["model-drift", "hypothesis-test", "spc-control-charts"],
+    },
+    // ---------- Added 2026-12-20: weekly refresh (mid December 2026)
+    {
+      date: "2026-12-08", type: "paper", title: "Cost-Aware Benchmarking of Local, Global, and Foundation Models for Time Series Forecasting",
+      authors: "Kohyarnejadfard, Reavie", source: "arXiv 2612.08361", url: "https://arxiv.org/abs/2612.08361",
+      score: [5, 4, 5],
+      topics: ["Forecasting", "Foundation models", "Gradient boosting"],
+      summary: "17 forecasting methods were tested on thousands of weekly US retail scanner series (mostly fresh produce) that no pre-trained model could have seen. At four weeks ahead, Chronos-2, TimesFM-2.5, AutoARIMA and N-HiTS were statistically tied (median MASE 0.610 to 0.623), but their compute cost ranged from 2.3 seconds to 3,404 seconds per 1,000 series, with AutoARIMA the slowest. The naive forecast beat 6 of the other 16 models, and on intermittent series 14 of 17 models changed rank when the error measure switched from MASE to sMAPE. The authors work for an AI company and the data is licensed, so results can't be re-run on the same data.",
+      why: "When several methods are equally accurate, run time and cost decide, and the error measure you pick can change the winner, so choose it before you choose the model.",
+      related: ["foundation-models", "model-zoo", "forecast-accuracy", "backtesting"],
+    },
+    {
+      date: "2026-12-16", type: "paper", title: "Initial Inventory Decisions Without Demand History: An Empirical Study of Cross-Product Transfer",
+      authors: "Xu, Lyu, He et al.", source: "arXiv 2612.25843", url: "https://arxiv.org/abs/2612.25843",
+      score: [5, 3, 4],
+      topics: ["Inventory & supply chain", "Forecasting"],
+      summary: "How much to stock of a product with no sales history yet, using its attributes and the demand of similar products. Three ways of borrowing history were compared under the same cost-based ordering rule on spare-parts (BRAF, MAN), online retail and grocery (Favorita) data. No method won everywhere: on BRAF, learned weighting cut cost from 25.96 to 23.14 against simply copying similar products, but also lowered the share of demand met (0.83 to 0.81), and on MAN it cost more (340 vs 308).",
+      why: "A fair test of analogue-based first orders, and a reminder to check service level as well as cost before trusting a smarter method.",
+      related: ["new-product", "newsvendor", "intermittent-demand"],
+    },
+    {
+      date: "2026-12-11", type: "paper", title: "Reference Contamination in Time-Series Anomaly Detection: Lessons from a 28,700-Meter Water Utility Deployment",
+      authors: "Tarubinga, Kim, Siwonde", source: "arXiv 2612.16283", url: "https://arxiv.org/abs/2612.16283",
+      score: [3, 4, 3],
+      topics: ["Data quality", "Monitoring & drift"],
+      summary: "Detectors that compare a reading with the same meter's own past miss problems that have been there a long time, because the past already contains the problem. In a real water utility, 82.3% of 4,722 flagged meters had a standing condition. Putting a standing leak into just 12.5% of a meter's history dropped a forecaster-based detector's AUROC to 0.274 (worse than guessing), while a rule comparing each meter with similar meters scored 0.956.",
+      why: "The same trap hits demand data: if a SKU's history is full of stockouts or a long-running error, comparing it with its own past looks normal, so compare it with similar SKUs too.",
+      related: ["ts-anomalies", "outliers", "censored-demand"],
+    },
+    {
+      date: "2026-12-16", type: "paper", title: "Tabular Foundation Models Across Data Regimes: A Multi-Dimensional Comparison with Traditional Learners",
+      authors: "Inkollu, Sreedhar, Rao", source: "arXiv 2612.25964", url: "https://arxiv.org/abs/2612.25964",
+      score: [3, 3, 3],
+      topics: ["Tabular ML", "Gradient boosting"],
+      summary: "The pre-trained tabular model TabPFN-v2 was compared with tuned XGBoost, LightGBM and CatBoost on 15 public classification datasets as the amount of training data grew. Its lead was largest with tiny data (ROC-AUC 0.847 vs 0.812 with 25 rows) and shrank by about 75% with full data (0.954 vs 0.945), while it used about 930 MB of memory against roughly 200 MB and was a few hundred times slower per row.",
+      why: "Pre-trained tabular models earn their keep when you have little data; with plenty of history, tuned boosted trees are nearly as good and far cheaper to run.",
+      related: ["gradient-boosting", "model-zoo", "imbalanced-calibration"],
+    },
+    {
+      date: "2026-12-14", type: "paper", title: "Demand Analysis with Coarse Sales Data",
+      authors: "Deiana, Lai", source: "arXiv 2612.23393", url: "https://arxiv.org/abs/2612.23393",
+      score: [3, 3, 2],
+      topics: ["Statistics", "Data quality"],
+      summary: "An econometrics method for estimating how demand responds to price and product features when you only know rough ranges of market share, such as marketplace sales rankings, grouped sales reports or unreported small brands. Instead of plugging in a single guessed number, it works with the bounds, and in simulations its confidence ranges had the right coverage while common shortcuts were too narrow.",
+      why: "If competitor or market data only comes as rankings or bands, treating them as exact numbers makes you overconfident about price effects.",
+      related: ["confidence-intervals", "promo-regression", "missing-data"],
+    },
+    {
+      date: "2026-12-14", type: "paper", title: "MTSFM: A Manufacturing Time-Series Foundation Model from Heterogeneous Industrial Data",
+      authors: "Kim, Son, Lee et al.", source: "arXiv 2612.21660", url: "https://arxiv.org/abs/2612.21660",
+      score: [2, 3, 2],
+      topics: ["Foundation models", "Forecasting"],
+      summary: "A pre-trained forecaster topped up with 65 industrial datasets from 11 manufacturing areas (screened from 105). Against the general model it started from, forecasting error (MSE) fell 3.6% on average across three public tasks, and in a liquid-sugar plant case the feed-flow forecast error fell from 48.88 to 46.97.",
+      why: "Shows that tailoring a big model to one industry gives modest gains, so a well-tuned general model or simple method may already be close.",
+      related: ["foundation-models", "global-forecasting"],
     },
     // ---------- Added 2026-12-16: Bayesian methods (Jeff asked for more)
     {
