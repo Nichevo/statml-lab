@@ -798,7 +798,16 @@ Lab.research = {
       topics: ["Forecasting", "Foundation models"],
       summary: "A new pre-trained forecaster from the H2O.ai team, trained on real series plus synthetic ones with trends, seasons and knock-on effects between series, with an add-on that uses known future inputs such as planned promotions. The authors report first place on the fev-bench leaderboard (50.8% skill score) and the best MASE (0.654) and CRPS (0.441) among pre-trained models on GIFT-Eval, as of October 2026.",
       why: "Support for known future drivers like promotions and price changes is what most pre-trained forecasters lack for demand planning; still a vendor's own leaderboard claim to back-test.",
-      related: ["foundation-models", "dynamic-regression", "pinball-crps"],
+      related: ["foundation-models", "chronos-inside", "dynamic-regression", "pinball-crps"],
+    },
+    {
+      date: "2026-12-04", type: "post", title: "Introducing Chronos-3: Steering forecasts with natural language",
+      authors: "Amazon Science", source: "Amazon Science blog", url: "https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+      score: [4, 2, 4],
+      topics: ["Forecasting", "Foundation models", "AI agents & LLMs"],
+      summary: "Amazon's third Chronos generation comes in five free sizes (25M to 1.5B parameters, Apache 2.0) with a 32,768-step context and 103 quantiles. A planner's note can steer the forecast: an LLM rewrites it as template statements that the model reads alongside the series. On Amazon's own text benchmark (fev-text, 44 tasks) the notes cut error by about 30%, at about $27 per 1,000 forecasts against about $1,120 for having an LLM revise the forecast. A new layer forecasts totals, maxima or minima over the horizon directly. Fine-tuning is not released yet.",
+      why: "The first widely available way to feed a known event (a closure, a holiday shift) into a pre-trained forecast, and a direct forecast of lead-time totals; but every result so far is the maker's own, so back-test it with notes written at the time.",
+      related: ["chronos-inside", "foundation-models", "lead-time-error", "planner-judgment"],
     },
     {
       date: "2026-12-08", type: "paper", title: "Overlap Measures for Data Drift Monitoring in Production AI Systems: Asymptotic Laws and Operational Application",
