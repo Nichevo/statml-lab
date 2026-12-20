@@ -199,6 +199,28 @@
       ],
       p: ["Fitting three Bass parameters to three data points", "Ignoring that launch sales may be supply-limited (censored)"],
     },
+    "chronos-inside": {
+      k: "forecast",
+      thing: "forecast with a Chronos model (Chronos-2 or Chronos-3)",
+      t: "Run Chronos-2 and Chronos-3 zero-shot on my series, explain what the model does with my data (scaling, patches, quantiles), back-test it against simple benchmarks, and, if I have written notes about past events, test whether Chronos-3's text steering actually improves the forecast.",
+      q: [
+        "How many series, how long is each history, what frequency, and what horizon do you need?",
+        "Do you need per-period quantiles, or totals over a lead time (for safety stock)? Which quantiles?",
+        "Do you have planner notes about events (closures, promotions, holidays) that were written at the time, before the outcome was known?",
+        "What hardware is available (CPU only or a GPU), and may data or notes leave our systems (text steering calls an LLM on Amazon Bedrock)?",
+      ],
+      m: [
+        "Use the chronos-forecasting package (pip install \"chronos-forecasting>=3.0\") with a long table (id, timestamp, target) and predict_df; start with chronos-3-small on CPU or chronos-3-base on GPU, and Chronos-2 for comparison.",
+        "Back-test on several rolling origins against seasonal naive and ETS; report MASE for the median and pinball loss (or CRPS) for the quantiles.",
+        "For lead-time totals, compare Chronos-3's aggregation=\"sum\" forecast with simply adding per-period quantiles, and score both against actual totals.",
+        "For text steering, run the same origins with and without the notes, using only notes that existed at each forecast origin; report the difference and its spread across origins.",
+      ],
+      d: ["Leave the last weeks of every series out of the context when back-testing so nothing from the test period leaks in.", "Keep notes with the date they were written; drop any written after the forecast origin."],
+      v: ["Show whether the gap between Chronos and the benchmarks is bigger than the origin-to-origin noise.", "Check the coverage of the 10–90% range (it should hold about 80% of actuals)."],
+      x: ["Check whether any public dataset you compare on was part of the models' pre-training data (Chronos-3's training data runs to January 2025)."],
+      p: ["Adding up per-period 90th percentiles to get a lead-time 90th percentile (it overstates the total's spread)", "Testing text steering with notes written after the fact", "Trusting a note about a promotion deeper than any in the history", "Choosing a size from leaderboard scores without timing it on your hardware"],
+      o: ["Back-test table by model and segment", "Coverage and pinball loss of the quantiles", "With-notes vs without-notes comparison", "Run time per 1,000 series on our hardware"],
+    },
     "foundation-models": {
       k: "forecast",
       thing: "forecast using pre-trained time-series foundation models",
