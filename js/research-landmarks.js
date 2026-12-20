@@ -944,7 +944,7 @@
     score: [3, 4, 4], cites: 8433, topics: ["Tabular ML", "Gradient boosting"],
     summary: "Fit each new tree on a random half (or so) of the rows instead of all of them. This both sped up boosting and made it more accurate, because the randomness stops the trees chasing noise.",
     why: "The origin of the bagging_fraction / subsample setting in LightGBM and XGBoost, one of the first knobs to tune.",
-    related: ["gradient-boosting", "bias-variance", "hyperparameter-tuning"],
+    related: ["gradient-boosting", "bias-variance", "hyperparameter-tuning", "boosting-libraries"],
   });
   L({
     date: "2013", title: "Gradient boosting machines, a tutorial",
@@ -960,7 +960,23 @@
     score: [3, 4, 5], cites: 10300, topics: ["Tabular ML", "Gradient boosting"],
     summary: "Showed that the usual way of turning a category (store, product, supplier) into a number using the target's average leaks the answer into training. CatBoost fixes it by only using earlier rows for each row's encoding (ordered boosting), which gave better accuracy than LightGBM and XGBoost on their benchmarks.",
     why: "The main alternative to LightGBM when you have many category columns; the VN2 competition winner used it.",
-    related: ["gradient-boosting", "dummies-interactions", "feature-engineering"],
+    related: ["gradient-boosting", "dummies-interactions", "feature-engineering", "boosting-libraries"],
+  });
+  L({
+    date: "2018-10", title: "CatBoost: gradient boosting with categorical features support",
+    authors: "Dorogush, Ershov, Gulin", source: "arXiv 1810.11363", url: "https://arxiv.org/abs/1810.11363",
+    score: [3, 3, 4], cites: 3538, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "Describes how CatBoost is built: symmetric trees that ask one question per level, ordered statistics for category columns, automatic combinations of categories, and a GPU version. The authors report better accuracy than other boosting libraries on several datasets and much faster scoring.",
+    why: "Explains why CatBoost needs little tuning and scores rows so quickly.",
+    related: ["boosting-libraries", "gradient-boosting"],
+  });
+  L({
+    date: "2021-03", title: "A comparative analysis of gradient boosting algorithms",
+    authors: "Bentéjac, Csörgő, Martínez-Muñoz", source: "Artificial Intelligence Review 54", url: "https://doi.org/10.1007/s10462-020-09896-5",
+    score: [3, 4, 4], cites: 4009, topics: ["Tabular ML", "Gradient boosting"],
+    summary: "Compared XGBoost, LightGBM and CatBoost with classic gradient boosting and random forests on many datasets, tuned and untuned. CatBoost was most accurate on average and LightGBM fastest, with XGBoost second on both, but the accuracy differences were small.",
+    why: "The fairest broad answer to 'which boosting library?': pick on speed and data type, then tune, because accuracy is close.",
+    related: ["boosting-libraries", "gradient-boosting", "hyperparameter-tuning"],
   });
   L({
     date: "2019-10", title: "NGBoost: Natural gradient boosting for probabilistic prediction",
@@ -976,7 +992,7 @@
     score: [3, 4, 5], cites: 14846, topics: ["Explainability", "Gradient boosting"],
     summary: "An exact, fast way to compute SHAP values for tree models, so every prediction of a LightGBM, XGBoost or random forest model can be split into the contribution of each input. Also shows how to combine these into summary plots and interaction effects.",
     why: "This is what you are running when you call shap.TreeExplainer on a LightGBM model to explain why a forecast went up.",
-    related: ["shap", "gradient-boosting", "random-forest"],
+    related: ["shap", "gradient-boosting", "random-forest", "boosting-libraries"],
   });
   L({
     date: "2020-09", title: "Kaggle forecasting competitions: An overlooked learning opportunity",
@@ -1016,7 +1032,7 @@
     score: [3, 3, 4], cites: 26, topics: ["Uncertainty", "Gradient boosting"],
     summary: "Extends XGBoost and LightGBM to predict a whole distribution (its mean, spread and shape, or a flexible mix) for each row, so you get any quantile you need from one model. Released as the LightGBMLSS and XGBoostLSS Python packages.",
     why: "A practical route to full demand distributions from the LightGBM setup you already have.",
-    related: ["gradient-boosting", "prediction-intervals", "pinball-crps", "distributions"],
+    related: ["gradient-boosting", "prediction-intervals", "pinball-crps", "distributions", "boosting-libraries"],
   });
   L({
     date: "2022-07", title: "Why do tree-based models still outperform deep learning on typical tabular data?",

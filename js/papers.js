@@ -2,6 +2,11 @@
 // Key = the exact URL used in an explainer's `deeper` list. One or two sentences: what it found, why it matters.
 (function () {
   Lab.paperSummaries = {
+    // LightGBM vs CatBoost vs XGBoost
+    "https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html": "Introduced LightGBM: trees grown best-leaf-first, with features binned into histograms, rows with small gradients sampled less often (GOSS) and sparse columns bundled together. The authors report training up to about 20 times faster than earlier boosting at similar accuracy.",
+    "https://arxiv.org/abs/1706.09516": "Showed that encoding a category by its average target leaks each row's answer into its own feature, and that standard boosting has a similar hidden bias. CatBoost fixes both by only using rows earlier in a random order (ordered target statistics and ordered boosting), and beat LightGBM and XGBoost on the authors' benchmarks.",
+    "https://arxiv.org/abs/1810.11363": "The engineering description of CatBoost: symmetric trees, ordered category statistics, automatic combinations of categories, and a GPU version. The authors report better accuracy than other boosting libraries on several datasets and much faster scoring on the CPU.",
+    "https://doi.org/10.1007/s10462-020-09896-5": "Compared XGBoost, LightGBM, CatBoost, classic gradient boosting and random forests on many datasets, with and without tuning. CatBoost had the best accuracy on average but the differences were small; LightGBM was fastest, and XGBoost second on both accuracy and speed.",
     // Data cleaning
     "https://doi.org/10.18637/jss.v059.i10": "Defined 'tidy' data (each variable a column, each observation a row, each kind of unit a table) and showed that a few reshaping verbs turn most messy layouts into it. The basis of the tidyverse and of how most analysis tools expect data.",
     "https://doi.org/10.1080/00031305.2017.1375989": "Twelve plain rules for spreadsheets, such as one value per cell, consistent codes, ISO dates, no colour as data and a data dictionary. Following them removes most cleaning work before it starts.",

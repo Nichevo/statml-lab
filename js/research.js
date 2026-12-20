@@ -227,7 +227,7 @@ Lab.research = {
       topics: ["Tabular ML", "Gradient boosting"],
       summary: "Tuned XGBoost, LightGBM and random forests matched or beat two pre-trained table models on three of four datasets, in under half a second with about 150 MB of memory and no GPU. Where a pre-trained model won, it gained 0.8 percentage points but took 960 seconds and 9 GB of GPU memory.",
       why: "The counterweight to TabPFN's claims: boosted trees remain the cheap, fast default unless the accuracy gain is worth the cost.",
-      related: ["gradient-boosting", "random-forest", "model-zoo"],
+      related: ["gradient-boosting", "random-forest", "model-zoo", "boosting-libraries"],
     },
     {
       date: "2025-11-11", type: "paper", title: "TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models",
@@ -734,7 +734,7 @@ Lab.research = {
       topics: ["Tabular ML", "Explainability", "Foundation models", "Gradient boosting"],
       summary: "Checks whether pre-trained tabular models (TabPFN-3, TabICLv2) find the drivers that really matter as well as XGBoost, LightGBM and CatBoost do, using 48 simulated scenarios with known true drivers. They were generally as good or better: for curved relationships, TabPFN-3 picked the right drivers with an F1 of 0.942 against 0.774 to 0.845 for boosted trees. On purely straight-line data a plain regularised regression still predicted best.",
       why: "If you use 'which factors drive demand' charts from a new model to argue a case, this suggests the pre-trained tabular models give trustworthy rankings, though not in every setting.",
-      related: ["shap", "gradient-boosting", "regularisation"],
+      related: ["shap", "gradient-boosting", "regularisation", "boosting-libraries"],
     },
     {
       date: "2026-12-01", type: "paper", title: "Sequential monitoring of concept drift with neural networks",
@@ -844,7 +844,7 @@ Lab.research = {
       topics: ["Tabular ML", "Gradient boosting"],
       summary: "The pre-trained tabular model TabPFN-v2 was compared with tuned XGBoost, LightGBM and CatBoost on 15 public classification datasets as the amount of training data grew. Its lead was largest with tiny data (ROC-AUC 0.847 vs 0.812 with 25 rows) and shrank by about 75% with full data (0.954 vs 0.945), while it used about 930 MB of memory against roughly 200 MB and was a few hundred times slower per row.",
       why: "Pre-trained tabular models earn their keep when you have little data; with plenty of history, tuned boosted trees are nearly as good and far cheaper to run.",
-      related: ["gradient-boosting", "model-zoo", "imbalanced-calibration"],
+      related: ["gradient-boosting", "model-zoo", "imbalanced-calibration", "boosting-libraries"],
     },
     {
       date: "2026-12-14", type: "paper", title: "Demand Analysis with Coarse Sales Data",
@@ -936,7 +936,7 @@ Lab.research = {
       topics: ["Forecasting", "Gradient boosting"],
       summary: "Compares VAR, bagging, random forest, XGBoost, LightGBM, CatBoost, support vector regression and an LSTM on five simulated scenarios and seven monthly Italian economic series. On the real data LightGBM was the best of the classic ML models, ranked behind only the LSTM. In the simulations the boosting methods were among the weakest when the data had seasonality, outliers or long autoregressive memory (LightGBM averaged about 9th on MSE in the outlier scenario).",
       why: "LightGBM is not automatically best. On a few short, smooth series a VAR or simple model can win, and outliers in the training data hurt trees more than you might expect.",
-      related: ["gradient-boosting", "model-zoo", "outliers", "rnn-lstm"],
+      related: ["gradient-boosting", "model-zoo", "outliers", "rnn-lstm", "boosting-libraries"],
     },
     {
       date: "2026-05-10", type: "paper", title: "LGB+: A Macroeconomic Forecasting Road Test",
@@ -963,7 +963,7 @@ Lab.research = {
       topics: ["Forecasting", "Inventory & supply chain", "Gradient boosting"],
       summary: "The winning entry in the VN2 inventory planning challenge. One gradient-boosted tree model (CatBoost) was trained across all products, with features that flag stockouts so lost sales aren't mistaken for low demand, per-product scaling, and more weight on recent weeks. A cost-aware rule then turned the forecasts into order-up-to levels that balance shortage against holding cost. It came first across the competition's six ordering rounds.",
       why: "A complete, recent recipe for the setup most planners have: a global boosted-tree model plus an ordering rule scored on cost, not forecast error.",
-      related: ["global-forecasting", "gradient-boosting", "censored-demand", "newsvendor", "feature-engineering"],
+      related: ["global-forecasting", "gradient-boosting", "censored-demand", "newsvendor", "feature-engineering", "boosting-libraries"],
     },
     {
       date: "2025-09-10", type: "paper", title: "Comparative Analysis of Global and Local Probabilistic Time Series Forecasting for Contiguous Spatial Demand Regions",
@@ -981,7 +981,7 @@ Lab.research = {
       topics: ["Tabular ML", "Gradient boosting"],
       summary: "A continuously updated benchmark and public leaderboard for tabular prediction, with curated datasets and reproducible code. Gradient-boosted trees (LightGBM, CatBoost, XGBoost) remain strong on practical datasets; deep learning catches up when given big time budgets and ensembling, and pre-trained tabular models do best on small datasets. How you validate and whether you ensemble tuned settings matter a lot.",
       why: "The best current place to check whether a new model really beats tuned boosted trees, rather than relying on one paper's claims.",
-      related: ["gradient-boosting", "hyperparameter-tuning", "cross-validation", "model-zoo"],
+      related: ["gradient-boosting", "hyperparameter-tuning", "cross-validation", "model-zoo", "boosting-libraries"],
     },
     {
       date: "2025-06-06", type: "paper", title: "Comparative Analysis of Modern Machine Learning Models for Retail Sales Forecasting",
@@ -990,7 +990,7 @@ Lab.research = {
       topics: ["Forecasting", "Gradient boosting", "Data quality"],
       summary: "Brick-and-mortar store sales with intermittent demand, lots of missing data and frequent product changes. XGBoost (RMSE 4.83) and LightGBM (4.85) beat N-BEATS, N-HiTS and the Temporal Fusion Transformer, and trained in minutes instead of hours per epoch. Filling the gaps with a neural imputer (SAITS) hurt LightGBM badly (RMSE rose to 10.8) while XGBoost coped better.",
       why: "For messy store-level data, tuned boosted trees are still the practical default, and how you fill missing values can matter more than which model you pick.",
-      related: ["gradient-boosting", "deep-learning-forecasting", "missing-data", "intermittent-demand"],
+      related: ["gradient-boosting", "deep-learning-forecasting", "missing-data", "intermittent-demand", "boosting-libraries"],
     },
   ],
 };
