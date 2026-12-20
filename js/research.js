@@ -873,7 +873,7 @@ Lab.research = {
       why: "Shows that tailoring a big model to one industry gives modest gains, so a well-tuned general model or simple method may already be close.",
       related: ["foundation-models", "global-forecasting"],
     },
-    // ---------- Added 2026-12-16: Bayesian methods (Jeff asked for more)
+    // ---------- Added 2026-12-16: Bayesian methods
     {
       date: "2026-08-13", type: "paper", title: "Bayesian Inference Procedures for A/B Testing: An Overview",
       authors: "Schultzberg, Frånberg", source: "arXiv 2608.12949", url: "https://arxiv.org/abs/2608.12949",
@@ -937,7 +937,7 @@ Lab.research = {
       why: "Directly useful for long-tail ranges: it tells you how much to trust a slow item's own sales record versus the range average when you set stock.",
       related: ["newsvendor", "bayesian-updating", "intermittent-demand", "reorder-point"],
     },
-    // ---------- Added 2026-12-16: gradient boosting and LightGBM (Jeff asked for more)
+    // ---------- Added 2026-12-16: gradient boosting and LightGBM
     {
       date: "2026-12-07", type: "paper", title: "A Scenario-Based Comparative Analysis of Forecasting Methods for Multivariate Time Series",
       authors: "Vezzoli, Farnè", source: "arXiv 2612.07826", url: "https://arxiv.org/abs/2612.07826",
