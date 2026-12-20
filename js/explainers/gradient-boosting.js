@@ -80,6 +80,7 @@ Lab.register({
             <li>Set the learning rate to 0.05: the curve builds slowly but ends up smoother.</li>
             <li>Compare depth 1 (stumps) with depth 3 at 10 trees.</li>
           </ol>
+          <p>Which library? <a href="#boosting-libraries">LightGBM vs CatBoost vs XGBoost</a> compares how each grows trees and handles categories and missing values.</p>
           <p>Related: <a href="#random-forest">decision trees and random forests</a>, <a href="#global-forecasting">global ML forecasting</a>, <a href="#shap">SHAP explanations</a>, <a href="#bias-variance">bias and variance</a>.</p>
         </section>`,
     });

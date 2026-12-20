@@ -212,7 +212,7 @@
     summary: "A three-part series that builds gradient boosting from scratch with small worked examples: each new tree fits what the previous trees got wrong. It covers squared-error and absolute-error versions and then shows why the method is really gradient descent on the predictions.",
     why: "Gradient-boosted trees (XGBoost, LightGBM) win most tabular and retail forecasting competitions. This is the clearest explanation of how they work.",
     read: "Worked numbers you can redo in a spreadsheet.",
-    related: ["gradient-boosting", "gradient-descent", "decision-tree"],
+    related: ["gradient-boosting", "gradient-descent", "decision-tree", "boosting-libraries"],
   });
   D({
     date: "2016", kind: "Tutorial", title: "Introduction to boosted trees",

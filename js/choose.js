@@ -135,6 +135,7 @@
             ["Accuracy, with curves and interactions", Q("How much tuning can you do?", [
               ["Little: want robust defaults", L("Random forest", "random-forest", "Many trees capture non-linear effects without hand-made features.")],
               ["Some: want the best accuracy", L("Gradient-boosted trees", "gradient-boosting", "Trees added one at a time to fix the errors so far; tune learning rate and tree count.")],
+              ["Many category columns (stores, products, suppliers)", L("CatBoost, or compare the boosting libraries", "boosting-libraries", "CatBoost encodes categories without leakage; LightGBM is faster on large numeric data.")],
             ])],
           ])],
           ["Yes, a category (yes/no, A/B/C)", Q("What matters more?", [
@@ -144,6 +145,7 @@
             ["Accuracy, with curves and interactions", Q("How much tuning can you do?", [
               ["Little: want robust defaults", L("Random forest", "random-forest", "Usually a strong choice for tabular data with almost no tuning.")],
               ["Some: want the best accuracy", L("Gradient-boosted trees", "gradient-boosting", "Often the most accurate for tabular data once tuned.")],
+              ["Many category columns (stores, products, suppliers)", L("CatBoost, or compare the boosting libraries", "boosting-libraries", "CatBoost encodes categories without leakage; LightGBM is faster on large numeric data.")],
             ])],
             ["Few columns, similar cases behave alike", L("k-nearest neighbours", "knn", "Vote among the most similar past cases; scale the columns first.")],
             ["A clean boundary, small or medium data", L("Support vector machine", "svm", "Widest-margin boundary; kernels bend it.")],
