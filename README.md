@@ -38,6 +38,8 @@ A **Concept map** page (`#map`) shows how the topics connect: a round web of 20 
 
 The home page also groups pages into **learning paths**: Start-to-finish case studies, Forecasting from zero, Inventory and supply chain, Supply chain money, Supply chain risk, Optimization and network design, Data quality, Data cleaning, Statistics for decisions, Machine learning foundations, More machine-learning models, and How LLMs work.
 
+The **[forecast explainer](tools/forecast-explainer/)** is a separate one-file tool: give it a CSV of your own model's forecasts and driver contributions, and it explains them offline.
+
 ## Run it locally
 
 Open `index.html` in a browser. Or serve the folder:
@@ -80,6 +82,7 @@ js/sarima.js            seasonal ARIMA by exact maximum likelihood (used by the 
 js/code-tabs.js         Lab.code.block: code snippets with Python / R / SQL / Excel tabs; the chosen language is remembered
 js/range-check.js       Lab.rangeCheck: flags planned drivers outside their past range, or categories never seen before
 js/explainers/*.js      one file per explainer
+tools/forecast-explainer/  standalone offline page that explains your own model's output CSV (see its README)
 ```
 
 ## Add an explainer
