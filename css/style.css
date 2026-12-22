@@ -486,25 +486,47 @@ footer .wrap { padding-block: 20px; }
 .cm-box:hover { background: color-mix(in srgb, var(--area) 22%, var(--surface)); }
 .cm-tag { position: relative; justify-self: center; background: var(--surface); padding: 0 6px; font: 600 .7rem/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: center; }
 
-.cm-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 14px; }
-.cm-theme { grid-column: var(--c); grid-row: var(--r); min-height: 66px; }
-.cm-theme b { font-weight: 600; }
-.cm-theme small { color: var(--muted); font-size: .76rem; font-weight: 400; margin-top: 3px; }
+.cm-frame.flush { padding: 0; overflow: hidden; }
+.flush .cm-cap { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--line); max-width: none; }
+.cm-round { height: clamp(420px, 76vh, 780px); overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cm-round:active { cursor: grabbing; }
+.cm-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.cm-stage svg { position: absolute; inset: 0; pointer-events: none; }
+.cm-stage path { fill: none; stroke-width: calc(var(--w, 1.5) * 1px / var(--z)); } /* same thickness on screen at any zoom */
+.cm-stage > a, .cm-stage > button, .cm-patch { position: absolute; transform: translate(-50%, -50%); }
+.cm-patch { border-radius: 60px; background: color-mix(in srgb, var(--area) 7%, transparent); }
+.cm-tie { stroke: var(--muted); opacity: .18; }
+.far .cm-tie { opacity: .5; }
+.cm-spoke { --w: 2; stroke: var(--area); opacity: .25; }
+.far .cm-spoke { opacity: .8; }
+.cm-link { stroke: var(--muted); opacity: .75; }
+.cm-link.vs { stroke-dasharray: 8 6; }
+.cm-link.out { opacity: 0; }
+.cm-stage .cm-tie.on, .cm-link.on { stroke: var(--accent); opacity: 1; }
+.cm-dot { display: none; fill: var(--area); opacity: .5; }
+.cm-stage .cm-box { width: 160px; min-height: 58px; font-size: 1.2rem; line-height: 1.12; padding: 6px; }
+.cm-stage .cm-box:focus-visible, .cm-theme:focus-visible, .cm-hub:focus-visible { outline-width: calc(3px / var(--z)); }
+.cm-theme { width: 176px; padding: 9px 10px; border-radius: 10px; background: var(--area); color: var(--surface); text-align: center; text-decoration: none; font: 700 1.2rem/1.12 var(--font-display); }
+.cm-hub { --s: clamp(64px, 9vw, 88px); width: calc(var(--s) / var(--z)); height: calc(var(--s) / var(--z)); padding: 0 calc(4px / var(--z)); text-wrap: balance; border: calc(2px / var(--z)) solid var(--surface); border-radius: 50%; background: var(--area); color: var(--surface); font: 700 calc(var(--s) * .146 / var(--z))/1.15 var(--font-display); cursor: pointer; }
+.cm-hub:hover, .cm-theme:hover { filter: brightness(1.12); }
+/* Zoomed out: topics become dots and names keep a readable size on screen */
+.far .cm-box, .far .cm-link { display: none; }
+.far .cm-dot { display: inline; }
+.far .cm-theme { width: max-content; max-width: calc(clamp(80px, 11vw, 132px) / var(--z)); padding: calc(5px / var(--z)) calc(6px / var(--z)); border-radius: calc(7px / var(--z)); font-size: calc(clamp(11px, 1.1vw, 14px) / var(--z)); }
+.cm-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.cm-zoom button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font: 600 1.15rem/1 var(--font-body); cursor: pointer; }
+.cm-zoom button:last-child { font-size: .84rem; }
 
-.cm-rows { display: grid; gap: 34px; }
-.cm-tier { display: grid; gap: 26px; }
-.cm-row { display: flex; justify-content: center; gap: 14px; }
-.cm-row .cm-box { flex: 0 1 200px; }
-
-.cm-focus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 34px 28px; align-items: center; }
+.cm-focus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px clamp(16px, 8vw, 110px); align-items: center; }
 .cm-zone { display: grid; gap: 10px; min-width: 0; }
 .cm-zone:empty { display: none; }
 .z-first, .z-next { grid-column: 1 / -1; }
-.z-first .cm-set, .z-next .cm-set { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 14px; }
-.z-first .cm-box, .z-next .cm-box { flex: 0 1 calc((100% - 28px) / 3); max-width: 200px; }
+.z-first, .z-next { --g: clamp(18px, 6vw, 80px); }
+.z-first .cm-set, .z-next .cm-set { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px var(--g); }
+.z-first .cm-box, .z-next .cm-box { flex: 0 1 calc((100% - 2 * var(--g)) / 3); max-width: 240px; }
 .z-vs { grid-column: 1; }
 .z-with { grid-column: 3; }
-.z-vs .cm-set, .z-with .cm-set { display: grid; gap: 10px; }
+.z-vs .cm-set, .z-with .cm-set { display: grid; gap: 22px; }
 .cm-centre { grid-column: 2; position: relative; display: grid; gap: 10px; justify-items: center; text-align: center; padding: 16px 10px; border: 2.5px solid var(--area); border-radius: 12px; background: color-mix(in srgb, var(--area) 16%, var(--surface)); }
 .cm-centre b { font: 700 1.12rem/1.2 var(--font-display); overflow-wrap: break-word; max-width: 100%; }
 .cm .btn.primary, .cm-hero { text-decoration: none; text-align: center; }
@@ -526,53 +548,25 @@ footer .wrap { padding-block: 20px; }
 .cm-rel { margin: 0 0 8px; font-size: .92rem; line-height: 1.6; }
 .cm-rel b { display: block; font-weight: 600; font-size: .84rem; color: var(--muted); }
 .cm-see { margin-left: 14px; text-transform: none; letter-spacing: 0; font: 500 .84rem/1 var(--font-body); }
-@media (min-width: 861px) {
-  .cm-cap { max-width: 70ch; }
-}
-@media (max-width: 560px) {
-  .cm-frame { padding: 14px 8px; }
-  .cm-box { font-size: .8rem; padding: 6px 5px; border-radius: 8px; }
-  .cm-themes { gap: 22px 9px; }
-  .cm-row, .z-first .cm-set, .z-next .cm-set { gap: 24px 9px; }
-  .z-first .cm-box, .z-next .cm-box { flex-basis: calc((100% - 18px) / 3); }
-  .cm-focus { gap: 30px 16px; }
-  .cm-tag { font-size: .64rem; padding: 0 3px; }
-  .cm-centre { padding: 12px 6px; }
-  .cm-centre b { font-size: 1rem; }
-  .cm-centre .btn { padding: 10px 10px; }
-}
-@media (max-width: 420px) {
-  .cm-focus { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 30px 10px; }
-  .cm-focus .cm-box { font-size: .74rem; padding: 6px 3px; }
-  .cm-centre { padding: 12px 3px; }
-  .cm-centre b { font-size: .86rem; }
-}
-/* Room to breathe: the map takes the full width, with its panel underneath */
+/* The map takes the full width, with its panel underneath */
 .cm .bench { grid-template-columns: minmax(0, 1fr); }
 .cm .panel { position: static; }
-.cm-themes { gap: 50px clamp(16px, 11vw, 150px); }
-.cm-rows { gap: 60px; }
-.cm-tier { gap: 48px; }
-.cm-row { gap: clamp(16px, 6vw, 80px); }
-.cm-focus { gap: 64px clamp(16px, 8vw, 110px); }
-.z-first .cm-set, .z-next .cm-set { gap: 48px clamp(16px, 6vw, 80px); }
-.z-vs .cm-set, .z-with .cm-set { gap: 22px; }
 @media (min-width: 861px) {
   .cm-frame { padding: 32px 36px 20px; }
-  .cm-row .cm-box, .z-first .cm-box, .z-next .cm-box { flex: 0 0 220px; max-width: none; }
   .cm-panel { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 36px; align-items: start; }
   .cm-open { display: none; }
 }
-@media (max-width: 860px) {
-  .z-first .cm-box, .z-next .cm-box { flex-basis: calc((100% - 2 * clamp(16px, 6vw, 80px)) / 3); }
-}
 @media (max-width: 560px) {
   .cm-frame { margin-inline: -16px; border-inline: 0; border-radius: 0; padding: 20px 12px 16px; }
-  .cm-themes { gap: 46px 18px; }
-  .cm-row, .z-first .cm-set, .z-next .cm-set { column-gap: 18px; }
-  .cm-row .cm-box, .z-first .cm-box, .z-next .cm-box { flex-basis: calc((100% - 36px) / 3); }
+  .cm-focus .cm-box { font-size: .8rem; padding: 6px 5px; border-radius: 8px; }
+  .cm-tag { font-size: .64rem; padding: 0 3px; }
+  .cm-centre { padding: 12px 6px; }
+  .cm-centre b { font-size: 1rem; }
+  .cm-centre .btn { padding: 10px; }
 }
 @media (max-width: 420px) {
-  .cm-box { font-size: .76rem; padding-inline: 3px; }
-  .cm-focus { gap: 58px 16px; }
+  .cm-focus { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 58px 16px; }
+  .cm-focus .cm-box { font-size: .74rem; padding: 6px 3px; }
+  .cm-centre { padding: 12px 3px; }
+  .cm-centre b { font-size: .86rem; }
 }
