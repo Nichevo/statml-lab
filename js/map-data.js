@@ -120,6 +120,7 @@ Lab.mapData = {
 
     "global-forecasting": ["mlforecast", "One model, many products", { first: ["gradient-boosting", "backtesting"] }],
     "rnn-lstm": ["mlforecast", "RNN and LSTM", { first: ["neural-net"], vs: ["deep-learning-forecasting"] }],
+    "explain-forecast": ["mlforecast", "Explain a forecast", { first: ["gradient-boosting", "shap", "global-forecasting"], with: ["promo-regression", "reconciliation", "sensitivity-analysis"] }],
     "deep-learning-forecasting": ["mlforecast", "Is deep learning needed?", { first: ["neural-net"], vs: ["global-forecasting"], with: ["backtesting"] }],
     "foundation-models": ["mlforecast", "Foundation models", { first: ["transformer", "backtesting"], vs: ["global-forecasting", "deep-learning-forecasting"], with: ["dynamic-regression"] }],
     "chronos-inside": ["mlforecast", "Inside Chronos", { first: ["foundation-models", "attention"], with: ["pinball-crps", "llm-sampling-rag"] }],

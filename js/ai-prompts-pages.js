@@ -931,6 +931,21 @@
       ],
       p: ["Reading SHAP as causal effects", "A background sample that doesn't represent the population"],
     },
+    "explain-forecast": {
+      k: "forecast",
+      thing: "forecast explanation",
+      t: "Build a gradient-boosted sales forecast (LightGBM) and an explanation that splits every forecast into parts (usual level, growth, season, promotions, cannibalisation, holidays, weather, recent sales) which add up exactly, for one item, a store, a product or the whole range.",
+      q: ["Who reads the explanation, and what do they decide with it?", "Which levels must it work at (item, store, product group, total), and how many items are there?", "Which drivers are known in advance for the forecast weeks (prices, promotions, holidays), and which are not (weather)?", "What should a forecast be compared with: a neutral week, the same month in past years, or the previous forecast?", "Do any stores or products follow their own promotion cycle?"],
+      m: [
+        "Fit and remove a trend per item first, because trees can't extrapolate, then train one model across all items on scaled sales.",
+        "Define a neutral week per item (no promotion or holiday, normal weather, averaged over the calendar year) and use it as the SHAP reference with interventional TreeSHAP, so an absent driver gets exactly 0.",
+        "Group features into plain-language parts, and test in code that usual level + parts = forecast for every item and week.",
+        "Roll up by summing the item parts, name the items behind each group's largest parts, and compare groups as a share of their usual level.",
+        "Show actual, forecast, parts and the unexplained miss together, with the range past forecasts landed in from a rolling-origin backtest.",
+        "Answer what-if questions by rerunning the model, including effects on other products, not by removing a part.",
+      ],
+      p: ["Using the average week as the reference, which makes weeks without a promotion show a negative promotion effect.", "Reading the parts as causal effects.", "Splitting season between calendar features and last year's sales without telling the reader.", "Using lag features that would not be known yet when the forecast is made."],
+    },
     "neural-net": {
       k: "ml",
       thing: "neural network",

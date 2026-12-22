@@ -86,7 +86,7 @@ Lab.register({
             <li>Set "display works better in hot weather" to 0 and look at the temperature dependence plot: the two bands of dots merge.</li>
             <li>Step through the drivers in the worked example and check the 8 weighted differences add up to the bar in the waterfall.</li>
           </ol>
-          <p>Related: <a href="#gradient-boosting">gradient-boosted trees</a>, <a href="#global-forecasting">global ML forecasting</a> (feature importance), <a href="#random-forest">random forests</a> and <a href="#promo-regression">regression with promotions</a>.</p>
+          <p>Related: <a href="#explain-forecast">a full forecast explained part by part</a>, <a href="#gradient-boosting">gradient-boosted trees</a>, <a href="#global-forecasting">global ML forecasting</a> (feature importance), <a href="#random-forest">random forests</a> and <a href="#promo-regression">regression with promotions</a>.</p>
         </section>`,
     });
 
