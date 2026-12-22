@@ -56,7 +56,8 @@
       const overlapY = Math.min(A.b, B.b) - Math.max(A.t, B.t) > 8;
       if (overlapY) { // side by side
         const right = B.x > A.x, x1 = right ? A.r : A.l, x2 = right ? B.l : B.r;
-        if (Math.abs(x2 - x1) > Math.min(A.r - A.l, B.r - B.l)) { // something sits between them: dip underneath
+        const mid = rows.some((w) => w.boxes.some((k) => k.x > Math.min(A.x, B.x) + 1 && k.x < Math.max(A.x, B.x) - 1 && Math.min(k.b, A.b, B.b) > Math.max(k.t, A.t, B.t)));
+        if (mid) { // something sits between them: dip underneath
           const y = Math.max(A.b, B.b), dip = 18;
           d = `M${f(A.x)} ${f(A.b)}C${f(A.x)} ${f(y + dip)} ${f(B.x)} ${f(y + dip)} ${f(B.x)} ${f(B.b)}`;
         } else {
