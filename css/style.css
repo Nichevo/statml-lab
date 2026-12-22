@@ -548,6 +548,27 @@ footer .wrap { padding-block: 20px; }
 .cm-rel { margin: 0 0 8px; font-size: .92rem; line-height: 1.6; }
 .cm-rel b { display: block; font-weight: 600; font-size: .84rem; color: var(--muted); }
 .cm-see { margin-left: 14px; text-transform: none; letter-spacing: 0; font: 500 .84rem/1 var(--font-body); }
+/* Research papers: always in the page, shown only when the switch is on */
+.cm:not(.papers) .cm-on, .cm:not(.papers) .cm-count { display: none; }
+.cm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.cm-switch { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 .92rem/1 var(--font-body); cursor: pointer; }
+.cm-switch i { position: relative; width: 40px; height: 24px; border-radius: 999px; background: var(--muted); transition: background .15s; }
+.cm-switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: transform .15s; }
+.cm-switch[aria-checked="true"] i { background: var(--accent); }
+.cm-switch[aria-checked="true"] i::after { transform: translateX(16px); }
+.cm-count { position: absolute; right: -8px; top: -11px; min-width: 22px; padding: 3px 5px; border-radius: 999px; background: var(--ink); color: var(--surface); font: 600 12px/1.2 var(--font-mono); text-align: center; }
+.cm-stage .cm-count { font-size: 15px; }
+.far .cm-count { right: calc(-7px / var(--z)); top: calc(-8px / var(--z)); min-width: calc(17px / var(--z)); padding: calc(2px / var(--z)) calc(4px / var(--z)); font-size: calc(10px / var(--z)); }
+.cm-line.paper { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2; }
+.cm-papers { grid-column: 1 / -1; position: relative; display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.cm-papers h3 { margin: 0; font: 700 1.05rem/1.2 var(--font-display); }
+.cm-papers h3 span { color: var(--muted); font: 500 .84rem/1 var(--font-mono); }
+.cm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px 28px; }
+.cm-cards h4 { margin: 0 0 3px; font: 600 .96rem/1.3 var(--font-body); }
+.cm-cards p { margin: 0; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cm-cards .cm-by { margin-bottom: 4px; color: var(--muted); font-size: .82rem; }
+.cm-papers.all .cm-extra { display: block; }
+
 /* The map takes the full width, with its panel underneath */
 .cm .bench { grid-template-columns: minmax(0, 1fr); }
 .cm .panel { position: static; }
