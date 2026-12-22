@@ -1,5 +1,25 @@
 // "Show the maths" panels for the forecasting pages. TeX between \( \) or \[ \], rendered by MathJax on first open.
 Object.assign(Lab.maths, {
+  "explain-forecast": String.raw`
+<h3>The forecast</h3>
+<p>For item i in week t, with \(s_i\) its average weekly sales, a straight trend \(a_i + b_i t\) fitted first and \(g\) the LightGBM model (a sum of trees) trained on what is left:</p>
+\[ \hat y_{it} = s_i\,\big[\,a_i + b_i t + g(\mathbf x_{it})\,\big]. \]
+<h3>Usual level and growth</h3>
+<p>Let \(\mathbf z_i(w)\) be the neutral week for item i in calendar week w: no offers, no holiday, normal temperature, ordinary recent sales. With \(\bar t\) the middle of the history shown,</p>
+\[ \text{level}_i = s_i\Big[a_i + b_i\bar t + \frac{1}{52}\sum_{w=1}^{52} g(\mathbf z_i(w))\Big], \qquad \text{growth}_{it} = s_i\,b_i\,(t - \bar t). \]
+<h3>The other parts</h3>
+<p>Take the value of a set S of features as the model's average prediction when those features have this week's values and the rest are neutral, \(v(S) = \frac{1}{52}\sum_w g(\mathbf x_S, \mathbf z_{\bar S}(w))\). Each feature gets its Shapley value</p>
+\[ \phi_j = \sum_{S \subseteq N\setminus\{j\}}\frac{|S|!\,(n - |S| - 1)!}{n!}\Big[v(S\cup\{j\}) - v(S)\Big], \]
+<p>and a part P (such as promotions, made of discount and display) is \(\text{part}_{itP} = s_i\sum_{j\in P}\phi_j\). A feature already at its neutral value never changes \(v\), so it gets exactly 0.</p>
+<h3>Why it adds up</h3>
+<p>Shapley values satisfy \(\sum_j \phi_j = v(N) - v(\varnothing)\). The \(v(\varnothing)\) term is inside the usual level and \(v(N) = g(\mathbf x_{it})\), so everything cancels:</p>
+\[ \text{level}_i + \text{growth}_{it} + \sum_P \text{part}_{itP} = \hat y_{it}, \qquad \sum_{i\in G}\hat y_{it} = \sum_{i\in G}\text{level}_i + \sum_{i\in G}\text{growth}_{it} + \sum_P\sum_{i\in G}\text{part}_{itP}. \]
+<p>The second line is why any group G can be explained by adding up its items. The page stores whole units for each item, and the season part takes the rounding (a few units per item at most).</p>
+<h3>Computing it for trees</h3>
+<p>A tree is a sum over its leaves of value × indicator, and Shapley values add across sums, so each leaf can be handled alone. If reaching a leaf needs \(p\) features at this week's value and \(q\) at neutral, each of the \(p\) gets \(+\frac{(p-1)!\,q!}{(p+q)!}\) of the leaf's value and each of the \(q\) gets \(-\frac{p!\,(q-1)!}{(p+q)!}\).</p>
+<h3>Assumptions</h3>
+<p>Setting features to neutral one at a time can create weeks that never happen, such as a heatwave with winter sales lags. The parts then rely on what the trees do outside the data. They describe the model, not cause and effect.</p>`,
+
   "exponential-smoothing": String.raw`
 <h3>Moving average</h3>
 <p>The k-period moving average forecast is the plain mean of the last k values:</p>

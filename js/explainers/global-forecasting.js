@@ -114,7 +114,7 @@ Lab.register({
             <li>Cut the pool to 5 SKUs. The global model gets worse, especially on short-history SKUs. Then press "Run the experiment".</li>
             <li>Set promo uplift to 0 and watch "promo that week" drop down the importance list.</li>
           </ol>
-          <p>Related: <a href="#random-forest">tree models</a>, <a href="#new-product">new-product forecasting</a>, <a href="#exponential-smoothing">exponential smoothing</a>, <a href="#forecast-accuracy">WAPE</a> and <a href="#bias-variance">bias and variance</a>.</p>
+          <p>Related: <a href="#explain-forecast">explaining a forecast like this one</a>, <a href="#random-forest">tree models</a>, <a href="#new-product">new-product forecasting</a>, <a href="#exponential-smoothing">exponential smoothing</a>, <a href="#forecast-accuracy">WAPE</a> and <a href="#bias-variance">bias and variance</a>.</p>
         </section>`,
     });
 
