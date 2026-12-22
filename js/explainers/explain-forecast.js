@@ -1574,6 +1574,10 @@
         <p>The second model has 27 features instead of 10, including last year's sales, rolling averages, momentum and volatility. On this data it is no more accurate: in 13 earlier test runs a single item missed by 6.6% on average, against 6.5% for the simple model and 13.2% for repeating last year. Its explanation is also harder to read, because last year's sales and the calendar both carry the season. Extra features should earn their place in a <a href="#backtesting">backtest</a>.</p>
         </section>
         <section>
+        <h2>Use it on your own model</h2>
+        <p>The <a href="tools/forecast-explainer/model-explainer.html" target="_blank" rel="noopener">forecast explainer</a> does this for a model you already have. Give it a CSV with your forecasts and how much each driver added, such as SHAP values. It explains them without training or running a model, and your file stays on your device. To use it offline, <a href="tools/forecast-explainer/model-explainer.html" download>download the page</a> and open it in your browser. There is a <a href="tools/forecast-explainer/sample-model-output.csv" download>sample file</a> too.</p>
+        </section>
+        <section>
         <h2>Traps</h2>
         <ul>
           <li><b>The parts explain the model, not the world.</b> If the model learned something wrong, the parts will explain the wrong thing neatly. Check them against a test such as <a href="#diff-in-diff">difference-in-differences</a> before you spend money on them.</li>

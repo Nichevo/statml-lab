@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Forecast explainer</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<section id="setup" hidden>
+  <h1>Forecast explainer</h1>
+  <p>Load the output of your own forecasting model and see why each forecast is what it is, for one item or the whole range. This page only explains. It doesn't train or run a model.</p>
+  <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><b>Choose your model's output file (CSV)</b><br><span class="m">or drop it here</span></label>
+  <p class="s m">Your file stays on this device. This page works with no internet connection and is blocked from sending anything.</p>
+  <div class="bar-top"><button class="btn" type="button" id="demo">Try it with a sample file</button></div>
+  <details id="help"><summary>What does the file need?</summary>
+    <p>One row per item and date, with a header row.</p>
+    <div class="scroll"><table><tr><th>date</th><th>product</th><th>store</th><th>actual</th><th>forecast</th><th>shap_base</th><th>discount_pct</th><th>shap_discount_pct</th></tr><tr><td>2026-06-08</td><td>Vanilla tub</td><td>City</td><td>464</td><td>471.2</td><td>314.1</td><td>0</td><td>-10.3</td></tr><tr><td>2026-06-15</td><td>Vanilla tub</td><td>City</td><td></td><td>604.8</td><td>314.1</td><td>20</td><td>118.6</td></tr></table></div>
+    <ul><li><b>Needed:</b> a date, the forecast, and one breakdown column per driver saying how much it added or took off. SHAP values, <i>pred_contrib</i> output or named components such as trend and holidays all work.</li><li><b>Better with:</b> the model's starting point (base or expected value), so the tool can check that everything adds up.</li><li><b>Optional:</b> product, store or other groups, actual sales, and the value of each driver under the same name without the <i>shap_</i> in front.</li><li>Include a year or more of past rows if you can. Parts are then measured from each item's usual level, which is much easier to read.</li><li><b>Past sales:</b> rows can have actual sales with the forecast left blank, or you can add a separate file of past sales. They are used for the season and for comparing with earlier years.</li></ul></details>
+  <details id="how"><summary>How do I export this from my model?</summary>
+    <p>For LightGBM in Python, where <i>model</i> is your fitted model, <i>X</i> its input table and <i>df</i> the matching rows with dates and names:</p>
+    <pre>contrib = model.predict(X, pred_contrib=True)
+out = df[["date", "product", "store", "actual"]].copy()
+out["forecast"] = model.predict(X)
+out["shap_base"] = contrib[:, -1]
+for j, c in enumerate(X.columns):
+    if c not in out: out[c] = X[c].values
+    out["shap_" + c] = contrib[:, j]
+out.to_csv("model_output.csv", index=False)</pre>
+    <ul><li><b>XGBoost:</b> <i>contrib = model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True)</i>, then the same lines.</li><li><b>CatBoost:</b> <i>contrib = model.get_feature_importance(Pool(X, cat_features=...), type="ShapValues")</i>, then the same lines.</li><li><b>Other models:</b> the <i>shap</i> package gives <i>values</i> and <i>base_values</i>. Prophet and regression models already give components that add up.</li><li>If you scale or log the target first, export the forecast in real units. A fixed multiple per item or a log scale is spotted and converted.</li></ul></details>
+  <div id="map" hidden></div>
+  <div id="work" hidden class="box" role="status"><p id="workT"></p><progress id="workP" max="1" value="0"></progress></div>
+  <p id="err" class="bad" role="alert"></p>
+</section>
+<section id="report" hidden></section>
+</main>
+<script id="saved" type="application/json"></script>
+<script id="sample" type="text/plain">/*SAMPLE*/</script>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
