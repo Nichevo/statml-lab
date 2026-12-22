@@ -10,7 +10,7 @@
   Lab.page = (ex, { figure, panel, notes }) => `
     <div class="wrap">
       <header class="ex-head">
-        <div class="eyebrow">${ex.group}</div>
+        <div class="eyebrow">${ex.group}<a class="cm-see" href="#map/${ex.id}">See it on the map</a></div>
         <h1>${ex.title}</h1>
         <p>${ex.lede}</p>
       </header>
@@ -96,6 +96,7 @@
         <header class="home-hero">
           <h1>Statistics and machine learning you can <em>poke at</em></h1>
           <p>Each page is one idea with a live picture. Drag the points, move the sliders, and watch the numbers respond. Then read the short notes underneath for the math that explains what you just saw.</p>
+          <a class="btn primary cm-hero" href="#map">Find a topic on the map</a>
         </header>
         ${paths()}
         <div class="shelf">${shelves}
@@ -115,6 +116,12 @@
     const id = location.hash.replace(/^#/, "");
     if (id === "glossary") { Lab.glossaryPage(main()); window.scrollTo(0, 0); return; }
     if (id === "which-method") { Lab.choosePage(main()); window.scrollTo(0, 0); return; }
+    if (id === "map" || id.startsWith("map/")) {
+      const moving = !!main().querySelector(".cm"); // already on the map: keep the reader's place
+      cleanup = Lab.mapPage(main(), id.slice(4)) || null;
+      if (!moving) window.scrollTo(0, 0);
+      return;
+    }
     if (id === "research") { Lab.researchPage(main()); window.scrollTo(0, 0); return; }
     const ex = explainers.find((e) => e.id === id);
     if (!ex) { home(); window.scrollTo(0, 0); return; }
