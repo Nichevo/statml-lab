@@ -3,7 +3,38 @@
 // Themes, names and links live in js/map-data.js. Boxes are ordinary links; the lines are drawn behind them.
 (function () {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const SHOW = 6; // papers shown under a topic before "more"
   const MAX = 6; // boxes shown on one side of a topic before "more"
+
+  // Research papers for each topic: the ones its page cites under "Go deeper" (those with a summary in papers.js),
+  // plus the papers in the Research tab that name the page in `related`. Posts and discussions are left out.
+  function addPapers(nodes, themes) {
+    const urlKey = (u) => u.toLowerCase().replace(/^https?:\/\/(www\.|dx\.)?/, "").replace(/^(arxiv\.org\/)pdf\//, "$1abs/").replace(/(arxiv\.org\/abs\/[\d.]+)v\d+$/, "$1").replace(/(\.pdf)?[/#]*$/, "");
+    const nameKey = (t) => t.toLowerCase().replace(/<[^>]*>|&\w+;/g, "").replace(/[^a-z0-9]/g, "");
+    const byUrl = new Map(), byName = new Map();
+    const same = (url, title) => byUrl.get(urlKey(url)) || byName.get(nameKey(title));
+    const keep = (p, title) => { byUrl.set(urlKey(p.url), p); byName.set(nameKey(title), p); return p; };
+    const lists = new Map([...nodes.keys()].map((id) => [id, new Map()])); // topic -> paper -> how well it fits
+    const put = (id, p, fit) => { const l = lists.get(id); if (l) l.set(p, (l.get(p) || 0) + fit); };
+    ((Lab.research && Lab.research.items) || []).filter((x) => x.type === "paper" && !x.discussion).forEach((x) => {
+      const worth = x.score ? x.score.reduce((a, b) => a + b, 0) / x.score.length : 3;
+      const p = same(x.url, x.title) || keep({ url: x.url, title: esc(x.title), by: esc(`${x.authors}, ${x.date.slice(0, 4)}`), text: esc(x.summary), landmark: !!x.landmark, worth }, x.title);
+      (x.related || []).forEach((id, i) => put(id, p, worth + (i ? 0 : 1.5)));
+    });
+    nodes.forEach((n) => (n.ex.deeper || []).forEach(([title, url, note]) => {
+      const text = Lab.paperSummaries && Lab.paperSummaries[url];
+      if (!text) return;
+      put(n.id, same(url, title) || keep({ url, title, by: note || "", text, landmark: false, worth: 3.5 }, title), 5);
+    }));
+    const best = (l) => [...l].sort((a, b) => b[1] - a[1]).map(([p]) => p);
+    nodes.forEach((n) => { n.papers = best(lists.get(n.id)); });
+    themes.forEach((t) => {
+      const all = new Map(); t.topics.forEach((n) => n.papers.forEach((p) => all.set(p, Math.max(all.get(p) || 0, p.worth + (p.landmark ? 0.5 : 0)))));
+      t.papers = best(all);
+    });
+  }
+  const badge = (l) => (l.length ? `<span class="cm-count" aria-label="${l.length} research ${l.length === 1 ? "paper" : "papers"}">${l.length}</span>` : "");
+  const paperLink = (p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${p.title}</a>`;
 
   let model = null;
   function build() {
@@ -28,6 +59,7 @@
       links.push({ a, b, kind });
       if (a.theme !== b.theme) [[a, b], [b, a]].forEach(([x, y]) => { const m = themes.get(x.theme).near; m.set(y.theme, (m.get(y.theme) || 0) + 1); });
     })));
+    addPapers(nodes, themes);
     return (model = { nodes, themes, links, areas: D.areas });
   }
 
@@ -42,20 +74,19 @@
     // Rows of boxes, top to bottom. A line that has to get past a row goes through a gap in it, never behind a box,
     // so it can't be mistaken for a link to the box in between.
     const rows = [];
-    [...web.querySelectorAll(".cm-box, .cm-centre")].filter((el) => el.offsetParent).map(box).sort((p, q) => p.y - q.y).forEach((k) => {
-      const last = rows[rows.length - 1];
-      if (last && k.t < last.b - 4) { last.boxes.push(k); last.t = Math.min(last.t, k.t); last.b = Math.max(last.b, k.b); } else rows.push({ t: k.t, b: k.b, boxes: [k] });
+    [...web.querySelectorAll(".cm-box, .cm-centre")].filter((el) => el.offsetParent).map((el) => ({ ...box(el), mid: !!el.closest(".z-vs, .z-with, .cm-centre") })).sort((p, q) => p.y - q.y).forEach((k) => {
+      const last = rows[rows.length - 1]; // the topic and everything beside it count as one row, however tall the sides are
+      if (last && (k.t < last.b - 4 || (k.mid && last.boxes[0].mid))) { last.boxes.push(k); last.t = Math.min(last.t, k.t); last.b = Math.max(last.b, k.b); } else rows.push({ t: k.t, b: k.b, boxes: [k] });
     });
     const gapIn = (row, x) => {
       const bs = row.boxes.slice().sort((p, q) => p.l - q.l);
       const gaps = [bs[0].l - 5, ...bs.slice(1).map((k, i) => (bs[i].r + k.l) / 2), bs[bs.length - 1].r + 5];
       return gaps.reduce((p, q) => (Math.abs(q - x) < Math.abs(p - x) ? q : p));
     };
-    svg.innerHTML = specs.map(({ a, b, cls = "", arrow, width }) => {
+    svg.innerHTML = specs.map(({ a, b, cls = "", arrow, side }) => {
       const A = box(a), B = box(b);
       let d, tip = "";
-      const overlapY = Math.min(A.b, B.b) - Math.max(A.t, B.t) > 8;
-      if (overlapY) { // side by side
+      if (side || Math.min(A.b, B.b) - Math.max(A.t, B.t) > 8) { // side by side
         const right = B.x > A.x, x1 = right ? A.r : A.l, x2 = right ? B.l : B.r;
         const mid = rows.some((w) => w.boxes.some((k) => k.x > Math.min(A.x, B.x) + 1 && k.x < Math.max(A.x, B.x) - 1 && Math.min(k.b, A.b, B.b) > Math.max(k.t, A.t, B.t)));
         if (mid) { // something sits between them: dip underneath
@@ -80,7 +111,7 @@
         d += bend(x, y, B.x, y2);
         if (arrow) tip = `<path class="cm-tip" d="M${f(B.x - 4.5)} ${f(y2 + 7 * s)}L${f(B.x)} ${f(y2)}L${f(B.x + 4.5)} ${f(y2 + 7 * s)}"/>`;
       }
-      return `<path class="cm-line ${cls}" d="${d}"${width ? ` style="stroke-width:${width}"` : ""}/>${tip}`;
+      return `<path class="cm-line ${cls}" d="${d}"/>${tip}`;
     }).join("");
   }
   function keepDrawn(web, getSpecs) {
@@ -90,16 +121,24 @@
     return { redraw: go, stop: () => ro.disconnect() };
   }
 
-  const topicBox = (n, cls = "") => `<a class="cm-box a-${n.area} ${cls}" data-id="${n.id}" href="#map/${n.id}" title="${esc(n.ex.title)}">${esc(n.short)}</a>`;
+  const topicBox = (n, cls = "") => `<a class="cm-box a-${n.area} ${cls}" data-id="${n.id}" href="#map/${n.id}" title="${esc(n.ex.title)}">${esc(n.short)}${badge(n.papers)}</a>`;
   const legend = (areas) => `<div class="cm-legend">${Object.entries(areas).map(([k, l]) => `<span class="a-${k}"><i></i>${l}</span>`).join("")}</div>`;
 
   // ---------- the web: hubs in the middle, themes around them, topics around each theme
   const BOX = [620, 350], RING = [225, 125], FAR = 0.42; // room for one theme; its ring of topics; below this zoom only theme names show
+  // Where a theme's topics sit around its name: a ring for up to eight, a taller rounded box for more.
+  function seats(n) {
+    if (n <= 8) return Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + ((i + (n % 2 ? 0 : 0.5)) / n) * 2 * Math.PI; return [Math.cos(a) * RING[0], Math.sin(a) * RING[1]]; });
+    const deep = sideRows(n), right = Math.min(deep, Math.ceil((n - 6) / 2)), left = n - 6 - right, half = ((deep + 1) / 2) * STEP;
+    const down = (k, x) => Array.from({ length: k }, (_, i) => [x, (i + 1) * STEP - half]);
+    return [[-190, -half], [0, -half], [190, -half], ...down(right, 205), [190, half], [0, half], [-190, half], ...down(left, -205).reverse()];
+  }
+  const STEP = 83, sideRows = (n) => Math.ceil((n - 6) / 2), tallness = (n) => BOX[1] + (n > 8 ? Math.max(0, sideRows(n) - 2) * STEP : 0);
   function place(M, tall) {
     const W = tall ? 2900 : 4300, H = tall ? 4500 : 2900, cx = W / 2, cy = H / 2, themes = [...M.themes.values()];
     const items = themes.map((t, i) => {
       const a = -Math.PI / 2 - 0.95 + (i / themes.length) * 2 * Math.PI, k = i % 2 ? 1 : 0.66;
-      return { t, x: cx + Math.cos(a) * (cx - BOX[0] / 2) * k, y: cy + Math.sin(a) * (cy - BOX[1] / 2) * k, w: BOX[0], h: BOX[1] };
+      return { t, x: cx + Math.cos(a) * (cx - BOX[0] / 2) * k, y: cy + Math.sin(a) * (cy - BOX[1] / 2) * k, w: BOX[0], h: tallness(t.topics.length) };
     });
     const hubs = Object.keys(M.areas).map((area) => {
       const mine = items.filter((p) => p.t && p.t.area === area), mx = mine.reduce((s, p) => s + p.x - cx, 0), my = mine.reduce((s, p) => s + p.y - cy, 0), d = Math.hypot(mx, my) || 1;
@@ -119,10 +158,7 @@
       if (!moved) break;
     }
     const topics = new Map(), spots = new Map(items.map((p) => [p.t.id, p]));
-    items.forEach((p) => p.t.topics.forEach((n, i, l) => {
-      const a = -Math.PI / 2 + ((i + (l.length % 2 ? 0 : 0.5)) / l.length) * 2 * Math.PI;
-      topics.set(n.id, { x: p.x + Math.cos(a) * RING[0], y: p.y + Math.sin(a) * RING[1] });
-    }));
+    items.forEach((p) => { const at = seats(p.t.topics.length); p.t.topics.forEach((n, i) => topics.set(n.id, { x: p.x + at[i][0], y: p.y + at[i][1] })); });
     return { W, H, cx, cy, spots, hubs, topics };
   }
 
@@ -141,7 +177,7 @@
     };
     const themes = [...M.themes.values()];
     web.innerHTML = `<div class="cm-stage" style="width:${W}px;height:${H}px">
-        ${themes.map((t) => `<div class="cm-patch a-${t.area}" style="${at(P.spots.get(t.id))};width:${BOX[0] - 24}px;height:${BOX[1] - 24}px"></div>`).join("")}
+        ${themes.map((t) => `<div class="cm-patch a-${t.area}" style="${at(P.spots.get(t.id))};width:${BOX[0] - 24}px;height:${P.spots.get(t.id).h - 24}px"></div>`).join("")}
         <svg width="${W}" height="${H}" aria-hidden="true">
           ${ties.map(([a, b, n]) => `<path class="cm-tie" data-a="${a}" data-b="${b}" style="--w:${(0.6 + n * 0.35).toFixed(2)}" d="${curve(P.spots.get(a), P.spots.get(b), 0.3)}"/>`).join("")}
           ${P.hubs.map((h) => `<path class="cm-spoke a-${h.area}" d="M${P.cx} ${P.cy}L${pt(h)}${themes.filter((t) => t.area === h.area).map((t) => `M${pt(h)}L${pt(P.spots.get(t.id))}`).join("")}"/>`).join("")}
@@ -149,7 +185,7 @@
           ${themes.map((t) => t.topics.map((n) => `<circle class="cm-dot a-${t.area}" r="13" cx="${P.topics.get(n.id).x.toFixed(0)}" cy="${P.topics.get(n.id).y.toFixed(0)}"/>`).join("")).join("")}
         </svg>
         ${P.hubs.map((h) => `<button type="button" class="cm-hub a-${h.area}" data-area="${h.area}" style="${at(h)}">${esc(M.areas[h.area])}</button>`).join("")}
-        ${themes.map((t) => `<a class="cm-theme a-${t.area}" data-theme-id="${t.id}" href="#map/${t.id}" style="${at(P.spots.get(t.id))}">${esc(t.name)}</a>${t.topics.map((n) => topicBox(n).replace("<a ", `<a style="${at(P.topics.get(n.id))}" `)).join("")}`).join("")}
+        ${themes.map((t) => `<a class="cm-theme a-${t.area}" data-theme-id="${t.id}" href="#map/${t.id}" style="${at(P.spots.get(t.id))}">${esc(t.name)}${badge(t.papers)}</a>${t.topics.map((n) => topicBox(n).replace("<a ", `<a style="${at(P.topics.get(n.id))}" `)).join("")}`).join("")}
       </div>
       <div class="cm-zoom"><button type="button" data-zoom="1.4" aria-label="Zoom in">+</button><button type="button" data-zoom="0.71" aria-label="Zoom out">−</button><button type="button" data-zoom="all" aria-label="Show the whole web">All</button></div>`;
     const stage = web.querySelector(".cm-stage"), MAXZ = 1.6;
@@ -182,7 +218,7 @@
     const go = (to, jump) => { // to: a theme id, or "" for the whole web
       where = to;
       const p = P.spots.get(to), move = jump ? centre : glide;
-      if (p) move(p.x, p.y, Math.max(FAR + 0.05, Math.min(1.1, vw() / (BOX[0] + 10), vh() / BOX[1]))); else move(W / 2, H / 2, 0);
+      if (p) move(p.x, p.y, Math.max(FAR + 0.05, Math.min(1.1, vw() / (BOX[0] + 10), vh() / p.h))); else move(W / 2, H / 2, 0);
     };
 
     // drag, pinch and wheel
@@ -251,6 +287,7 @@
       caption: "Tap a topic to see all its links. Arrows run from what to learn first to what builds on it; dashed lines join alternatives.",
       panel: `<div><h2 class="cm-name">${esc(t.name)}</h2><p class="cm-blurb">${esc(t.blurb)}</p></div>
         <div><h4>Open a page</h4><ul class="cm-list">${t.topics.map((n) => `<li><a href="#${n.id}">${esc(n.ex.title)}</a></li>`).join("")}</ul></div>
+        ${t.papers.length ? `<div class="cm-on"><h4>Papers to start with</h4><ul class="cm-list">${t.papers.slice(0, 5).map((p) => `<li>${paperLink(p)} <span>${p.by}</span></li>`).join("")}</ul></div>` : ""}
         ${near.length ? `<div><h4>Connected themes</h4><div class="cm-chips">${near.map(([id]) => { const x = M.themes.get(id); return `<a class="cm-chip a-${x.area}" href="#map/${id}"><i></i>${esc(x.name)}</a>`; }).join("")}</div></div>` : ""}`,
     };
   }
@@ -274,7 +311,10 @@
         ${zone("vs", "Alternatives")}
         <div class="cm-centre a-${n.area}"><b>${esc(n.short)}</b><a class="btn primary" href="#${n.id}">Open page</a></div>
         ${zone("with", "Works with")}
-        ${zone("next", "Where it leads")}`,
+        ${zone("next", "Where it leads")}
+        <section class="cm-papers cm-on"><h3>Research papers${n.papers.length ? ` <span>${n.papers.length}</span>` : ""}</h3>
+          ${n.papers.length ? `<div class="cm-cards">${n.papers.map((p, i) => `<article class="${i >= SHOW ? "cm-extra" : ""}"><h4>${paperLink(p)}</h4><p class="cm-by">${p.by}${p.landmark ? ` <span class="pill rs-lm">Landmark</span>` : ""}</p><p>${p.text}</p></article>`).join("")}</div>${n.papers.length > SHOW ? `<button type="button" class="cm-more" data-more="papers">Show ${n.papers.length - SHOW} more</button>` : ""}` : `<p class="hint">None collected for this topic yet.</p>`}
+        </section>`,
       caption: "Tap any box to move there and see its own links.",
       panel: `<div><h2 class="cm-name">${esc(n.ex.title)}</h2><p class="cm-blurb">${esc(n.ex.blurb)}</p></div>
         <a class="btn primary cm-open" href="#${n.id}">Open this page</a>
@@ -285,9 +325,11 @@
           const key = z.className.match(/z-(\w+)/)[1];
           z.querySelectorAll(".cm-box").forEach((b) => {
             if (!b.offsetParent) return;
-            out.push(key === "first" ? { a: b, b: c, arrow: true } : { a: c, b, cls: key, arrow: key === "next" });
+            out.push(key === "first" ? { a: b, b: c, arrow: true } : { a: c, b, cls: key, arrow: key === "next", side: key !== "next" });
           });
         });
+        const papers = web.querySelector(".cm-papers");
+        if (papers.offsetParent) out.push({ a: c, b: papers, cls: "paper" });
         return out;
       },
     };
@@ -327,7 +369,8 @@
           <header class="ex-head"><div class="eyebrow">Reference</div><h1>Concept map</h1>
             <p>How the ${M.nodes.size} topics on this site connect. Zoom in to a theme, follow the lines, or search for a word.</p></header>
           <div class="cm-find"><input type="search" id="cmQ" autocomplete="off" placeholder="Find a topic or term, e.g. MAPE" aria-label="Find a topic or term"><div class="cm-hits" id="cmHits" hidden></div></div>
-          <nav class="cm-crumbs" aria-label="Where you are on the map"></nav>
+          <div class="cm-bar"><nav class="cm-crumbs" aria-label="Where you are on the map"></nav>
+            <button type="button" class="cm-switch" role="switch" aria-checked="false"><i aria-hidden="true"></i>Research papers</button></div>
           <div class="bench"><div class="figure"><div class="cm-frame"><div class="cm-web"></div><p class="hint cm-cap"></p></div></div>
             <aside class="panel cm-panel" aria-label="About this part of the map" aria-live="polite"></aside></div>
         </div>`;
@@ -337,6 +380,10 @@
         box.hidden = !q.value.trim();
         box.innerHTML = hits.length ? hits.map(({ n, why }) => `<a class="a-${n.area}" href="#map/${n.id}"><i></i><span><b>${esc(n.short)}</b><small>${why ? `covers “${esc(why)}”` : esc(M.themes.get(n.theme).name)}</small></span></a>`).join("") : `<p class="hint">Nothing matches. Try a shorter word, or the <a href="#glossary">glossary</a>.</p>`;
       };
+      const sw = main.querySelector(".cm-switch");
+      const papers = (on) => { sw.setAttribute("aria-checked", String(on)); main.querySelector(".cm").classList.toggle("papers", on); };
+      try { papers(localStorage.getItem("cm-papers") === "on"); } catch (e) { /* storage unavailable: starts off */ }
+      sw.addEventListener("click", () => { const on = sw.getAttribute("aria-checked") !== "true"; papers(on); try { localStorage.setItem("cm-papers", on ? "on" : "off"); } catch (e) { /* storage unavailable */ } });
       const clear = () => { q.value = ""; box.hidden = true; };
       q.addEventListener("input", show);
       q.addEventListener("keydown", (e) => {
@@ -351,7 +398,7 @@
     document.title = `${node ? `${node.short} · ` : theme ? `${theme.name} · ` : ""}Concept map · StatML Lab`;
     $("#cmQ").value = ""; $("#cmHits").hidden = true;
     $(".cm-crumbs").innerHTML = V.crumbs.map(([l, h]) => (h ? `<a href="#${h}">${esc(l)}</a>` : `<span aria-current="page">${esc(l)}</span>`)).join('<i aria-hidden="true">›</i>');
-    $(".cm-cap").textContent = V.caption;
+    $(".cm-cap").innerHTML = `${V.caption}${node ? "" : `<span class="cm-on"> Numbers show how many research papers are linked; tap through to a topic to read them.</span>`}`;
     $(".cm-panel").innerHTML = V.panel;
     const old = $(".cm-web");
     let stop;
