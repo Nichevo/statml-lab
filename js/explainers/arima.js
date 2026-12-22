@@ -106,6 +106,10 @@ Lab.register({
           <p>where y′ is the series after differencing d times.</p>
         </section>
         <section>
+          <h2>If your data has a season</h2>
+          <p>This page's models only look back a period or two, so they can't see that every December is busy. For monthly, quarterly or daily data with a repeating pattern, use <a href="#sarima">SARIMA</a>, which adds a second set of the same three pieces one season apart.</p>
+        </section>
+        <section>
           <h2>Reading the ACF and PACF</h2>
           <ul>
             <li><b>ACF</b>: correlation of the series with itself k steps back. <b>PACF</b>: the same, after removing what the in-between lags already explain.</li>

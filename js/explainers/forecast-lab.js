@@ -41,6 +41,7 @@ Lab.register({
       { id: "hw", name: "Holt-Winters", col: "--accent", dash: null },
       { id: "reg", name: "Regression: trend + months", col: "--good", dash: [8, 3] },
       { id: "arima", name: "ARIMA(2,1,0)", col: "--bad", dash: [3, 2] },
+      { id: "sarima", name: "SARIMA(0,1,1)(0,1,1)", col: "#7a9a1f", dash: [12, 3] },
       { id: "croston", name: "Croston", col: "--warm", dash: [8, 2] },
       { id: "gbm", name: "ML: boosted trees", col: "#8a5a2b", dash: [4, 2] },
       { id: "nn", name: "ML: neural network", col: "#3b7dd8", dash: [10, 2, 2, 2] },
@@ -56,7 +57,8 @@ Lab.register({
       holt: ["Smoothing for the level plus smoothing for the slope.", "Follows trends. Still only two parameters.", "Extends the trend forever, which can overshoot. No season.", "Trending, non-seasonal data over short horizons (damped versions are safer for long ones)."],
       hw: ["Level + trend + a seasonal index for each period, all updated as data arrives.", "Handles trend and season together. Fast, transparent, widely used in business.", "Needs at least two full seasons. Three parameters to tune. Seasonal pattern assumed fairly stable.", "Monthly or weekly sales with clear seasonality."],
       reg: ["Least-squares line through time plus a fixed effect for each period of the season.", "Easy to interpret (each month's uplift is a coefficient). Easy to add drivers like price or promotions.", "Assumes trend and season never change. Does not adapt to recent shifts.", "Stable patterns; when you want explainable effects or extra drivers."],
-      arima: ["Models changes as depending on the last two changes (fitted by least squares).", "Captures momentum and short-term correlation. Very flexible family.", "This simple version has no seasonal terms. Choosing orders takes skill; less intuitive to explain.", "Non-seasonal series with autocorrelation; seasonal ARIMA for seasonal data."],
+      arima: ["Models changes as depending on the last two changes (fitted by least squares).", "Captures momentum and short-term correlation. Very flexible family.", "This simple version has no seasonal terms. Choosing orders takes skill; less intuitive to explain.", "Non-seasonal series with autocorrelation; SARIMA for seasonal data."],
+      sarima: ["ARIMA with a second set of terms one season apart. This is the 'airline' model: it works on the change from last season, then learns from its error last period (θ) and its error last season (Θ).", "Handles trend and season together with only two coefficients, and lets both drift. Fitted by maximum likelihood, so it also gives sound intervals.", "Needs over two full seasons, and struggles with very long ones (52 weeks). Assumes there is a season: on data without one it adds noise.", "Monthly or quarterly data with a clear season and a few years of history. A close rival to Holt-Winters."],
       ensall: ["The plain average of every other method's forecast, each weighted equally.", "Errors from different methods partly cancel out, so it is rarely the worst and often near the top. Nothing to tune, and very robust.", "Bad methods drag it down: averaging in naive or Croston on seasonal data hurts. Harder to explain one number.", "When you don't know which method suits the data, or you forecast thousands of items with no time to choose."],
       ens3: ["Hold back the last stretch of training data, find the three methods that forecast it best, then average those three.", "Keeps the benefit of averaging while leaving out methods that clearly don't fit. Often beats every single method.", "The selection step can be fooled by a short validation window. Three methods that make the same mistake don't cancel.", "A strong default in practice. Forecasting competitions (M3, M4) were often won by combinations like this."],
       gbm: ["Machine learning: 120 small decision trees (gradient boosting) learn the next month's change from the last two changes, the change a season ago, and which month it is. Forecasts are built one month at a time, each feeding the next.", "Finds non-linear patterns and interactions without being told their shape. The same set-up scales to thousands of items and extra drivers (price, promotions, weather).", "Trees can't invent values they haven't seen, so they predict changes, not levels. With only a few years of one series there is little to learn from, and errors compound as forecasts feed forward.", "Best across many related series (a 'global' model) or with useful drivers. On a single short series it rarely beats Holt-Winters."],
@@ -115,17 +117,18 @@ Lab.register({
           <h2>How the lab works</h2>
           <ol>
             <li>The last few periods are hidden from every method.</li>
-            <li>Each method tunes its own settings (α, β, γ, window k) to give the smallest one-step-ahead error on the training periods.</li>
+            <li>Each method tunes its own settings (α, β, γ, window k) to give the smallest one-step-ahead error on the training periods. SARIMA picks θ and Θ by maximum likelihood, which comes to nearly the same thing.</li>
             <li>Each then forecasts the hidden periods in one go, and the scoreboard compares those forecasts with what actually happened.</li>
           </ol>
-          <p>Pages for single methods show the arithmetic in detail: <a href="#exponential-smoothing">smoothing</a>, <a href="#arima">ARIMA</a>, <a href="#intermittent-demand">Croston</a>. The measures are explained on <a href="#forecast-accuracy">forecast accuracy</a>.</p>
+          <p>Pages for single methods show the arithmetic in detail: <a href="#exponential-smoothing">smoothing</a>, <a href="#arima">ARIMA</a>, <a href="#sarima">SARIMA</a>, <a href="#intermittent-demand">Croston</a>. The measures are explained on <a href="#forecast-accuracy">forecast accuracy</a>.</p>
         </section>
         <section>
           <h2>Try this</h2>
           <ol>
             <li>Go through each data pattern and note the winner. With stable trend and season, regression or Holt-Winters usually wins; SES on flat noise; naive on a random walk; Croston on lumpy data. Press "New random draw" to see how often the winner changes.</li>
             <li>"Level shift": show only regression and Holt-Winters. Regression reads the jump as a steady upward trend and keeps climbing; Holt-Winters adapts to the new level. Which is right depends on whether the jump was a one-off.</li>
-            <li>Compare the two machine-learning methods with Holt-Winters. On the starting seasonal data they finish 4th and 5th, behind regression and Holt-Winters; on flat or lumpy data they land near the bottom. With one short series there is little for them to learn from, which is why ML forecasting pays off across many related items (see <a href="#global-forecasting">global forecasting</a>) rather than one at a time.</li>
+            <li>Compare the two machine-learning methods with Holt-Winters. On the starting seasonal data they finish 5th and 6th, behind regression, SARIMA and Holt-Winters; on flat or lumpy data they land near the bottom. With one short series there is little for them to learn from, which is why ML forecasting pays off across many related items (see <a href="#global-forecasting">global forecasting</a>) rather than one at a time.</li>
+            <li>Compare ARIMA with <a href="#sarima">SARIMA</a> on "Trend + season". The seasonal terms cut the error from 28.5 to 6.1. SARIMA also ties with regression here: when it finds θ and Θ at −1, it has decided that the trend and season never change, and the two become the same model. On "Level shift" they part ways.</li>
             <li>Turn noise to 0, then to 3. With heavy noise the simple methods close the gap, because there is less real pattern to exploit.</li>
             <li>Change the held-out periods from 12 to 3. Short horizons favour adaptive methods; long horizons punish runaway trends.</li>
           </ol>
@@ -134,9 +137,10 @@ Lab.register({
           <h2>Caveats</h2>
           <ul>
             <li>One held-out window is a single test. Serious comparisons repeat it from several starting points (rolling-origin evaluation) and across many series.</li>
+            <li>In the "who wins where" table, regression gets the credit when it and SARIMA tie, which happens in roughly a quarter of the "Trend + season" draws. Average rank is the fairer way to compare those two.</li>
             <li>Rankings can change with the measure: MAPE punishes over-forecasts, RMSE punishes big misses.</li>
             <li>The two ML methods predict the next change (not the level) from the last two changes, the change a season ago and the month, then feed each forecast into the next. That is a standard set-up, not a tuned one; with drivers like price or promotions, or many series trained together, they usually do much better.</li>
-            <li>The simple ARIMA here has no seasonal terms, so it struggles on seasonal patterns by design.</li>
+            <li>The simple ARIMA here has no seasonal terms, so it struggles on seasonal patterns by design. Compare it with <a href="#sarima">SARIMA</a>, which adds them. Both use fixed orders here; a real run would choose the orders for each series.</li>
           </ul>
         </section>`,
     });
@@ -197,6 +201,10 @@ Lab.register({
         for (let t = 3; t < n; t++) fit[t] = tr[t - 1] + w[0] + w[1] * d[t - 2] + w[2] * d[t - 3];
         const dd = d.slice(); let lv = tr[n - 1]; fc = [];
         for (let i = 0; i < h; i++) { const nd = w[0] + w[1] * dd[dd.length - 1] + w[2] * dd[dd.length - 2]; dd.push(nd); lv += nd; fc.push(lv); }
+      } else if (id === "sarima") {
+        const f = Lab.sarima.fit(tr, { d: 1, q: 1, D: 1, Q: 1, m }, { fixed: { phi: [], Phi: [], theta: [p.th], Theta: [p.Th] } });
+        for (let t = 0; t < n; t++) fit[t] = f.fitted[t];
+        fc = f.forecast(h).mean;
       } else if (id === "gbm" || id === "nn") {
         // Learn the next change d_t = y_t - y_{t-1} from: d_{t-1}, d_{t-2}, d_{t-m}, month. Forecast recursively.
         const d = [NaN, ...tr.slice(1).map((v, i) => v - tr[i])], t0 = m + 1;
@@ -240,6 +248,7 @@ Lab.register({
     }
     const GRID = [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9];
     function tune(id, tr, m) {
+      if (id === "sarima") { const c = Lab.sarima.fit(tr, { d: 1, q: 1, D: 1, Q: 1, m }).coef; return { th: c.theta[0], Th: c.Theta[0] }; }
       const opts = id === "ma" ? Array.from({ length: Math.min(12, tr.length - 3) - 1 }, (_, i) => ({ k: i + 2 }))
         : id === "ses" || id === "croston" ? GRID.map((a) => ({ a }))
         : id === "holt" ? GRID.flatMap((a) => [0.01, 0.05, 0.1, 0.3].map((b) => ({ a, b })))
@@ -253,8 +262,8 @@ Lab.register({
       }
       return best.p;
     }
-    const SHORT = { "Regression: trend + months": "Regression", "Simple exp. smoothing": "SES", "ML: boosted trees": "Boosted trees", "ML: neural network": "Neural net", "Seasonal naive": "S. naive", "Moving average": "Mov. avg", "ARIMA(2,1,0)": "ARIMA" };
-    const pdesc = (p) => p.of ? p.of.map((n) => SHORT[n] || n).join(" + ") : p.members ? `of ${p.members} methods` : Object.entries(p).map(([k, v]) => `${{ a: "α", b: "β", g: "γ", k: "k" }[k]}=${v}`).join(" ");
+    const SHORT = { "Regression: trend + months": "Regression", "Simple exp. smoothing": "SES", "ML: boosted trees": "Boosted trees", "ML: neural network": "Neural net", "Seasonal naive": "S. naive", "Moving average": "Mov. avg", "ARIMA(2,1,0)": "ARIMA", "SARIMA(0,1,1)(0,1,1)": "SARIMA" };
+    const pdesc = (p) => p.of ? p.of.map((n) => SHORT[n] || n).join(" + ") : p.members ? `of ${p.members} methods` : Object.entries(p).map(([k, v]) => `${{ a: "α", b: "β", g: "γ", k: "k", th: "θ", Th: "Θ" }[k]}=${k === "th" || k === "Th" ? v.toFixed(2) : v}`).join(" ");
 
     function compute() {
       const h = Math.min(+$("#h").value, Math.floor(y.length / 3)), m = +$("#m").value, tr = y.slice(0, y.length - h), te = y.slice(y.length - h);
@@ -265,10 +274,11 @@ Lab.register({
       const valid = {};
       res = BASE.map((meth) => {
         if (meth.id === "hw" && tr.length < 2 * m + 2) return { ...meth, na: "needs two full seasons" };
+        if (meth.id === "sarima" && tr.length < 2 * m + 8) return { ...meth, na: "needs over two full seasons" };
         if ((meth.id === "snaive" || meth.id === "reg") && tr.length <= m + 2) return { ...meth, na: "needs a full season" };
         if ((meth.id === "gbm" || meth.id === "nn") && tr.length < m + 13) return { ...meth, na: "needs a season plus a year of examples" };
         const p = tune(meth.id, tr, m), out = run(meth.id, tr, h, m, p);
-        const okV = !((meth.id === "hw" && vtr.length < 2 * m + 2) || ((meth.id === "snaive" || meth.id === "reg") && vtr.length <= m + 2) || ((meth.id === "gbm" || meth.id === "nn") && vtr.length < m + 13));
+        const okV = !((meth.id === "hw" && vtr.length < 2 * m + 2) || (meth.id === "sarima" && vtr.length < 2 * m + 8) || ((meth.id === "snaive" || meth.id === "reg") && vtr.length <= m + 2) || ((meth.id === "gbm" || meth.id === "nn") && vtr.length < m + 13));
         if (okV) { const vf = run(meth.id, vtr, vh, m, tune(meth.id, vtr, m)).fc; valid[meth.id] = Math.sqrt(mean(vf.map((f, i) => (vte[i] - f) ** 2))); }
         return { ...meth, p, ...out };
       });

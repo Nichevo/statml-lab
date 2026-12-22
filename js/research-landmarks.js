@@ -35,7 +35,7 @@
     summary: "Turned ARIMA models into a step-by-step recipe: make the series stationary by differencing, identify a model from the autocorrelation charts, fit it, check the leftover errors look like noise, and repeat.",
     why: "Every ARIMA tool, including auto.arima, follows this loop. The ACF/PACF charts on this site are the 'identify' step.",
     legacy: "Made statistical forecasting a discipline with a method, not a craft. The citation count shown is for the 2008 edition only; all editions together are cited far more.",
-    related: ["arima", "acf-pacf"],
+    related: ["arima", "sarima", "acf-pacf"],
   });
   L({
     date: "1969-12", title: "The combination of forecasts",

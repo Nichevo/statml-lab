@@ -105,9 +105,10 @@ Lab.mapData = {
     "theta": ["classic", "Theta method", { first: ["exponential-smoothing"], with: ["seasonal-decomposition"] }],
     "acf-pacf": ["classic", "ACF and PACF", { with: ["seasonal-decomposition", "regression-pitfalls"] }],
     "arima": ["classic", "ARIMA", { first: ["acf-pacf"], vs: ["exponential-smoothing"] }],
+    "sarima": ["classic", "Seasonal ARIMA (SARIMA)", { first: ["arima", "seasonal-decomposition"], vs: ["exponential-smoothing"], with: ["dynamic-regression"] }],
     "kalman-filter": ["classic", "Kalman filter", { first: ["exponential-smoothing", "bayesian-updating"] }],
     "ensemble-forecasts": ["classic", "Averaging forecasts", { first: ["exponential-smoothing"], with: ["theta", "arima"] }],
-    "forecast-lab": ["classic", "Forecast lab", { first: ["exponential-smoothing", "forecast-accuracy"], with: ["backtesting", "ensemble-forecasts", "arima"] }],
+    "forecast-lab": ["classic", "Forecast lab", { first: ["exponential-smoothing", "forecast-accuracy"], with: ["backtesting", "ensemble-forecasts", "arima", "sarima"] }],
 
     "promo-regression": ["tricky", "Promotions", { first: ["dummies-interactions"] }],
     "dynamic-regression": ["tricky", "Weather and price drivers", { first: ["promo-regression", "arima"] }],

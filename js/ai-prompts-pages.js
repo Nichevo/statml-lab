@@ -94,6 +94,23 @@
       v: ["Compare AICc only between models with the same differencing; compare across differencing with rolling-origin error."],
       p: ["Over-differencing (a strong negative lag-1 ACF in the residuals is a sign)", "Prediction intervals that are too narrow because parameter uncertainty is ignored"],
     },
+    sarima: {
+      k: "forecast",
+      thing: "seasonal ARIMA (SARIMA) model",
+      t: "Build a seasonal ARIMA model, SARIMA(p,d,q)(P,D,Q)m, for my series, explain why those orders were chosen, and show whether it beats seasonal naive and Holt-Winters.",
+      q: ["What is the time bucket, and how long is one season (12 months, 4 quarters, 7 days)?", "How many full seasons of history are there?", "Does the seasonal swing grow as the level grows?", "Is there more than one season (day of week and time of year), or moving holidays such as Easter?", "Are there known drivers (price, promotions, weather) that should go in as regressors (SARIMAX)?"],
+      m: [
+        "Decide on a log or Box-Cox transform first, by checking whether the seasonal swing grows with the level.",
+        "Choose D with a seasonal-strength measure or a seasonal unit-root test (OCSB, Canova-Hansen), then d with KPSS on the seasonally differenced series; keep d + D at 2 or less.",
+        "Start from SARIMA(0,1,1)(0,1,1)m as the reference model, then search small p, q, P and Q by AICc with d and D fixed.",
+        "Read the ACF and PACF at lags 1 to 3 and at m, 2m and 3m, and say what each clear bar suggests.",
+        "Fit by exact maximum likelihood. State the sign convention for the MA terms, because textbooks and packages differ.",
+        "Show how the first forecast is built: which past values, past surprises and weights it uses.",
+      ],
+      d: ["Need at least three full seasons, ideally five or more; with less, use seasonal naive or borrow the seasonal pattern from similar items.", "Fix one-off spikes and stockouts before fitting, because a seasonal difference copies each one into the next year."],
+      v: ["Rolling-origin backtest over at least one full season of origins, with seasonal naive, Holt-Winters (ETS) and non-seasonal ARIMA as benchmarks.", "Ljung-Box on the residuals over at least two seasons of lags."],
+      p: ["Differencing a season that isn't there, or differencing twice when once is enough (a seasonal MA coefficient close to -1 is a warning sign)", "Comparing AICc between models with different d or D", "Using m = 52 or 365 directly; Fourier terms with ARIMA errors are faster and more stable", "Forgetting that undoing a log gives the median, not the mean"],
+    },
     "intermittent-demand": {
       k: "forecast",
       t: "Build a forecast for intermittent, lumpy demand (many zero periods) using Croston's method and its improvements, and decide which items need it.",

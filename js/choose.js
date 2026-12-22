@@ -32,7 +32,10 @@
               ])],
             ])],
             ["No", Q("What pattern do you see?", [
-              ["A repeating season", L("Holt-Winters / decomposition", "exponential-smoothing", "Smoothing with level, trend and seasonal parts; decomposition shows the parts.")],
+              ["A repeating season", Q("How do you want to model it?", [
+                ["Simple and easy to explain", L("Holt-Winters / decomposition", "exponential-smoothing", "Smoothing with level, trend and seasonal parts; decomposition shows the parts.")],
+                ["Season plus momentum, with at least three full seasons", L("SARIMA", "sarima", "ARIMA with seasonal terms: compares each period with the same one last season and learns from recent surprises.")],
+              ])],
               ["A trend, no season", Q("Will the trend keep going at the same pace?", [
                 ["Yes, it looks steady", L("Holt's linear method", "exponential-smoothing", "Smoothing with a level and a trend.")],
                 ["Not sure, it may fade", L("Theta method", "theta", "Simple smoothing plus half the long-run trend: a strong, cheap benchmark.")],

@@ -50,7 +50,7 @@ Object.assign(Lab.maths, {
 <h3>The model</h3>
 <p>With the backshift operator \(B y_t = y_{t-1}\), an ARIMA(p, d, q) model is</p>
 \[ \underbrace{(1 - \phi_1 B - \dots - \phi_p B^p)}_{\text{AR}}\;\underbrace{(1-B)^d}_{\text{differencing}}\, y_t = c + \underbrace{(1 + \theta_1 B + \dots + \theta_q B^q)}_{\text{MA}}\,\varepsilon_t . \]
-<p>Seasonal ARIMA multiplies in the same polynomials in \(B^m\), e.g. \((1-B^m)\) for a seasonal difference.</p>
+<p>Seasonal ARIMA multiplies in the same polynomials in \(B^m\), e.g. \((1-B^m)\) for a seasonal difference. See <a href="#sarima">SARIMA</a>.</p>
 <h3>Stationarity and invertibility</h3>
 <p>The AR part is stationary when all roots of \(1 - \phi_1 z - \dots - \phi_p z^p\) lie outside the unit circle; for AR(1) that is \(|\phi| &lt; 1\). A root on the circle (\(\phi = 1\)) is a random walk: differencing once removes it, which is why d exists. The MA part should be invertible (roots outside the circle) so the shocks can be recovered from the data.</p>
 <h3>Forecasts and their uncertainty</h3>
@@ -59,6 +59,26 @@ Object.assign(Lab.maths, {
 <p>For a stationary model this levels off at the series variance; with d ≥ 1 the \(\psi_j\) don't die out and the intervals keep widening. For AR(1), \(\psi_j = \phi^j\), so the forecast decays to the mean as \(\mu + \phi^h(y_t - \mu)\).</p>
 <h3>Fitting and choosing</h3>
 <p>Parameters are estimated by maximum likelihood. Orders are compared with \(\text{AICc} = -2\log L + 2k + \frac{2k(k+1)}{n-k-1}\), where k counts parameters; only compare models with the same d, since differencing changes the data the likelihood is computed on. ARIMA(0,1,1) gives the same forecasts as simple exponential smoothing with \(\alpha = 1 + \theta\).</p>`,
+
+  "sarima": String.raw`
+<h3>The model</h3>
+<p>With the backshift operator \(B y_t = y_{t-1}\) and season length m, SARIMA(p, d, q)(P, D, Q)<sub>m</sub> is</p>
+\[ \phi(B)\,\Phi(B^m)\,(1-B)^d(1-B^m)^D\, y_t = c + \theta(B)\,\Theta(B^m)\,\varepsilon_t , \]
+<p>with \(\phi(B) = 1 - \phi_1 B - \dots - \phi_p B^p\), \(\Phi(B^m) = 1 - \Phi_1 B^m - \dots\), \(\theta(B) = 1 + \theta_1 B + \dots\) and \(\Theta(B^m) = 1 + \Theta_1 B^m + \dots\). Some books write the MA terms with minus signs, so check before comparing coefficients. Here, as in most software, the constant is used only when \(d + D \le 1\).</p>
+<h3>The airline model, multiplied out</h3>
+\[ (1-B)(1-B^{12})\,y_t = (1+\theta_1 B)(1+\Theta_1 B^{12})\,\varepsilon_t \]
+\[ y_t = y_{t-1} + y_{t-12} - y_{t-13} + \varepsilon_t + \theta_1\varepsilon_{t-1} + \Theta_1\varepsilon_{t-12} + \theta_1\Theta_1\varepsilon_{t-13}. \]
+<p>The weight on lag 13 is not free: it is the product of the other two. That is what "multiplicative" seasonal ARIMA means, and it is why the model needs so few parameters.</p>
+<h3>Its fingerprint in the ACF</h3>
+<p>For \(w_t = (1-B)(1-B^{12})y_t\) the only non-zero autocorrelations are</p>
+\[ \rho_1 = \frac{\theta_1}{1+\theta_1^2}, \qquad \rho_{12} = \frac{\Theta_1}{1+\Theta_1^2}, \qquad \rho_{11} = \rho_{13} = \rho_1\rho_{12}. \]
+<p>With both coefficients negative, you see negative bars at lags 1 and 12 and small positive ones at 11 and 13.</p>
+<h3>Fitting it</h3>
+<p>The differenced series w is stationary and Gaussian, so its autocovariances \(\gamma_k\) follow from the coefficients. The Durbin–Levinson recursion turns them into one-step errors \(e_t\) with variances \(\sigma^2 v_t\), and the exact log-likelihood is</p>
+\[ \log L = -\tfrac12 \sum_{t=1}^{n} \left[ \log(2\pi\sigma^2 v_t) + \frac{e_t^2}{\sigma^2 v_t} \right], \qquad \hat\sigma^2 = \frac1n\sum_t \frac{e_t^2}{v_t}. \]
+<p>This page maximises that directly. The spreadsheet recipe below sets the early surprises to 0 and minimises the plain sum of squares, which is simpler and gives slightly different coefficients. Models are compared with \(\text{AICc} = -2\log L + 2k + \frac{2k(k+1)}{n-k-1}\), where k counts the coefficients, the constant if used, and \(\sigma^2\).</p>
+<h3>Forecast uncertainty</h3>
+<p>Writing the model in terms of past shocks with weights \(\psi_j\), the h-step variance is \(\sigma^2\sum_{j=0}^{h-1}\psi_j^2\). For the airline model \(\psi_j = 1+\theta_1\) within the first season, so the variance grows by \(\sigma^2(1+\theta_1)^2\) each step, then jumps faster once h passes 12, when uncertainty about the seasonal pattern starts to count. On a log scale the limits are exponentiated, which makes the band lopsided, and the point forecast becomes the median.</p>`,
 
   "seasonal-decomposition": String.raw`
 <h3>Classical additive decomposition</h3>
