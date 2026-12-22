@@ -95,6 +95,8 @@
 
     // Forecasting: classics
     "https://doi.org/10.1002/9781118619193": "The book that turned ARIMA into a practical recipe: identify the model from the data, fit it, check the residuals, repeat. Still the standard reference for ARIMA.",
+    "https://doi.org/10.1093/biomet/76.2.297": "Showed that AIC picks models that are too big when the sample is small, and gave a corrected version, AICc, with a larger penalty. It is the default score in most automatic ARIMA software.",
+    "https://pure.unic.ac.cy/en/publications/arma-models-and-the-box-jenkins-methodology/": "Asked why Box-Jenkins ARIMA forecasts are often less accurate than simpler methods on data they haven't seen, and put much of the blame on using differencing to remove the trend. Handling the trend another way let simple AR(1), AR(2) and ARMA(1,1) models forecast better. A good reason to test SARIMA against simple benchmarks.",
     "https://doi.org/10.18637/jss.v027.i03": "Describes the algorithms behind auto.arima and ets in R, which pick a forecasting model automatically by information criteria. This is why thousands of series can be forecast without hand-tuning each one.",
     "https://doi.org/10.1016/S0169-2070(00)00065-0": "Reviews how to test forecasts fairly on data the model has not seen, including rolling-origin evaluation. Shows that in-sample fit is a poor guide to real forecast accuracy.",
     "https://doi.org/10.1016/j.ijforecast.2019.04.014": "Results of a 100,000-series forecasting competition. Combinations and hybrid statistical/ML methods won, and pure ML methods mostly lost to simple benchmarks.",

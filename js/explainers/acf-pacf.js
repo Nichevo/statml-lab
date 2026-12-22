@@ -8,7 +8,7 @@ Lab.register({
     ["The ACF starts near 1 and decays very slowly over 20+ lags. What does that suggest?", "The series isn't stationary: it has a trend or wanders like a random walk. Difference it (take week-to-week changes) and look at the ACF again."],
     ["The PACF has one big spike at lag 1 and nothing after; the ACF decays gradually. Which model?", "AR(1): each value depends directly on the previous one. The ACF decays because the effect passes on step by step (φ, φ², φ³…), but the PACF shows only one direct link."],
     ["The ACF has one spike at lag 1, then nothing; the PACF decays. Which model?", "MA(1): this period shares one random shock with the previous one, and nothing further back."],
-    ["Monthly data with ACF spikes at lags 12 and 24. What does that mean?", "Yearly seasonality. Consider a seasonal difference (this month − same month last year) or a seasonal ARIMA term."],
+    ["Monthly data with ACF spikes at lags 12 and 24. What does that mean?", "Yearly seasonality. Consider a seasonal difference (this month − same month last year) or a seasonal ARIMA term; see <a href=\"#sarima\">SARIMA</a>."],
     ["What are the dashed lines at ±1.96/√n for?", "Roughly 95% bounds for pure noise. Bars inside them are consistent with no autocorrelation. With 24 lags, expect about one bar to poke out by chance."],
     ["After fitting a model, why look at the ACF of the residuals?", "If the model has captured the structure, the residuals should look like white noise: no bars outside the bounds, and a Ljung–Box test with a large p-value. Leftover spikes mean there's pattern the model missed."],
   ],
