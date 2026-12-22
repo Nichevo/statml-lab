@@ -219,6 +219,8 @@ It spans exactly one full season with weights summing to 1, so any fixed seasona
 <li><b>Holt</b> and <b>Holt-Winters</b>: add trend \(b_t\) and season \(s_t\) equations (see exponential smoothing).</li>
 <li><b>Linear trend</b>: least-squares line \(a + bt\), with \(b = \frac{\sum (t - \bar t)(y_t - \bar y)}{\sum (t-\bar t)^2}\).</li>
 </ul>
+<h3>The Chronos models</h3>
+<p>Nothing is estimated from your series except its scale. Chronos-2 and Chronos-3 standardise the history and squash outliers, \(z_t = \operatorname{asinh}\big(\frac{y_t - \bar y}{s}\big)\), cut \(z\) into patches of 16, and a pre-trained transformer with fixed weights \(\theta\) returns quantiles \(\hat z^{(q)} = f_\theta(z)\). The forecast is \(\hat y^{(q)} = \bar y + s\,\sinh(\hat z^{(q)})\), and the lab scores \(q = 0.5\). Chronos-Bolt skips the asinh step. The original divides by the mean absolute value and samples tokens instead.</p>
 <h3>The two machine-learning methods</h3>
 <p>Both learn the next change \(d_t = y_t - y_{t-1}\) from features known one step earlier:</p>
 \[ \hat d_t = f\big(d_{t-1},\; d_{t-2},\; d_{t-m},\; \text{month}(t)\big), \qquad \hat y_t = y_{t-1} + \hat d_t \]

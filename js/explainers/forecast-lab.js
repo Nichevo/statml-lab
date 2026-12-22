@@ -26,6 +26,8 @@ Lab.register({
     ["Makridakis, Spiliotis & Assimakopoulos (2020), The M4 Competition: 100,000 time series and 61 forecasting methods, IJF 36(1)", "https://doi.org/10.1016/j.ijforecast.2019.04.014", "which methods win, at scale"],
     ["Hyndman & Athanasopoulos, FPP3 §5.2: Some simple forecasting methods", "https://otexts.com/fpp3/simple-methods.html", "free textbook: the benchmarks"],
     ["Tashman (2000), Out-of-sample tests of forecasting accuracy, IJF 16(4)", "https://doi.org/10.1016/S0169-2070(00)00065-0", "how to hold out data properly"],
+    ["Ansari et al. (2024), Chronos: learning the language of time series, Transactions on Machine Learning Research, arXiv 2403.07815", "https://arxiv.org/abs/2403.07815", "the original pre-trained model in the lab"],
+    ["Ansari, Shchur et al. (2025), Chronos-2: from univariate to universal forecasting, arXiv 2510.15821", "https://arxiv.org/abs/2510.15821", "the newer design, close to Chronos-3's"],
     ["Green & Armstrong (2015), Simple versus complex forecasting: the evidence, J. Business Research 68(8)", "https://doi.org/10.1016/j.jbusres.2015.03.026", "complexity rarely pays"],
   ],
   glyph: `<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 40 L14 34 L24 38 L34 28 L44 32 L54 22"/><path d="M54 22 L92 8" stroke-dasharray="4 3"/><path d="M54 22 L92 22" stroke-dasharray="2 3" opacity=".6"/><path d="M54 22 L64 14 L74 24 L84 12 L92 18" stroke-dasharray="5 2" opacity=".8"/><line x1="54" y1="4" x2="54" y2="60" opacity=".3"/></svg>`,
@@ -47,8 +49,13 @@ Lab.register({
       { id: "nn", name: "ML: neural network", col: "#3b7dd8", dash: [10, 2, 2, 2] },
       { id: "ensall", name: "Ensemble: average of all", col: "#2f8f8f", dash: [1, 0] },
       { id: "ens3", name: "Ensemble: best 3 averaged", col: "#6b5bd6", dash: [10, 3] },
+      { id: "c3", name: "Chronos-3 tiny", col: "#d9480f", dash: null, pre: true },
+      { id: "c2", name: "Chronos-2 small", col: "#0b8a6a", dash: [12, 3], pre: true },
+      { id: "bolt", name: "Chronos-Bolt tiny", col: "#a63d97", dash: [5, 2], pre: true },
+      { id: "t5", name: "Chronos tiny (original)", col: "#4d6fb0", dash: [2, 2], pre: true },
+      { id: "paste", name: "Pasted forecast", col: "#7a7a1f", dash: [9, 2, 2, 2], pre: true },
     ];
-    const BASE = M.filter((m) => !m.id.startsWith("ens"));
+    const BASE = M.filter((m) => !m.id.startsWith("ens") && !m.pre), TS = Lab.tsfm;
     const ABOUT = {
       naive: ["Next value = last value.", "Free, instant, and a fair benchmark. Hard to beat for random-walk data like prices.", "Ignores trend and season. Chases every bit of noise.", "As the baseline every other method must beat."],
       snaive: ["Next value = same period last season.", "Captures seasonality with zero effort. Strong benchmark for seasonal data.", "Copies last year's noise and one-offs. Misses growth since last year.", "Seasonal data with a stable pattern; as a seasonal benchmark."],
@@ -63,6 +70,11 @@ Lab.register({
       ens3: ["Hold back the last stretch of training data, find the three methods that forecast it best, then average those three.", "Keeps the benefit of averaging while leaving out methods that clearly don't fit. Often beats every single method.", "The selection step can be fooled by a short validation window. Three methods that make the same mistake don't cancel.", "A strong default in practice. Forecasting competitions (M3, M4) were often won by combinations like this."],
       gbm: ["Machine learning: 120 small decision trees (gradient boosting) learn the next month's change from the last two changes, the change a season ago, and which month it is. Forecasts are built one month at a time, each feeding the next.", "Finds non-linear patterns and interactions without being told their shape. The same set-up scales to thousands of items and extra drivers (price, promotions, weather).", "Trees can't invent values they haven't seen, so they predict changes, not levels. With only a few years of one series there is little to learn from, and errors compound as forecasts feed forward.", "Best across many related series (a 'global' model) or with useful drivers. On a single short series it rarely beats Holt-Winters."],
       nn: ["Machine learning: a small neural network (5 inputs, 6 hidden units) learns the next month's change from the same inputs as the boosted trees, with the month coded as a point on a circle.", "Smooth, flexible fits; the building block of LSTMs, transformers and the new foundation models.", "Needs a lot of data and care: results depend on the random start and training length. With one short series it easily overfits or underfits.", "Worth it with many series, long histories or rich drivers. Here it shows why simple methods are hard to beat on small data."],
+      c3: ["The smallest Chronos-3 (Amazon, December 2026; 25 million weights). Trained once on a huge mix of other series, it reads your history as patches of 16 values and writes the whole forecast, with quantiles, in one go. Nothing is fitted here.", "No tuning and no minimum history. Quantiles can't cross. Can also read text notes and drivers, which the lab doesn't use.", "A black box: no α or month effect to inspect. Doesn't know your season length, only what it can see in the numbers.", "Short histories, many items at once, or a strong benchmark with no set-up."],
+      c2: ["The small Chronos-2 (2025; 28 million weights). Same idea as Chronos-3: patches in, 21 quantiles out, in one pass.", "Accurate for its size, and the full version also takes prices and promotions as drivers.", "The lab uses the small version; the standard one is four times bigger. Hard to explain to a planner.", "The same jobs as Chronos-3, with a longer track record."],
+      bolt: ["Chronos-Bolt tiny (2024; 9 million weights) reads patches of 16 values and writes nine quantiles for up to 64 steps in a single pass.", "Tiny and very fast, even on a phone.", "The smallest of its family; larger Bolts are more accurate. No drivers, and it can only forecast 64 steps in one go.", "Quick zero-shot baselines on many series."],
+      t5: ["The original Chronos at its smallest (2024; 8 million weights). It rounds each value to a token and writes the future one token at a time, like a chatbot. The line is the median of 20 sampled futures.", "Whole sampled paths, so you can add them up over a quarter or a year.", "Slowest here, because every step of every path is a separate pass. Sampling adds some jitter. The newer versions replaced it.", "Learning how the idea started; see Inside Chronos."],
+      paste: ["A forecast you made somewhere else and pasted into the lab, scored on the same held-out periods.", "Lets you compare anything: TimesFM, Moirai, your planning system or your own judgement.", "Only counts for this exact series and holdout, so it is cleared when the data change. The lab can't check that the model didn't see the held-out values.", "Models too large for a browser."],
       croston: ["Smooths order size and the gap between orders separately; forecast = size ÷ gap.", "Built for lumpy demand with many zeros. Steadier than SES there.", "Slightly biased high; never notices an item has died; poor for regular demand.", "Spare parts, slow sellers, intermittent demand."],
     };
     const PRESETS = {
@@ -75,8 +87,22 @@ Lab.register({
         <figure class="plot wide">
           <canvas id="flc" aria-label="All methods' forecasts on the same series"></canvas>
           <div class="legend" id="leg" style="gap:6px 14px"></div>
-          <figcaption>Click a method in the legend to show or hide it. The shaded stretch is held out and used for scoring.</figcaption>
+          <figcaption>Click a method in the legend to show or hide it. The shaded stretch is held out and used for scoring.<span id="bandNote"></span></figcaption>
         </figure>
+        <div class="plot" style="padding:14px" id="tsBox">
+          <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Add pre-trained models: Chronos</h4>
+          <p class="hint" style="margin:0 0 10px">These are Amazon's real published models, not stand-ins. Load one and it runs on your device, on whatever series is in the lab, including your own numbers. Your data stays in the browser. They are the smallest versions of each, with weights rounded to 8 bits to shrink the download, which barely moves the forecast (<a href="https://github.com/nichevo/statml-lab/blob/main/models/README.md" target="_blank" rel="noopener">how close?</a>).</p>
+          <div id="tsList" class="ts-list"></div>
+          <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Score another model: TimesFM, Moirai, a bigger Chronos, or your own forecast</summary>
+            <p class="hint" style="margin:8px 0">Many related models are too big to download into a page (TimesFM 2.5 has 200 million weights) or have licences that limit where they can be used (Moirai 2.0 and TimesFM 3.0 are non-commercial). Run the model in Python on the history below, then paste its forecast here to rank it with the rest.</p>
+            <div id="tsCode"></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:8px">
+              <input id="pName" type="text" maxlength="30" placeholder="Name, e.g. TimesFM" aria-label="Name of the pasted forecast" class="ts-in">
+              <input id="pVals" type="text" aria-label="Pasted forecast values, one per held-out period" class="ts-in"></div>
+            <div class="btns" style="margin-top:8px"><button class="btn primary" id="pUse" type="button">Score this forecast</button></div>
+            <p class="hint" id="pMsg" role="status" style="margin:6px 0 0"></p>
+          </details>
+        </div>
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Scoreboard on the held-out periods</h4>
           <p class="hint" style="margin:0 0 10px">Each method's parameters are tuned on the training data only. Click a column to rank by it. For 1 − xMAPE higher is better; for the rest lower is better.<span class="sm-only"> Swipe the table sideways to see every score.</span></p>
@@ -88,7 +114,7 @@ Lab.register({
         </div>
         <div class="plot" style="padding:14px">
           <h4 style="margin:0 0 6px;font:600 .72rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Who wins where: ${Lab.flWins ? Lab.flWins.n * 36 : 0} simulated series</h4>
-          <p class="hint" style="margin:0 0 10px">Every method was run on ${Lab.flWins ? Lab.flWins.n : 0} random draws of each pattern, at three noise levels and two forecast lengths, and ranked by RMSE on the held-out periods. Darker cells win more often. The column for the pattern you're looking at is outlined.</p>
+          <p class="hint" style="margin:0 0 10px">Every method was run on ${Lab.flWins ? Lab.flWins.n : 0} random draws of each pattern, at three noise levels and two forecast lengths, and ranked by RMSE on the held-out periods. The four Chronos models are included whether or not you've loaded them. Darker cells win more often. The column for the pattern you're looking at is outlined.</p>
           <div class="fw-ctrl">
             <div class="seg" id="fwMetric" role="group" aria-label="Measure"><button type="button" data-v="win" aria-pressed="true">% ranked 1st</button><button type="button" data-v="top3" aria-pressed="false">% in top 3</button><button type="button" data-v="rank" aria-pressed="false">Average rank</button></div>
             <label class="rs-sel">Noise <select id="fwNoise"><option value="all">all levels</option><option value="0.3">low (0.3)</option><option value="1">medium (1)</option><option value="2">high (2)</option></select></label>
@@ -129,6 +155,7 @@ Lab.register({
             <li>"Level shift": show only regression and Holt-Winters. Regression reads the jump as a steady upward trend and keeps climbing; Holt-Winters adapts to the new level. Which is right depends on whether the jump was a one-off.</li>
             <li>Compare the two machine-learning methods with Holt-Winters. On the starting seasonal data they finish 5th and 6th, behind regression, SARIMA and Holt-Winters; on flat or lumpy data they land near the bottom. With one short series there is little for them to learn from, which is why ML forecasting pays off across many related items (see <a href="#global-forecasting">global forecasting</a>) rather than one at a time.</li>
             <li>Compare ARIMA with <a href="#sarima">SARIMA</a> on "Trend + season". The seasonal terms cut the error from 28.5 to 6.1. SARIMA also ties with regression here: when it finds θ and Θ at −1, it has decided that the trend and season never change, and the two become the same model. On "Level shift" they part ways.</li>
+            <li>Load the Chronos models above the scoreboard. On the starting data Chronos-2 small comes 5th and Chronos-3 tiny 7th, with nothing fitted. Then switch the "Who wins where" table to average rank: over all patterns Chronos-2 small (7.2) is level with the best-3 ensemble (7.1) and ahead of every fitted method, yet it comes 1st in only 7% of draws. It is rarely the best and rarely bad. It does worst on lumpy demand, where Croston and SES rank higher.</li>
             <li>Turn noise to 0, then to 3. With heavy noise the simple methods close the gap, because there is less real pattern to exploit.</li>
             <li>Change the held-out periods from 12 to 3. Short horizons favour adaptive methods; long horizons punish runaway trends.</li>
           </ol>
@@ -140,6 +167,8 @@ Lab.register({
             <li>In the "who wins where" table, regression gets the credit when it and SARIMA tie, which happens in roughly a quarter of the "Trend + season" draws. Average rank is the fairer way to compare those two.</li>
             <li>Rankings can change with the measure: MAPE punishes over-forecasts, RMSE punishes big misses.</li>
             <li>The two ML methods predict the next change (not the level) from the last two changes, the change a season ago and the month, then feed each forecast into the next. That is a standard set-up, not a tuned one; with drivers like price or promotions, or many series trained together, they usually do much better.</li>
+            <li>The Chronos models here are the smallest published versions, with weights rounded to 8 bits. Larger ones usually forecast better, so don't read their place in the table as a verdict on the whole family. The simulated patterns are also clean and regular; real demand is messier. See <a href="#foundation-models">foundation models</a> and <a href="#chronos-inside">inside Chronos</a>.</li>
+            <li>The two ensembles average only the fitted methods, not the Chronos models or a pasted forecast, so their scores don't depend on what you've loaded.</li>
             <li>The simple ARIMA here has no seasonal terms, so it struggles on seasonal patterns by design. Compare it with <a href="#sarima">SARIMA</a>, which adds them. Both use fixed orders here; a real run would choose the orders for each series.</li>
           </ul>
         </section>`,
@@ -288,6 +317,7 @@ Lab.register({
       res.push({ ...M.find((x) => x.id === "ensall"), p: { members: usable.length }, ...avg(usable) });
       if (top3.length >= 2) res.push({ ...M.find((x) => x.id === "ens3"), p: { of: top3.map((r) => r.name) }, ...avg(top3) });
       else res.push({ ...M.find((x) => x.id === "ens3"), na: "not enough data to validate" });
+      preTrained(tr, h);
       res = res.map((r) => {
         if (r.na) return r;
         const out = r, p = r.p;
@@ -299,17 +329,66 @@ Lab.register({
       return { h, tr, te };
     }
 
+    // ---- pre-trained models: forecasts arrive later from js/tsfm.js and are kept per series and horizon ----
+    const cache = new Map(), busy = {}; let pasted = null, alive = true;
+    const sig = (tr, h) => h + "|" + tr.join(",");
+    function preTrained(tr, h) {
+      const key = sig(tr, h);
+      M.filter((m) => m.pre && m.id !== "paste").forEach((m) => {
+        if (!TS.state[m.id] || TS.state[m.id].status !== "ready") return;
+        const c = cache.get(m.id + key);
+        if (c && c.q) res.push({ ...m, p: {}, sub: "zero-shot, nothing fitted", fit: [], fc: c.q[c.levels.indexOf(0.5)], lo: c.q[c.levels.indexOf(0.1)], hi: c.q[c.levels.indexOf(0.9)], ms: c.ms });
+        else res.push({ ...m, na: c ? c.error : "forecasting…" });
+      });
+      if (pasted && pasted.key !== key) { pasted = null; $("#pMsg").textContent = "The series or holdout changed, so the pasted forecast was removed."; }
+      if (pasted) res.push({ ...M.find((m) => m.id === "paste"), name: pasted.name, p: {}, sub: "pasted by you", fit: [], fc: pasted.fc });
+    }
+    // one request at a time per model; if the series changed meanwhile, ask again for the current one
+    let want = null;
+    async function ask(id) {
+      if (busy[id] || !want) return;
+      const { tr, h } = want, key = id + sig(tr, h);
+      if (cache.has(key)) return;
+      busy[id] = true;
+      let c; try { c = await TS.forecast(id, tr, h, { samples: 20, seed: 1 }); } catch (e) { c = { error: "stopped: " + e.message }; }
+      busy[id] = false;
+      if (cache.size > 200) cache.clear();
+      cache.set(key, c);
+      if (alive) draw();
+    }
+    function drawModels() {
+      $("#tsList").innerHTML = TS.MODELS.map((m) => {
+        const s = TS.state[m.id] || {}, r = res.find((x) => x.id === m.id);
+        const act = s.status === "ready" ? `<span class="pill ok">${r && r.ms ? `ran in ${r.ms < 1000 ? Math.max(1, Math.round(r.ms)) + " ms" : (r.ms / 1000).toFixed(1) + " s"}` : "loaded"}</span>`
+          : s.status === "loading" ? `<span class="pill idle">loading ${s.pct}%</span>` : `<button class="btn" type="button" data-load="${m.id}">Load (${m.mb} MB)</button>`;
+        return `<div class="ts-item"><div><b>${m.name}</b> <span class="hint">${m.params} weights · ${m.year} · <a href="${m.source}" target="_blank" rel="noopener">source</a></span>${s.status === "error" ? `<br><span class="hint" style="color:var(--bad)">Couldn't load: ${Lab.code.esc(s.error)}</span>` : ""}</div>${act}</div>`;
+      }).join("");
+    }
+    let codeKey = "";
+    function drawCode(tr, h) {
+      const k = sig(tr, h); if (k === codeKey) return; codeKey = k;
+      const nums = tr.map((v) => +v.toFixed(4)).join(", ");
+      $("#tsCode").innerHTML = Lab.code.block({ py: `# pip install "chronos-forecasting>=3.0"\nimport torch\nfrom chronos import BaseChronosPipeline\n\nhistory = torch.tensor([${nums}], dtype=torch.float32)\n\n# bigger relatives: amazon/chronos-3-small, amazon/chronos-3-base, amazon/chronos-2\npipe = BaseChronosPipeline.from_pretrained("amazon/chronos-3-base", device_map="cpu")\nquantiles, median = pipe.predict_quantiles([history], prediction_length=${h}, quantile_levels=[0.1, 0.5, 0.9])\nprint(", ".join(f"{v:.2f}" for v in median[0].flatten().tolist()))` }, { note: "The history is what the lab's methods see: everything before the shaded stretch. For another library, keep the history line and swap the model." });
+      $("#pVals").placeholder = `${h} numbers, one per held-out period`;
+    }
+
     function draw() {
       $("#noiseV").textContent = (+$("#noise").value).toFixed(1); $("#hV").textContent = $("#h").value;
       const { h, tr } = compute(), n = y.length, T = tr.length;
+      want = { tr, h }; TS.MODELS.forEach((m) => { if (TS.state[m.id] && TS.state[m.id].status === "ready") ask(m.id); });
+      drawModels(); drawCode(tr, h);
       const shown = res.filter((r) => !r.na && !hidden.has(r.id));
-      const vals = y.concat(...shown.map((r) => r.fc));
+      const banded = shown.filter((r) => r.lo);
+      const vals = y.concat(...shown.map((r) => r.fc), ...banded.flatMap((r) => [r.lo, r.hi]));
       const lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
       plot.x = [-0.5, n - 0.5]; plot.y = [lo - sp * 0.08, hi + sp * 0.08];
       plot.clear();
       plot.ctx.fillStyle = css("--grid"); plot.ctx.fillRect(plot.sx(T - 0.5), plot.pad.t, plot.sx(n - 0.5) - plot.sx(T - 0.5), plot.ih);
       plot.axes({ xLabel: "period", yLabel: "value", xCount: 8 });
       const colr = (c) => (c.startsWith("--") ? css(c) : c);
+      // 10–90% range of each pre-trained model
+      banded.forEach((r) => { const c = plot.ctx; c.save(); c.globalAlpha = 0.14; c.fillStyle = colr(r.col); c.beginPath(); r.lo.forEach((v, i) => c[i ? "lineTo" : "moveTo"](plot.sx(T + i), plot.sy(v))); for (let i = h - 1; i >= 0; i--) c.lineTo(plot.sx(T + i), plot.sy(r.hi[i])); c.fill(); c.restore(); });
+      $("#bandNote").textContent = banded.length ? ` The tinted band is the 10–90% range from ${banded.map((r) => r.name).join(" and ")}.` : "";
       shown.forEach((r) => plot.path([T - 1, ...r.fc.map((_, i) => T + i)], [r.fit[T - 1] ?? y[T - 1], ...r.fc], colr(r.col), r.id === "hw" ? 2.8 : 2, r.dash));
       plot.path(y.map((_, t) => t), y, css("--ink"), 1.6);
       y.forEach((v, t) => plot.dot(t, v, 2, css("--ink")));
@@ -327,16 +406,16 @@ Lab.register({
       $("#board").innerHTML = `<tr><th style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">#</th><th style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">Method</th>` +
         cols.map(([k, t]) => `<th data-k="${k}" style="cursor:pointer;text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);font-weight:${k === sortKey ? 700 : 500};color:${k === sortKey ? "var(--ink)" : "var(--muted)"};white-space:nowrap">${t}${k === sortKey ? " ▾" : ""}</th>`).join("") + `</tr>` +
         ok.map((r, i) => `<tr style="${i === 0 ? "background:var(--accent-soft)" : ""}"><td style="padding:5px 6px;border-bottom:1px solid var(--grid);color:var(--muted)">${i + 1}</td>
-          <td style="padding:5px 6px;border-bottom:1px solid var(--grid);min-width:150px;max-width:220px"><span style="white-space:nowrap"><i style="width:12px;height:4px;border-radius:2px;display:inline-block;background:${colr(r.col)};margin-right:6px;vertical-align:middle"></i>${r.name}</span><br><span style="font:11px/1.35 var(--font-mono);color:var(--muted);display:inline-block">${pdesc(r.p) || "no settings"}</span></td>` +
+          <td style="padding:5px 6px;border-bottom:1px solid var(--grid);min-width:150px;max-width:220px"><span style="white-space:nowrap"><i style="width:12px;height:4px;border-radius:2px;display:inline-block;background:${colr(r.col)};margin-right:6px;vertical-align:middle"></i>${r.name}</span><br><span style="font:11px/1.35 var(--font-mono);color:var(--muted);display:inline-block">${r.sub || pdesc(r.p) || "no settings"}</span></td>` +
           cols.map(([k]) => `<td style="text-align:right;padding:5px 6px;border-bottom:1px solid var(--grid);font-family:var(--font-mono);${isBest(k, r) ? "font-weight:700;color:var(--good)" : ""}">${show(k, r[k])}</td>`).join("") + `</tr>`).join("") +
         res.filter((r) => r.na).map((r) => `<tr><td></td><td colspan="8" style="padding:5px 6px;color:var(--muted)">${r.name}: ${r.na}</td></tr>`).join("");
       $("#board").querySelectorAll("th[data-k]").forEach((th) => th.addEventListener("click", () => { sortKey = th.dataset.k; draw(); }));
       $("#win").innerHTML = ok.length ? `<span class="pill ok">${ok[0].name}</span>` : "–";
 
-      $("#about").innerHTML = M.map((m) => {
+      $("#about").innerHTML = M.filter((m) => m.id !== "paste" || pasted).map((m) => {
         const [what, pro, con, use] = ABOUT[m.id], r = res.find((x) => x.id === m.id), rank = ok.indexOf(r) + 1;
         return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:6px;align-content:start">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-family:var(--font-display)"><i style="width:12px;height:4px;border-radius:2px;display:inline-block;background:${colr(m.col)};margin-right:6px;vertical-align:middle"></i>${m.name}</b>${rank ? `<span class="pill ${rank === 1 ? "ok" : "idle"}">#${rank} here</span>` : ""}</div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-family:var(--font-display)"><i style="width:12px;height:4px;border-radius:2px;display:inline-block;background:${colr(m.col)};margin-right:6px;vertical-align:middle"></i>${m.id === "paste" ? pasted.name : m.name}</b>${m.pre && !r ? `<span class="pill idle">not loaded</span>` : ""}${rank ? `<span class="pill ${rank === 1 ? "ok" : "idle"}">#${rank} here</span>` : ""}</div>
           <div style="font-size:.88rem">${what}</div>
           <div style="font-size:.85rem"><span style="color:var(--good);font-weight:600">+ </span>${pro}</div>
           <div style="font-size:.85rem"><span style="color:var(--bad);font-weight:600">− </span>${con}</div>
@@ -377,6 +456,13 @@ Lab.register({
     $("#fwNoise").addEventListener("change", drawWins); $("#fwH").addEventListener("change", drawWins); $("#pre").addEventListener("change", drawWins);
     drawWins();
     $("#newd").addEventListener("click", () => { seed++; if ($("#pre").value === "own") $("#pre").value = "seasonal"; makeData(); draw(); });
+    $("#tsList").addEventListener("click", (e) => { const b = e.target.closest("[data-load]"); if (b) { TS.load(b.dataset.load, () => { if (alive) TS.state[b.dataset.load].status === "loading" ? drawModels() : draw(); }); drawModels(); } });
+    $("#pUse").addEventListener("click", () => {
+      const v = $("#pVals").value.split(/[\s,;]+/).filter(Boolean).map(Number), { tr, h } = want;
+      if (v.some((x) => !isFinite(x))) { $("#pMsg").textContent = "Some entries aren't plain numbers."; return; }
+      if (v.length !== h) { $("#pMsg").textContent = `That's ${v.length} values; the holdout has ${h} periods.`; return; }
+      pasted = { name: Lab.code.esc($("#pName").value.trim() || "Pasted forecast"), fc: v, key: sig(tr, h) }; hidden.delete("paste"); $("#pMsg").textContent = "Added to the chart and the scoreboard."; draw();
+    });
     $("#useOwn").addEventListener("click", () => {
       const v = $("#own").value.split(/[\s,;]+/).filter(Boolean).map(Number);
       if (v.some((x) => !isFinite(x))) { $("#ownMsg").textContent = "Some entries aren't plain numbers. Remove currency signs and thousands separators."; return; }
@@ -385,6 +471,7 @@ Lab.register({
     });
 
     makeData(); draw();
-    return watch([plot.c], (resized) => { if (resized) plot.resize(); draw(); });
+    const stop = watch([plot.c], (resized) => { if (resized) plot.resize(); draw(); });
+    return () => { alive = false; stop && stop(); };
   },
 });

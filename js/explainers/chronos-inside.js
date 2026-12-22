@@ -87,7 +87,7 @@ Lab.register({
         <div class="ctrl"><label for="np">Sampled paths <output id="npV"></output></label><input type="range" id="np" min="5" max="200" step="5" value="50"></div>
         <div class="readouts" id="ro"></div>
         <div class="btns"><button class="btn" id="resamp" type="button">Sample again</button><button class="btn" id="resim" type="button">New data</button><button class="btn" id="reset" type="button">Reset</button></div>
-        <p class="hint" style="margin:6px 0 0">The next-token step here is a stand-in: it looks up the 40 most similar 12-month shapes in a library of 120 simulated series. The real model is a trained transformer, but it is used in exactly this way.</p>`,
+        <p class="hint" style="margin:6px 0 0">The next-token step here is a stand-in: it looks up the 40 most similar 12-month shapes in a library of 120 simulated series. The real model is a trained transformer, but it is used in exactly this way. To run the real one on your own numbers, load it in the <a href="#forecast-lab">forecast lab</a>.</p>`,
       notes: `
         <section>
           <h2>The four steps, in plain words</h2>
