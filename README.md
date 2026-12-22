@@ -34,7 +34,7 @@ A **Which method when?** page has flowcharts for choosing a forecasting method, 
 
 A **Research** page lists recent studies and posts in these areas, each with a plain-English summary, why it matters, and links to the explainers that cover the idea. Filter by topic, type and date; sort newest or oldest first. The recent list lives in `js/research.js` and is refreshed weekly. A second collection of **landmark** papers (older, much-cited work the methods come from, with OpenAlex citation counts) lives in `js/research-landmarks.js`. A third collection of **discussions** (much-shared blog posts, essays, tutorials and forum threads, each with what to read it for) lives in `js/research-discussions.js`. Switch between them with Everything / Recent / Landmarks / Discussions.
 
-A **Concept map** page (`#map`) shows how the topics connect: a web of 20 themes, then the topics inside a theme, then one topic with what to learn first, where it leads, its alternatives and what it works with. Its search box also finds pages by glossary term. Every explainer links to its own place on the map.
+A **Concept map** page (`#map`) shows how the topics connect: a round web of 20 themes that you zoom into to reach the topics, then one topic with what to learn first, where it leads, its alternatives and what it works with. Its search box also finds pages by glossary term. Every explainer links to its own place on the map.
 
 The home page also groups pages into **learning paths**: Start-to-finish case studies, Forecasting from zero, Inventory and supply chain, Supply chain money, Supply chain risk, Optimization and network design, Data quality, Data cleaning, Statistics for decisions, Machine learning foundations, More machine-learning models, and How LLMs work.
 
@@ -63,7 +63,7 @@ js/papers.js            one-line summaries shown under research-paper links
 js/glossary.js          glossary terms and their cross-links
 js/choose.js            "Which method when?" decision flowcharts
 js/map-data.js          concept map: themes, short names and the links between topics
-js/map-page.js          concept map page: the three views, line drawing and search
+js/map-page.js          concept map page: the zoomable web, the view of one topic, and search
 js/research.js          Research list (one object per study or post)
 js/research-landmarks.js  Landmark papers for the Research tab (landmark: true)
 js/research-discussions.js  Standout posts and threads for the Research tab (discussion: true)
