@@ -71,6 +71,9 @@ js/research-page.js     Research page: filters, sorting, cards
 js/ai-prompts.js        "Prompt for an AI" section: builder, copy button, general good practice per kind of model
 js/ai-prompts-pages.js  per-explainer prompt briefs (goal, clarifying questions, essentials, pitfalls)
 js/cnn-data.js          weights of the small digit-reading CNN, plus sample MNIST digits
+js/tsfm.js              Lab.tsfm: downloads the pre-trained Chronos models on request and forecasts with them
+js/tsfm-engine.js       runs the Chronos models in plain JavaScript and WebAssembly (in a Web Worker)
+models/                 the Chronos weights, their licence and how they were converted
 js/gbm.js               small gradient-boosting helper (used by global ML forecasting, the model zoo and tuning)
 js/sarima.js            seasonal ARIMA by exact maximum likelihood (used by the SARIMA page and the Forecast lab)
 js/code-tabs.js         Lab.code.block: code snippets with Python / R / SQL / Excel tabs; the chosen language is remembered
