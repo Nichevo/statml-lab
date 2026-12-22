@@ -1308,6 +1308,14 @@
       q: ["Which inputs are likely to move together?", "Which output and percentile matter for the decision (e.g. the 90th percentile cost)?", "Which inputs are uncertain, and what ranges or data exist for each?"],
       m: ["Choose distributions per input (triangular, PERT, lognormal, empirical) with reasons.", "Add correlations (e.g. Iman–Conover or copula).", "Show the output distribution, percentiles and a tornado of contributions."],
     },
+    "sensitivity-analysis": {
+      k: "risk",
+      thing: "sensitivity analysis",
+      t: "Run a sensitivity analysis on my model or business case: which inputs move the result most, where the decision flips, and which inputs interact.",
+      q: ["What is the result, and what decision does it feed (for example launch if profit is above zero)?", "What is the formula or model, and can it be run thousands of times?", "For each input, what are the base value and a realistic low and high, and where do those come from?", "Which inputs tend to move together, and which are fixed by contract or are our own choice?"],
+      m: ["Set every range at the same confidence level (e.g. P10 to P90) and record its source.", "Produce a tornado and a spider plot, and the break-even value of each input, marking those inside their range.", "Compute first-order and total Sobol indices with confidence intervals (SALib in Python, the sensitivity package in R); for many inputs or a slow model, screen with Morris first.", "Show two-way tables for the pairs with the largest interactions."],
+      p: ["Using the same ±10% for every input, which ignores how uncertain each one really is.", "Dropping an input because its one-at-a-time swing is small, without checking its total index.", "Reading Sobol shares as if inputs were independent when they are correlated."],
+    },
     "supplier-disruption": {
       k: "risk",
       thing: "supplier disruption risk model",

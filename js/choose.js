@@ -224,6 +224,7 @@
           ["A history of results", L("VaR and CVaR", "var-cvar", "Read the loss beaten 1 time in 20, and the average beyond it, off your sorted history.")],
           ["Ranges for each driver", L("Monte Carlo risk simulation", "monte-carlo-risk", "Simulate thousands of combinations of the drivers and read off P10, P90 and the chance of a loss.")],
         ])],
+        ["Which of my guesses or inputs matters most", L("Sensitivity analysis", "sensitivity-analysis", "Move each input across its range, find the break-even values, then vary everything together to catch interactions.")],
         ["Which suppliers or sites could hurt us most", L("Time to recover / time to survive", "supplier-disruption", "Compare recovery time with how long you can last without each site; add concentration (HHI).")],
         ["How to rank a long list of risks quickly", Q("What kind of list?", [
           ["Business risks in a register", L("Risk matrix", "risk-matrix", "Likelihood × impact bands; quick, but check the top risks in money.")],
