@@ -16,6 +16,8 @@ One row per item and date, with a header row.
 | The model's starting point (`shap_base`, expected value, intercept) | Recommended, so the page can check that everything adds up |
 | Product, store or other groups; actual sales; driver values | Optional |
 
+Past periods don't need a forecast. Rows with only actual sales, or a separate past sales file with the same product and store columns, are used for the season and for comparing with earlier years. You choose which periods the main graph shows.
+
 `sample-model-output.csv` is an example: a LightGBM model's output on simulated ice cream sales.
 
 ## Export it from LightGBM
