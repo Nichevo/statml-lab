@@ -30,6 +30,29 @@ Object.assign(Lab.maths, {
 <h3>Tornado chart</h3>
 <p>Move one input to its P10 and P90 while holding the others at their medians, and record the swing in Y. Ranking inputs by swing shows where better information would reduce uncertainty most.</p>`,
 
+  "sensitivity-analysis": String.raw`
+<h3>One at a time</h3>
+<p>For a model \(Y = g(x_1, \dots, x_k)\) with base point \(\mathbf b\), low \(l_i\) and high \(h_i\), the tornado bar for input i runs between \(g(\mathbf b; x_i = l_i)\) and \(g(\mathbf b; x_i = h_i)\). For small changes the slope is what counts:</p>
+\[ \Delta Y \approx \frac{\partial g}{\partial x_i}\,\Delta x_i, \qquad \text{elasticity} = \frac{\partial g}{\partial x_i}\cdot\frac{x_i}{Y}. \]
+<p>Elasticity is the % change in Y per 1% change in the input. It blows up when Y is near zero, so this page shows the dollar change per 1% instead.</p>
+<h3>This page's model</h3>
+<p>With demand D, price p, unit cost c, freight f, overtime premium o, capacity C and fixed cost F:</p>
+\[ \Pi = D(p - c - f) - o\,\max(0, D - C) - F . \]
+<p>The slope in D is the margin \(p - c - f\) below capacity and \(p - c - f - o\) above it, which is the bend in the spider plot. The slope in o is \(-\max(0, D - C)\): zero whenever demand is within capacity.</p>
+<h3>Break-even value</h3>
+<p>Solve \(g(\mathbf b; x_i = x_i^\ast) = 0\). For price: \(p^\ast = \big(F + o\max(0, D - C)\big)/D + c + f\).</p>
+<h3>Interaction of two changes</h3>
+\[ I_{ij} = \big[g(h_i, h_j) - g(\mathbf b)\big] - \big[g(h_i, b_j) - g(\mathbf b)\big] - \big[g(b_i, h_j) - g(\mathbf b)\big]. \]
+<p>It is zero when the two effects simply add.</p>
+<h3>Sobol indices</h3>
+<p>Treat the inputs as independent random variables and write \(X_{\sim i}\) for all of them except i:</p>
+\[ S_i = \frac{\operatorname{Var}\big(E[Y \mid X_i]\big)}{\operatorname{Var}(Y)}, \qquad T_i = \frac{E\big[\operatorname{Var}(Y \mid X_{\sim i})\big]}{\operatorname{Var}(Y)} . \]
+<p>\(\sum S_i \le 1\), with equality when there are no interactions; \(T_i \ge S_i\), and \(\sum T_i \ge 1\).</p>
+<h3>Estimating them</h3>
+<p>Draw two independent sets of N runs, A and B. Let \(A_B^{(i)}\) be set A with only column i taken from B. Jansen's formulas compare pairs of runs:</p>
+\[ T_i \approx \frac{1}{2N\,V}\sum_{n=1}^{N}\big(g(A)_n - g(A_B^{(i)})_n\big)^2, \qquad S_i \approx 1 - \frac{1}{2N\,V}\sum_{n=1}^{N}\big(g(B)_n - g(A_B^{(i)})_n\big)^2 . \]
+<p>The first pair differs only in input i. The second pair shares only input i. The cost is \(N(k + 2)\) runs of the model: 160,000 here.</p>`,
+
   "supplier-disruption": String.raw`
 <h3>Time to recover vs time to survive</h3>
 <p>For each site or supplier j, time to recover (TTR) is how long until supply is restored after a disruption. Time to survive (TTS) is how long you can keep meeting demand without it, using stock, other sources and spare capacity:</p>

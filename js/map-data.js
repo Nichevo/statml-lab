@@ -169,6 +169,7 @@ Lab.mapData = {
     "investment-appraisal": ["money", "Comparing investments", { first: ["roi"], with: ["monte-carlo-risk", "value-of-information"] }],
 
     "monte-carlo-risk": ["risk", "Monte Carlo risk", { first: ["distributions"], vs: ["stress-test"] }],
+    "sensitivity-analysis": ["risk", "Sensitivity analysis", { first: ["cost-margin"], vs: ["stress-test"], with: ["monte-carlo-risk", "value-of-information", "investment-appraisal", "linear-programming"] }],
     "var-cvar": ["risk", "VaR and CVaR", { first: ["distributions"], with: ["monte-carlo-risk", "supplier-disruption"] }],
     "risk-matrix": ["risk", "Risk matrix and FMEA", { vs: ["var-cvar"], with: ["supplier-disruption"] }],
     "supplier-disruption": ["risk", "Supplier disruption", { with: ["stress-test"] }],

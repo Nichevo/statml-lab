@@ -72,7 +72,7 @@ Lab.register({
         </section>
         <section>
           <h2>Tornado charts and what to do next</h2>
-          <p>The tornado moves one input at a time from its P10 to its P90 and holds the rest at their averages. The longest bar is where a hedge (an FX forward), a contract (fixed freight) or better information (a pre-season order book, see <a href="#value-of-information">value of information</a>) pays back most. Inputs with short bars can stay as single numbers.</p>
+          <p>The tornado moves one input at a time from its P10 to its P90 and holds the rest at their averages. The longest bar is where a hedge (an FX forward), a contract (fixed freight) or better information (a pre-season order book, see <a href="#value-of-information">value of information</a>) pays back most. Inputs with short bars can usually stay as single numbers, unless they interact with another input: see <a href="#sensitivity-analysis">sensitivity analysis</a>.</p>
         </section>
         <section>
           <h2>Try this</h2>
