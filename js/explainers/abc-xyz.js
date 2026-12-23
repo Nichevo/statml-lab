@@ -92,7 +92,7 @@ Lab.register({
             <li><b>XYZ:</b> work out each item's coefficient of variation from its weekly (or monthly) demand. X: steady (CV &lt; 0.5). Y: variable (0.5–1). Z: erratic (&gt; 1).</li>
           </ol>
           <div class="eq">CV = standard deviation of demand / mean demand</div>
-          <p>The cut-offs are conventions, not laws. Adjust them to your business and look at how many items land in each box.</p>
+          <p>The first step is a <a href="#pareto">Pareto analysis</a>, which also works for ranking the causes of a problem. The cut-offs are conventions, not laws. Adjust them to your business and look at how many items land in each box.</p>
         </section>
         <section>
           <h2>Functional vs innovative products</h2>

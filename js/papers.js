@@ -152,6 +152,12 @@
     // Hierarchies
     "https://doi.org/10.1080/01621459.2018.1448825": "Introduced MinT reconciliation, which uses the forecast error covariance to make forecasts add up across a hierarchy. Reconciled forecasts are usually more accurate than bottom-up or top-down.",
 
+    // Pareto analysis
+    "https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf": "Juran, who coined 'the vital few and the trivial many', explains that he put the wrong name on the principle: Pareto only studied how wealth is spread, and the cumulative curves should have been credited to Lorenz.",
+    "https://ideas.repec.org/a/bes/amstat/v60y2006mnovemberp332-334.html": "Adds a range to each bar of a Pareto chart, simulated as if every category were equally likely and then sorted. Bars outside their range are the ones worth acting on, since sorting makes even pure noise look like a ranking.",
+    "https://arxiv.org/abs/cond-mat/0412004": "A readable review of quantities such as city sizes, earthquakes and personal fortunes, where a few very large values hold much of the total, with the evidence for each and the main theories of what produces the pattern.",
+    "https://doi.org/10.1007/s11002-017-9442-5": "Tested the 80/20 rule on six years of purchases by over 100,000 households. On average the top 20% of a brand's buyers made about 73% of its sales, with higher shares for niche brands and lower ones for big or heavily promoted brands.",
+    "https://doi.org/10.1007/s11002-019-09490-y": "Repeated the 80/20 test on 339 listed companies outside packaged goods. The top 20% of customers made about 67% of sales on average, less for subscription businesses (59%). Early results suggest profit is much more concentrated than sales.",
     // Data quality
     "https://doi.org/10.1093/biomet/41.1-2.100": "Introduced the CUSUM chart, which adds up small deviations so a persistent shift is caught faster than with point-by-point limits. Still a standard change-detection tool.",
     "https://arxiv.org/abs/1801.00718": "Surveys offline change-point methods, organised by cost function, search method and penalty. Comes with the Python package ruptures.",

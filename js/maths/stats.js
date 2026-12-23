@@ -162,6 +162,23 @@ Object.assign(Lab.maths, {
 <h3>Adjusted p-values</h3>
 <p>BH-adjusted values are \(\tilde p_{(i)} = \min_{j \ge i}\min\!\left(1, \frac{m}{j}p_{(j)}\right)\); reject wherever \(\tilde p \le q\).</p>`,
 
+  "pareto": String.raw`
+<h3>Shares and running shares</h3>
+<p>Cause i has \(n_i\) events costing \(c_i\) each, so its damage is \(v_i = n_i c_i\). Sort so that \(v_{(1)} \ge v_{(2)} \ge \dots \ge v_{(k)}\). The running share after j causes is</p>
+\[ C_j = \frac{\sum_{i \le j} v_{(i)}}{\sum_{i=1}^{k} v_{(i)}} . \]
+<p>The vital few for a cut-off q are the first \(m = \min\{j : C_j \ge q\}\) causes. Removing a fraction r of the top N causes lowers the total by \(r\,C_N\), so \(C_N\) is the most you can gain from them.</p>
+<h3>Where 80/20 comes from</h3>
+<p>If sizes follow a Pareto distribution, \(P(V > v) = (v_{\min}/v)^{\alpha}\) with \(\alpha > 1\), the top share p of causes holds</p>
+\[ L(p) = p^{\,1 - 1/\alpha} \]
+<p>of the total. Setting \(L(0.2) = 0.8\) gives \(1 - 1/\alpha = \ln 0.8/\ln 0.2 = 0.139\), so \(\alpha = \ln 5/\ln 4 \approx 1.16\). The pattern repeats inside itself: \(L(p^2) = L(p)^2\), so the top 4% hold 64%. As \(\alpha \to \infty\) all causes are equal and \(L(p) = p\).</p>
+<h3>Could the ranking be luck?</h3>
+<p>If n separate events fall on k equally likely causes, each count averages \(\bar n = n/k\), and</p>
+\[ \chi^2 = \sum_{i=1}^{k} \frac{(n_i - \bar n)^2}{\bar n} \]
+<p>is close to a chi-square distribution with \(k - 1\) degrees of freedom (when \(\bar n\) is about 5 or more). Sorting always produces a falling staircase, so each bar is compared with the simulated 2.5% to 97.5% range of the count at the same <i>rank</i>, not of a single cause.</p>
+<p>To compare the first two causes, given their combined count the split would be even if they were equally common, so \(z = (n_{(1)} - n_{(2)})/\sqrt{n_{(1)} + n_{(2)}}\) is roughly standard normal.</p>
+<h3>Assumptions</h3>
+<p>The checks treat events as independent. Events that arrive in bursts (one storm, fifty late loads) vary more than this, so the checks then make a ranking look surer than it is. The first-against-second check is also a little too confident, because the two were picked for being largest. The ranges cover each rank on its own, so with many bars one can fall just outside by chance.</p>`,
+
   "spc-control-charts": String.raw`
 <h3>Shewhart limits</h3>
 <p>For an individuals chart, estimate σ from the average moving range, since it is less affected by shifts than the overall SD:</p>

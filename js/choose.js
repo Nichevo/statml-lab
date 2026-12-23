@@ -87,6 +87,7 @@
           ["When did a series change, and how sure am I?", L("Bayesian change points", "bayesian-change-points", "A probability for how long the current regime has lasted, updated every week.")],
           ["The effect of a change, with a comparison group", L("Difference-in-differences", "diff-in-diff", "Compare how much the changed group moved with how much an untouched group moved.")],
         ])],
+        ["Which few causes make most of a problem?", L("Pareto analysis (80/20)", "pareto", "Rank causes by total damage and fix the few that make most of it.")],
         ["Is my process still running normally?", L("Control charts (SPC)", "spc-control-charts", "Plot the measure with 3-sigma limits from a stable period; investigate points outside or unusual runs.")],
         ["How big must my trial be?", L("A/B test power and sample size", "ab-power", "Stores or weeks needed to detect the lift you care about.")],
         ["How sure is my estimate?", Q("What are you estimating?", [
