@@ -142,6 +142,7 @@ Lab.mapData = {
     "inventory-simulation": ["safety", "Simulating inventory", { first: ["reorder-point"], with: ["inventory-policies", "monte-carlo-risk"] }],
     "risk-pooling": ["safety", "Risk pooling", { first: ["reorder-point"], with: ["network-design"] }],
     "supply-network": ["safety", "Stock across a network", { first: ["risk-pooling", "lead-time-error"], with: ["network-design"] }],
+    "cycle-counting": ["safety", "Stock record accuracy", { first: ["reorder-point"], with: ["abc-xyz", "drp", "pareto"] }],
     "abc-xyz": ["safety", "ABC/XYZ groups", { with: ["service-level-cost", "cost-to-serve"] }],
     "case-cold-brew": ["safety", "Case study: cold brew", { first: ["exponential-smoothing", "forecast-accuracy", "reorder-point"], with: ["service-level-cost", "inventory-policies", "supplier-disruption"] }],
 
@@ -154,7 +155,10 @@ Lab.mapData = {
     "rl-ordering": ["ordering", "Learning when to reorder", { first: ["inventory-policies"], vs: ["decision-focused"] }],
 
     "level-vs-chase": ["planning", "Level vs chase", { with: ["linear-programming"] }],
-    "mrp-bom": ["planning", "MRP and BOMs", { first: ["reorder-point"], with: ["frozen-zones"] }],
+    "planning-systems": ["planning", "How planning systems fit", { with: ["level-vs-chase"], vs: ["inventory-policies"] }],
+    "drp": ["planning", "DRP", { first: ["reorder-point", "planning-systems"], with: ["supply-network", "lead-time-error"] }],
+    "mrp-bom": ["planning", "MRP and BOMs", { first: ["drp", "planning-systems"], with: ["frozen-zones"] }],
+    "available-to-promise": ["planning", "Available-to-promise", { first: ["drp"], with: ["shortage-allocation", "frozen-zones"] }],
     "frozen-zones": ["planning", "Frozen zones", { with: ["level-vs-chase"] }],
     "plant-shutdown": ["planning", "Plant shutdowns", { first: ["level-vs-chase"], with: ["carrying-cost", "frozen-zones"] }],
     "monthly-to-weekly": ["planning", "Monthly to weekly", { first: ["seasonal-decomposition"], with: ["mrp-bom", "lead-time-error"] }],
@@ -165,6 +169,7 @@ Lab.mapData = {
     "cost-margin": ["money", "Landed cost and margin", {}],
     "tariffs": ["money", "Tariffs", { first: ["cost-margin"], with: ["network-design", "stress-test"] }],
     "carrying-cost": ["money", "Carrying cost", { first: ["cost-margin"] }],
+    "fifo-lifo": ["money", "FIFO and LIFO", { first: ["cost-margin"], with: ["carrying-cost", "newsvendor"] }],
     "cost-to-serve": ["money", "Cost to serve", { first: ["cost-margin"], with: ["freight"] }],
     "freight": ["money", "Freight", { first: ["carrying-cost"], with: ["tsp", "moq"] }],
     "cash-to-cash": ["money", "Cash-to-cash", { first: ["carrying-cost"], with: ["roi"] }],

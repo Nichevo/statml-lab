@@ -188,6 +188,9 @@
           ["Freight: full loads vs smaller shipments", L("Freight trade-offs", "freight", "Bigger loads cost less per unit but add stock.")],
         ])],
         ["What to make or buy, and when", Q("What's the question?", [
+          ["Shipments to several warehouses from a sales forecast", L("DRP", "drp", "Forecast, stock on hand and lead times become a shipment plan and a stock forecast.")],
+          ["Which planning system fits my business", L("How planning systems fit together", "planning-systems", "S&OP, DRP, MPS, MRP, ERP, and pull systems, compared on the same demand.")],
+          ["What date to promise a customer", L("Available-to-promise", "available-to-promise", "Stock and planned supply that nobody has claimed yet.")],
           ["Components for a production schedule", L("MRP and bills of materials", "mrp-bom", "Explode the schedule through the BOM and lead times to get planned orders.")],
           ["How many weeks each order should cover", L("Lot sizing (Wagner–Whitin)", "lot-sizing", "The optimal plan by dynamic programming, against Silver–Meal and other quick rules.")],
           ["Not enough stock for every customer", L("Shortage allocation", "shortage-allocation", "First come, pro rata, priority tiers and what each does to fairness and order inflation.")],
@@ -201,6 +204,8 @@
         ])],
         ["Why do the numbers look strange?", Q("What's happening?", [
           ["Orders swing more than sales", L("Bullwhip effect", "bullwhip-effect", "Batching and over-reaction amplify swings up the chain.")],
+          ["The system shows stock but the shelf is empty", L("Stock record accuracy", "cycle-counting", "Small unseen losses stop reordering; counting a little every day fixes it.")],
+          ["Goods expire, or profit moves with purchase prices", L("FIFO and LIFO", "fifo-lifo", "Which stock goes first, on the shelf and in the books.")],
           ["Stock-outs hide real demand", L("Censored demand", "censored-demand", "Sales stop at zero stock; true demand was higher.")],
         ])],
         ["How to route or schedule", Q("What kind of problem?", [

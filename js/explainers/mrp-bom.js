@@ -65,7 +65,8 @@ Lab.register({
         <div class="ctrl"><label>Order rule</label><div class="seg" id="rs" style="flex-wrap:wrap">${RULES.map(([k, n]) => `<button type="button" data-r="${k}">${n}</button>`).join("")}</div></div>
         <div class="ctrl" id="lotC"><label for="lot">Lot size <output id="lotV"></output></label><input type="range" id="lot" min="0" max="1000" step="10"></div>
         <div class="readouts" id="ro"></div>
-        <div class="btns"><button class="btn" id="reset" type="button">Reset everything</button></div>`,
+        <div class="btns"><button class="btn" id="fromDrp" type="button">Use the DRP plan</button><button class="btn" id="reset" type="button">Reset everything</button></div>
+        <p class="hint" id="drpMsg">Fills the master schedule with the gift packs the <a href="#drp">DRP page</a> asks the plant for.</p>`,
       notes: `
         <section>
           <h2>The MRP record, row by row</h2>
@@ -87,7 +88,8 @@ Lab.register({
             <li><b>Fixed lead times.</b> MRP assumes lead times are fixed and capacity is unlimited. Real suppliers vary (see <a href="#inventory-simulation">inventory simulation</a>), and plants fill up.</li>
             <li><b>Garbage in.</b> Wrong stock records or a wrong bill flows straight into wrong orders for every part.</li>
           </ul>
-          <p>Choosing lot sizes well is its own problem: see <a href="#lot-sizing">lot sizing</a>.</p>
+          <p>Choosing lot sizes well is its own problem: see <a href="#lot-sizing">lot sizing</a>. Wrong stock counts have their own page too: <a href="#cycle-counting">stock record accuracy</a>.</p>
+          <p>The master schedule has to come from somewhere. For finished goods sold through warehouses, that is <a href="#drp">DRP</a>. The whole chain is in <a href="#planning-systems">how planning systems fit together</a>.</p>
         </section>
         <section>
           <h2>Try this</h2>
@@ -208,6 +210,11 @@ Lab.register({
     $("#rs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const it = items[sel]; it.rule = b.dataset.r; if (it.rule !== "l4l" && !it.lot) it.lot = it.unit === "kg" ? 10 : 200; controls(); draw(); });
     [["lt", "lt"], ["oh", "oh"], ["ss", "ss"], ["lot", "lot"]].forEach(([id, k]) => $("#" + id).addEventListener("input", () => { items[sel][k] = +$("#" + id).value; draw(); }));
     $("#c1").addEventListener("click", (e) => { const b = $("#c1").getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, hit = boxes.find(([, bx, by, bw, bh]) => x >= bx && x <= bx + bw && y >= by && y <= by + bh); if (hit) { sel = hit[0]; controls(); draw(); } });
+    $("#fromDrp").addEventListener("click", () => {
+      const own = Lab.drp.current, r = own ? null : Lab.drp.plan(Lab.drp.defaults()).C, from = own || r.ship.map((v, i) => v + (i ? 0 : r.late));
+      mps = from.slice(0, W); mpsInputs(); draw();
+      $("#drpMsg").innerHTML = `Master schedule taken from ${own ? "your plan on the" : "the starting plan of the"} <a href="#drp">DRP page</a>: ${mps.join(", ")}. DRP plans in lots, so the weeks are uneven. A planner would smooth them before running MRP.`;
+    });
     $("#reset").addEventListener("click", () => { reset(); sel = "ET"; mpsInputs(); controls(); draw(); });
     draw();
     return watch([$("#c1"), $("#c2"), $("#c3")], draw);

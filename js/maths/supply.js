@@ -377,6 +377,72 @@ Object.assign(Lab.maths, {
 <h3>Why (s, S) is optimal</h3>
 <p>Scarf (1960) proved that with a fixed order cost K, linear holding and shortage costs, and independent demand, an (s, S) rule minimises expected cost. The proof shows the cost-to-go function is "K-convex": \(K + G(S) \ge G(x) + \ldots\), so ordering is worthwhile only below a threshold, and then always up to the same level. With K = 0 the gap S − s shrinks to zero, giving a base-stock rule.</p>`,
 
+  "drp": String.raw`
+<h3>One site</h3>
+<p>For site i in week t, with forecast \(f\), stock \(I\), goods in transit \(SR\), safety stock \(SS\), multiple \(M\) and lead time \(L\):</p>
+\[ \text{net}_{i,t} = \max\big(0,\; SS_i - (I_{i,t-1} + SR_{i,t} - f_{i,t})\big), \qquad A_{i,t} = M_i\left\lceil \frac{\text{net}_{i,t}}{M_i}\right\rceil \]
+\[ I_{i,t} = I_{i,t-1} + SR_{i,t} + A_{i,t} - f_{i,t}, \qquad S_{i,t} = A_{i,t+L_i}. \]
+<p>\(A\) is the planned arrival and \(S\) the planned shipment. Arrivals in weeks \(t \le L_i\) would have had to leave before week 1, so they are late.</p>
+<h3>The supplying site</h3>
+<p>Its demand is \(f_{C,t} = \sum_i S_{i,t}\), and the same equations apply. The time a forecast must cover is at least the longest sum of lead times along the network.</p>
+<h3>Why shipments are lumpier than sales</h3>
+<p>With steady demand \(d\) and multiple \(M\), shipments of M leave every \(M/d\) weeks on average. Stock then swings between SS and SS + M, so average stock is about \(SS + M/2\) (measured just before and after arrivals).</p>
+<h3>Safety stock</h3>
+<p>DRP doesn't calculate SS. With weekly replanning, a common choice is \(SS = z\,\sigma_{L+1}\), where \(\sigma_{L+1}\) is the standard deviation of the total forecast error over the lead time plus the review week. Use forecasts made that far ahead when measuring it.</p>`,
+
+  "planning-systems": String.raw`
+<h3>The four rules in the race</h3>
+<p>Each week t, with inventory position P (stock plus orders under way), average demand d, lead time L, buffer b and container C:</p>
+<ul>
+<li><b>Reorder point:</b> if \(P \le d(L+1) + b\), order lots of Q until P is above it.</li>
+<li><b>Kanban:</b> \(N = \lceil (d(L+1) + b)/C \rceil\) cards; order \(\lfloor (NC - P)/C \rfloor\) containers.</li>
+<li><b>MRP / DRP:</b> order \(C\lceil (\sum_{u=t}^{t+L} \hat f_u + b - P)/C\rceil\) when positive.</li>
+<li><b>DDMRP:</b> with average weekly use from the last 8 weeks \(a_t\): red \(= a_t(L+1)\beta\), yellow \(= a_t(L+1)\), green \(= a_t\max(1, L/2)\). Net flow = P − known spikes. If net flow ≤ red + yellow, order up to the top of green.</li>
+</ul>
+<p>The race uses its own simple version of the DDMRP zones: \(\beta\) is tuned to the service target, in place of the lead time and variability factors in the published method.</p>
+<h3>Same service first, then compare</h3>
+<p>Fill rate \(= \sum \text{sold} / \sum \text{demand}\) rises with the buffer, so bisection finds the smallest buffer that reaches the target. Average stock at that buffer is the score.</p>
+<h3>Why known peaks matter</h3>
+<p>A rule that only knows the average must hold stock for every deviation from it, including the predictable ones. A forecast-driven rule holds stock only for the forecast error. So its buffer scales with \(\sigma_{\text{error}}\), and the others' with \(\sigma_{\text{demand}}\). It wins when \(\sigma_{\text{error}} < \sigma_{\text{demand}}\).</p>`,
+
+  "available-to-promise": String.raw`
+<h3>Cumulative ATP with look-ahead</h3>
+<p>With stock \(I_0\), planned supply \(M_t\) and booked orders \(O_t\):</p>
+\[ B_t = I_0 + \sum_{u\le t} (M_u - O_u), \qquad \text{ATP}^{cum}_t = \max\big(0,\; \min_{s \ge t} B_s\big). \]
+<p>Promising q units in week t lowers \(B_s\) by q for every \(s \ge t\). All existing orders stay covered exactly when none of those falls below zero, which is \(q \le \min_{s\ge t}B_s\).</p>
+<h3>Newly free per week</h3>
+\[ \text{ATP}_t = \text{ATP}^{cum}_t - \text{ATP}^{cum}_{t-1} \ge 0. \]
+<p>This is zero in most weeks without a new batch. The textbook version (a batch minus all orders until the next batch) gives the same numbers unless a batch is too small for those orders. Then the shortfall has to be taken from earlier batches, which the minimum does by itself.</p>
+<h3>First possible date</h3>
+<p>\(t^*(q, w) = \min\{t \ge w : \text{ATP}^{cum}_t \ge q\}\). Cumulative ATP never falls over time, so one pass from left to right finds it.</p>`,
+
+  "cycle-counting": String.raw`
+<h3>The gap</h3>
+<p>Let \(X_t\) be real stock and \(R_t\) the record. Sales and deliveries change both. Unseen losses change only X, so</p>
+\[ G_t = R_t - X_t = \sum_{u \le t} \text{loss}_u, \]
+<p>which can only grow until a count sets it to 0.</p>
+<h3>When ordering freezes</h3>
+<p>Orders are placed when \(R + \text{on order} \le s\). With an empty shelf X = 0, so R = G. If \(G > s\) and nothing is on order, no order is ever placed and no sale can lower R. With demand d and a loss share \(\ell\), the gap passes s after about \(s/(\ell d)\) days. For s = 75, d = 10 and \(\ell = 2\%\) that is around 375 days on average. The freeze starts earlier than that in unlucky years, and stockouts begin before it, as soon as G eats into the safety stock.</p>
+<h3>How often to count</h3>
+<p>Counting every T days keeps the expected gap below \(\ell d T\). To protect the safety stock, keep \(\ell d T\) well under SS.</p>
+<h3>Record accuracy</h3>
+\[ \text{IRA} = \frac{1}{n}\sum_i \mathbf 1\big[\,|C_i - R_i| \le \tau_i R_i\,\big]. \]
+<p>The net value difference \(\sum c_i(C_i - R_i)\) can be zero while IRA is poor, because pluses and minuses cancel.</p>`,
+
+  "fifo-lifo": String.raw`
+<h3>The identity</h3>
+\[ \text{opening} + \text{purchases} = \text{COGS} + \text{closing}. \]
+<p>The left side is the same for every method, so \(\text{COGS}_{LIFO} - \text{COGS}_{FIFO}\) equals the rise in \(\text{closing}_{FIFO} - \text{closing}_{LIFO}\) (the LIFO reserve). With equal opening stock the reserve is exactly the profit postponed so far.</p>
+<h3>Tax effect</h3>
+\[ \text{tax postponed} = \tau \times \text{LIFO reserve}. \]
+<p>Its real value is mostly the interest on that amount, as long as the layers stay in stock.</p>
+<h3>Rising prices</h3>
+<p>If cost grows at rate g per month and stock covers m months of sales, FIFO charges costs that are about m months old. Its cost of goods sold is lower by a factor of roughly \((1+g)^{-m}\). Fast-moving stock (small m) makes the choice matter less.</p>
+<h3>Average cost</h3>
+<p>The moving average is recalculated at each purchase: \(\bar c \leftarrow (q\bar c + Q c)/(q + Q)\). It always lies between the lowest and highest layer cost.</p>
+<h3>Shelf</h3>
+<p>Under FIFO nothing expires as long as each batch sells out within its life: for a shelf filled daily to S with demand d, that is roughly when \(S/d\) is less than the life. Under LIFO a batch sells only when the newer ones run out, so the leftovers age whatever S is. FEFO picks by expiry date and equals FIFO when every batch has the same life.</p>`,
+
   "mrp-bom": String.raw`
 <h3>Gross to net</h3>
 <p>For each item, in each period t:</p>
