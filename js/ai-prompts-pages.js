@@ -1191,6 +1191,21 @@
       q: ["At which levels will the numbers be reported (item, family, region, total)?", "Are some items much bigger than others?", "What metric is being rolled up, and what should it be weighted by?"],
       m: ["Recompute ratios from summed numerators and denominators rather than averaging ratios.", "Show where Simpson's paradox appears.", "State the weighting explicitly."],
     },
+    "pareto": {
+      k: "stats",
+      thing: "Pareto analysis",
+      t: "Find the few causes that make most of a problem in my data (such as late deliveries, stockouts or forecast error), check that the ranking is real, and recommend what to fix first.",
+      q: ["What is the problem, over what period, and is there one row per event with a recorded reason?", "What does each event cost (money, margin, hours), and does that differ by cause?", "How are reasons recorded, and how much is blank or 'Other'?", "Which causes can you act on, and roughly what would each fix cost?"],
+      m: [
+        "Clean the reason codes first: merge spelling variants, and report the size of blanks and 'Other'.",
+        "Rank by total damage (count × cost), show the ranking by count next to it, and point out causes that change place.",
+        "Draw the Pareto chart with both axes on one scale (right axis 100% = left axis total), and report the actual share made by the top causes instead of assuming 80/20.",
+        "Test counts against equal causes (chi-square, and a simulated range for each ranked bar), and bootstrap the ranking when ranking by cost.",
+        "Break the largest causes down by a second factor (carrier, site, product, weekday) until they can be acted on.",
+        "Rank fixes by expected saving ÷ cost of the fix, and set up a before/after check over equal periods.",
+      ],
+      p: ["Ranking by count when cost per event differs a lot", "Categories of uneven detail, or a large 'Other'", "Acting on an order that is only noise", "Treating 80/20 as a target the data must meet"],
+    },
     "spc-control-charts": {
       k: "stats",
       thing: "control chart system",

@@ -39,6 +39,7 @@ Lab.mapData = {
     "missing-data": ["cleaning", "Missing data", { first: ["data-cleaning"], with: ["ts-anomalies", "boosting-libraries"] }],
     "correlation-traps": ["cleaning", "Correlation traps", { with: ["outliers", "regression-pitfalls"] }],
     "rollup": ["cleaning", "Rolling up numbers", { with: ["cost-margin", "forecast-accuracy", "correlation-traps"] }],
+    "pareto": ["cleaning", "Pareto analysis (80/20)", { with: ["abc-xyz", "spc-control-charts", "risk-matrix", "cost-to-serve", "anova-chi-square"] }],
     "pca-clustering": ["cleaning", "PCA and clustering", { first: ["distributions"], vs: ["abc-xyz"] }],
     "market-basket": ["cleaning", "Market basket", { first: ["correlation-traps"], with: ["promo-regression"], vs: ["pca-clustering"] }],
 

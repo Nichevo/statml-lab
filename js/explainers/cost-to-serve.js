@@ -100,7 +100,7 @@ Lab.register({
             <li>Set "Pays in" for the export distributor to 30 days. Credit cost is invisible in most margin reports.</li>
             <li>Set the per-delivery rate to 0. This is what a report that ignores logistics shows.</li>
           </ol>
-          <p>Related: <a href="#cost-margin">landed cost and margin</a>, <a href="#abc-xyz">ABC/XYZ</a>, <a href="#freight">freight trade-offs</a>.</p>
+          <p>Related: <a href="#cost-margin">landed cost and margin</a>, <a href="#abc-xyz">ABC/XYZ</a>, <a href="#pareto">Pareto analysis</a>, <a href="#freight">freight trade-offs</a>.</p>
         </section>`,
     });
 
