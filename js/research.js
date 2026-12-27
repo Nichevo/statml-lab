@@ -13,7 +13,7 @@
 //                3 = solid benchmark or simulation; 2 = claims with few numbers; 1 = opinion only.
 //  practicality: 5 = usable now (a tool, rule of thumb or baseline you can apply); 3 = changes how you evaluate or choose; 1 = research only.
 Lab.research = {
-  updated: "2026-12-20",
+  updated: "2026-12-27",
   items: [
     // ---------- Forecasting and foundation models
     {
@@ -872,6 +872,61 @@ Lab.research = {
       summary: "A pre-trained forecaster topped up with 65 industrial datasets from 11 manufacturing areas (screened from 105). Against the general model it started from, forecasting error (MSE) fell 3.6% on average across three public tasks, and in a liquid-sugar plant case the feed-flow forecast error fell from 48.88 to 46.97.",
       why: "Shows that tailoring a big model to one industry gives modest gains, so a well-tuned general model or simple method may already be close.",
       related: ["foundation-models", "global-forecasting"],
+    },
+    // ---------- Added 2026-12-27: weekly refresh (mid to late December 2026)
+    {
+      date: "2026-12-14", type: "post", title: "Building a Probabilistic Forecast in Excel",
+      authors: "Joannes Vermorel", source: "Lokad blog", url: "https://www.lokad.com/blog/2026/12/14/two-ways-to-learn-from-sales-in-excel/",
+      score: [5, 1, 5],
+      topics: ["Forecasting", "Uncertainty", "Inventory & supply chain"],
+      summary: "A walk-through, with a workbook to download, of forecasting the chance of selling 0, 1, 2 or more units instead of a single number. It averages past sales for the same month (leaving out months with stockouts), turns that rate into probabilities with Excel's POISSON function, then adds up the chances of selling more than you have to get the stockout risk. It warns that the method understates risk when customers buy whole cartons. Lokad sells forecasting software, and the post gives no accuracy results.",
+      why: "You can go from sales history to 'what is the chance we run out?' in a spreadsheet you already know how to read.",
+      related: ["distributions", "reorder-point", "censored-demand"],
+    },
+    {
+      date: "2026-12-19", type: "paper", title: "Decision-TabPFN: Ordering Perishables under Unknown Demand Cycles",
+      authors: "Qiao, Lin, Wang et al.", source: "arXiv 2612.32445", url: "https://arxiv.org/abs/2612.32445",
+      score: [5, 3, 2],
+      topics: ["Inventory & supply chain", "Tabular ML"],
+      summary: "How much fresh stock to order when stockouts hide true demand and you don't know the pattern demand repeats in. A ready-made table model, used without retraining, scores possible order sizes from the retailer's own stock, order and profit records. In eight settings with a three-day shelf life it earned a higher average daily profit than four alternatives, including an XGBoost forecast and a fixed stock rule. A simpler one-day method did better when costs and the way demand repeats were already known. Accepted at the ICLR 2027 conference.",
+      why: "It picks the order by expected profit instead of forecasting first and ordering second, and it shows that a simple rule still wins when you know your costs and demand pattern.",
+      related: ["newsvendor", "censored-demand", "decision-focused"],
+    },
+    {
+      date: "2026-12-01", type: "paper", title: "Conformal Prediction for Time-Series Forecasting: A Large-Scale Empirical Study",
+      authors: "Manokhin, Nurmatov, Sreenivas et al.", source: "arXiv 2612.37053", url: "https://arxiv.org/abs/2612.37053",
+      score: [4, 4, 4],
+      topics: ["Uncertainty", "Forecasting"],
+      summary: "Conformal prediction uses a forecast's past errors to set its range. This study compared 66 set-ups on 50,143 series from 158 datasets. Many recent methods did not beat the basic version (split conformal), and most ranges were too narrow: at a 90% target, the median set-up caught the actual only 84% of the time. A method that needs no training, Conformal Seasonal Pools, ranked first. How failed forecasts were scored could also change the ranking.",
+      why: "If a tool promises a 90% range, count how often your actuals really landed inside it, and try the basic method before paying for a clever one.",
+      related: ["conformal-prediction", "prediction-intervals", "backtesting"],
+    },
+    {
+      date: "2026-12-11", type: "post", title: "forecast package v9.1.0",
+      authors: "Rob J Hyndman", source: "Hyndsight blog", url: "https://robjhyndman.com/hyndsight/forecast91.html",
+      score: [4, 1, 5],
+      topics: ["Forecasting"],
+      summary: "What's new in a free, widely used R forecasting package. Croston's method for slow movers can now smooth demand size and the gap between orders separately, and choose both settings from your data. The Theta method gains an additive option for series with zeros or negative values. More than 80 bugs are fixed, including wrong prediction ranges for some exponential smoothing models and shifted auto.arima forecasts when a series with drift starts with missing values.",
+      why: "If you or your team forecast in R, update and re-run: some ranges and ARIMA forecasts from older versions may have been wrong.",
+      related: ["intermittent-demand", "theta", "exponential-smoothing"],
+    },
+    {
+      date: "2026-12-21", type: "paper", title: "Probabilistic End-to-End Hierarchical Forecasting with Conditional Flow Matching",
+      authors: "della Maggiora, Bucagu, Fedeli et al.", source: "arXiv 2612.35874", url: "https://arxiv.org/abs/2612.35874",
+      score: [3, 3, 1],
+      topics: ["Forecasting", "Uncertainty", "Deep learning"],
+      summary: "A neural network that forecasts every level of a hierarchy (such as SKU, region and total) in one go, giving a spread of possible futures in which the levels always add up. On six public benchmarks it had the lowest range-forecast error (CRPS) on four and was comparable to the previous best on the other two. The authors report an average 13.4% lower error than an earlier method called CLOVER.",
+      why: "It points to a future where the ranges, not just the single numbers, agree between SKU and total, but for now it is research and standard reconciliation is the practical choice.",
+      related: ["reconciliation", "rollup", "pinball-crps"],
+    },
+    {
+      date: "2026-12-14", type: "paper", title: "Importance is not influence: separating what matters from what is favourable in explainable AI",
+      authors: "Främling", source: "arXiv 2612.21883", url: "https://arxiv.org/abs/2612.21883",
+      score: [3, 2, 3],
+      topics: ["Explainability"],
+      summary: "SHAP charts show how much each input pushed a prediction up or down. The author argues this mixes up two questions: how much an input matters, and whether its current value is good or bad. An important input can score close to zero just because its value is near SHAP's comparison point, which the author reports happens often in credit-scoring and house-price tests. The paper proposes a different method, CIU, that reports the two answers separately.",
+      why: "A near-zero SHAP bar for price or promotion doesn't prove it is unimportant for that SKU; it may just be at its usual level today.",
+      related: ["shap", "explain-forecast"],
     },
     // ---------- Added 2026-12-16: Bayesian methods
     {
