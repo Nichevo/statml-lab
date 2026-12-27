@@ -15,6 +15,7 @@ One row per item and date, with a header row.
 | One column per driver with how much it added or took off (`shap_…`, `contrib_…`, or named components such as trend and holidays) | Yes |
 | The model's starting point (`shap_base`, expected value, intercept) | Recommended, so the page can check that everything adds up |
 | Product, store or other groups; actual sales; driver values | Optional |
+| `low_…` and `high_…` per driver: the lowest and highest forecast when only that driver changes | Optional, for "What could change it" |
 
 Past periods don't need a forecast. Rows with only actual sales, or a separate past sales file with the same product and store columns, are used for the season and for comparing with earlier years. You choose which periods the main graph shows.
 
@@ -37,6 +38,7 @@ The page has notes for XGBoost, CatBoost and other models (these have not been r
 
 ## Good to know
 
+- A driver that added almost nothing can still matter a lot: its value may simply be ordinary this week (Främling 2026, [Importance is not influence](https://arxiv.org/abs/2612.21883)). "What could change it" shows how far each effect has moved in other periods. With the `low_…` and `high_…` columns it also shows how far each driver could move this forecast. Your own code makes those predictions; the export code is on the page.
 - Log-scale models (Poisson, Tweedie) and targets scaled per item are detected and converted to units.
 - If the breakdown doesn't add up to the forecast, the gap is shown as its own part.
 - With a year or more of rows per item, parts are measured from each item's own usual level. With less, they are measured from the model's starting point.

@@ -45,4 +45,11 @@ two('second file without the item column',H(old(r),'date,sku,sold'),x=>/no colum
 two('second file, no matching names',H(old(r).map(a=>[a[0],'x'+a[1],a[2]])),x=>/None of the items/.test(x.msg));
 {const d=D(749,null,1),day=['A','B'].flatMap(i=>d.map(x=>[x,i,10]));two('daily second file, weekly forecasts',H(day),x=>!x.bad&&x.R.actAll[0].filter(v=>v!==null).every(v=>v===70*x.R.unit))}
 two('monthly second file, weekly forecasts',H(m.out),x=>/less detailed/.test(x.msg));
+// lowest and highest forecast per driver
+{const lh=(f,g)=>csv({h:[...r.h,'low_discount','high_discount'],out:r.out.map(a=>[...a,f(a[3]),g(a[3])])}),F=x=>x.R.feats.find(f=>f.name==='discount');
+t('lowest and highest columns',lh(v=>(v-5).toFixed(2),v=>(v+30).toFixed(2)),x=>!x.bad&&F(x).low&&F(x).low[0].every((v,q)=>v<x.R.fc[0][q]&&F(x).high[0][q]>v)&&!x.R.notes.some(n=>n.bad)&&x.R.parts.length===2);
+t('lowest and highest the wrong way round',lh(v=>(v+30).toFixed(2),v=>(v-5).toFixed(2)),x=>F(x).low[0].every((v,q)=>v<F(x).high[0][q]));
+t('lowest and highest in other units',lh(()=>0.1,()=>0.9),x=>!x.bad&&x.R.notes.some(n=>n.bad&&/don't contain/.test(n.t)));
+t('lowest and highest partly blank',lh(v=>v>100?'':v-5,v=>v+30),x=>!x.bad&&F(x).low[0].some(v=>v===null)&&F(x).low[0].some(v=>v!==null));
+t('a driver really called low price',csv({h:[...r.h.slice(0,5),'low_price','shap_low_price','price','shap_price'],out:r.out}),x=>!x.bad&&x.R.feats.length===2&&x.R.feats.every(f=>!f.low&&f.raw));}
 console.log(ok,'ok',no,'failed');

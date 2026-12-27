@@ -29,6 +29,16 @@ for j, c in enumerate(X.columns):
     if c not in out: out[c] = X[c].values
     out["shap_" + c] = contrib[:, j]
 out.to_csv("model_output.csv", index=False)</pre>
+    <p><b>Optional: what could change it.</b> A driver can add almost nothing this week and still matter a lot. To show how far each one could move the forecast, add this before the last line and list the drivers that could really change. Your model makes the extra predictions, and this page only reads them.</p>
+    <pre>import numpy as np
+for c in ["discount_pct", "avg_temp"]:
+    runs = []
+    for v in np.unique(X[c].dropna().quantile(np.linspace(0, 1, 11))):
+        Z = X.copy(); Z[c] = v
+        runs.append(model.predict(Z))
+    out["low_" + c] = np.min(runs, axis=0)
+    out["high_" + c] = np.max(runs, axis=0)</pre>
+    <p class="s m">It tries 11 values between the lowest and highest in your data, for number columns. If you scale or log the target, convert these to real units too.</p>
     <ul><li><b>XGBoost:</b> <i>contrib = model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True)</i>, then the same lines.</li><li><b>CatBoost:</b> <i>contrib = model.get_feature_importance(Pool(X, cat_features=...), type="ShapValues")</i>, then the same lines.</li><li><b>Other models:</b> the <i>shap</i> package gives <i>values</i> and <i>base_values</i>. Prophet and regression models already give components that add up.</li><li>If you scale or log the target first, export the forecast in real units. A fixed multiple per item or a log scale is spotted and converted.</li></ul></details>
   <div id="map" hidden></div>
   <div id="work" hidden class="box" role="status"><p id="workT"></p><progress id="workP" max="1" value="0"></progress></div>
