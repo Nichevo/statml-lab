@@ -922,9 +922,9 @@ Lab.research = {
     {
       date: "2026-12-14", type: "paper", title: "Importance is not influence: separating what matters from what is favourable in explainable AI",
       authors: "Främling", source: "arXiv 2612.21883", url: "https://arxiv.org/abs/2612.21883",
-      score: [3, 2, 3],
+      score: [3, 3, 3],
       topics: ["Explainability"],
-      summary: "SHAP charts show how much each input pushed a prediction up or down. The author argues this mixes up two questions: how much an input matters, and whether its current value is good or bad. An important input can score close to zero just because its value is near SHAP's comparison point, which the author reports happens often in credit-scoring and house-price tests. The paper proposes a different method, CIU, that reports the two answers separately.",
+      summary: "SHAP charts show how much each input pushed a prediction up or down. The author argues this mixes up two questions: how much an input matters, and whether its current value is good or bad. An important input can score close to zero just because its value is near SHAP's comparison point. Among groups of inputs that clearly mattered, that happened in 25% of cases for a credit-scoring model and 56% for a house-price model. The author's own method, CIU, reports the two answers separately. It has not been tested on forecasts over time yet.",
       why: "A near-zero SHAP bar for price or promotion doesn't prove it is unimportant for that SKU; it may just be at its usual level today.",
       related: ["shap", "explain-forecast"],
     },

@@ -159,7 +159,7 @@
     "https://arxiv.org/abs/2307.09797": "Combines a neural forecaster with a factor model so that its simulated futures add up by design. The authors report an average 15% better range score (scaled CRPS) than earlier methods on six public datasets.",
     "https://arxiv.org/abs/2210.02747": "Introduced flow matching: teach a network which way to push random noise so that it ends up looking like the data. Simpler and more stable to train than earlier versions of the idea, and now used in many image generators.",
 
-    "https://arxiv.org/abs/2612.21883": "Argues that SHAP mixes up how much an input matters with whether its current value is favourable, so an important input can score close to zero when its value is near SHAP's comparison point. Proposes CIU, which reports the two separately. A single-author preprint, tested on credit scoring and house prices, not on demand forecasts.",
+    "https://arxiv.org/abs/2612.21883": "Argues that SHAP mixes up how much an input matters with whether its current value is favourable, so an important input can score close to zero when its value is near SHAP's comparison point. Proposes CIU, which reports the two separately. Among groups of inputs that clearly mattered, SHAP was close to zero in 25% of cases for a credit model and 56% for a house-price model. A preprint by the developer of CIU, not yet tested on forecasts over time.",
 
     // Pareto analysis
     "https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf": "Juran, who coined 'the vital few and the trivial many', explains that he put the wrong name on the principle: Pareto only studied how wealth is spread, and the cumulative curves should have been credited to Lorenz.",

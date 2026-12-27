@@ -1582,7 +1582,7 @@
         <ul>
           <li><b>The parts explain the model, not the world.</b> If the model learned something wrong, the parts will explain the wrong thing neatly. Check them against a test such as <a href="#diff-in-diff">difference-in-differences</a> before you spend money on them.</li>
           <li><b>A part is not a what-if.</b> It shares joint effects out between drivers. To know what happens without the offer, rerun the forecast without it.</li>
-          <li><b>A part near 0 doesn't mean the driver is unimportant.</b> Weather adds nothing in a week of normal weather, yet a heatwave would still move sales. To see what a driver could do, change it in the <b>What if</b> tab, or see <a href="#shap">what it added and what it could change</a>.</li>
+          <li><b>A part near 0 doesn't mean the driver is unimportant.</b> Weather adds nothing in a week of normal weather, yet a heatwave would still move sales. A part can also be near 0 because several drivers inside it cancel out. To see what a driver could do, change it in the <b>What if</b> tab, or see <a href="#shap">what it added and what it could change</a>.</li>
           <li><b>The starting point changes every number.</b> Against last week, last year or a neutral week, the parts differ and are all correct. Say which one you used.</li>
           <li><b>Small totals can hide large parts.</b> An offer that adds 500 in one store and an offer elsewhere that takes away 500 cancel out in the total. Look one level down.</li>
           <li><b>Show the miss.</b> The unexplained units belong in the same chart, next to the <a href="#prediction-intervals">range the forecast usually lands in</a>.</li>
