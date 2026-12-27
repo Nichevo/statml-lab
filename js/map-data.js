@@ -118,6 +118,7 @@ Lab.mapData = {
     "censored-demand": ["tricky", "Hidden demand (stockouts)", { with: ["missing-data", "service-level-cost"] }],
     "demand-sensing": ["tricky", "Demand sensing", { first: ["exponential-smoothing"], with: ["frozen-zones"] }],
     "reconciliation": ["tricky", "Making totals add up", { first: ["rollup"], with: ["monthly-to-weekly", "global-forecasting"] }],
+    "joint-futures": ["tricky", "Futures that add up", { first: ["prediction-intervals", "reconciliation"], vs: ["risk-pooling"], with: ["monte-carlo-risk", "mrp-bom", "pinball-crps"] }],
 
     "global-forecasting": ["mlforecast", "One model, many products", { first: ["gradient-boosting", "backtesting"] }],
     "rnn-lstm": ["mlforecast", "RNN and LSTM", { first: ["neural-net"], vs: ["deep-learning-forecasting"] }],

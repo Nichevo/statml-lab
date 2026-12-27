@@ -152,6 +152,15 @@
     // Hierarchies
     "https://doi.org/10.1080/01621459.2018.1448825": "Introduced MinT reconciliation, which uses the forecast error covariance to make forecasts add up across a hierarchy. Reconciled forecasts are usually more accurate than bottom-up or top-down.",
 
+    "https://doi.org/10.1016/j.ejor.2022.07.040": "Extends reconciliation from single numbers to full distributions. Reconciling each simulated future one by one gives a proper joint forecast in which every future adds up.",
+    "https://proceedings.mlr.press/v70/taieb17a.html": "Gives every level of a hierarchy a full range instead of only an average, by combining information across levels and then adding up in a probabilistic way. On simulated data and large-scale smart-meter data it was consistently more accurate than the leading methods of the time.",
+    "https://doi.org/10.1214/aos/1176347265": "Showed that the bootstrap can be used on data where neighbours are related, if you resample blocks of consecutive values instead of single ones. This is why the lead time is replayed as weeks in a row.",
+    "https://arxiv.org/abs/2612.35874": "HCFM: a neural network that turns noise into future paths for a whole hierarchy while keeping the levels adding up. The authors report the lowest range error (scaled CRPS) on four of six public datasets, and 13.4% lower on average than CLOVER. A preprint, not yet independently tested.",
+    "https://arxiv.org/abs/2307.09797": "Combines a neural forecaster with a factor model so that its simulated futures add up by design. The authors report an average 15% better range score (scaled CRPS) than earlier methods on six public datasets.",
+    "https://arxiv.org/abs/2210.02747": "Introduced flow matching: teach a network which way to push random noise so that it ends up looking like the data. Simpler and more stable to train than earlier versions of the idea, and now used in many image generators.",
+
+    "https://arxiv.org/abs/2612.21883": "Argues that SHAP mixes up how much an input matters with whether its current value is favourable, so an important input can score close to zero when its value is near SHAP's comparison point. Proposes CIU, which reports the two separately. Among groups of inputs that clearly mattered, SHAP was close to zero in 25% of cases for a credit model and 56% for a house-price model. A preprint by the developer of CIU, not yet tested on forecasts over time.",
+
     // Pareto analysis
     "https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf": "Juran, who coined 'the vital few and the trivial many', explains that he put the wrong name on the principle: Pareto only studied how wealth is spread, and the cumulative curves should have been credited to Lorenz.",
     "https://ideas.repec.org/a/bes/amstat/v60y2006mnovemberp332-334.html": "Adds a range to each bar of a Pareto chart, simulated as if every category were equally likely and then sorted. Bars outside their range are the ones worth acting on, since sorting makes even pure noise look like a ranking.",

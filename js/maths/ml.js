@@ -140,6 +140,10 @@ Object.assign(Lab.maths, {
 <li>Linear model with independent features: \(\phi_i = w_i\,(x_i - E[X_i])\).</li>
 <li>Two features with an interaction: the interaction effect is split equally between them.</li>
 </ul>
+<h3>Importance and utility kept apart (CIU)</h3>
+<p>Let \(m_i\) and \(M_i\) be the lowest and highest prediction when only feature i changes and the others stay at x, and \(m\), \(M\) the same when every feature may change. Then</p>
+\[ CI_i = \frac{M_i - m_i}{M - m}, \qquad CU_i = \frac{f(x) - m_i}{M_i - m_i}, \qquad \text{influence}_i = CI_i\,(CU_i - c), \]
+<p>with c a reference you choose, such as 0.5. For a model without interactions, and with c set to the utility of SHAP's reference value, the influence equals the SHAP value up to one constant shared by all features. It doesn't work backwards: CI and CU can't be recovered from a SHAP value.</p>
 <h3>Computing it</h3>
 <p>The sum has \(2^{n-1}\) terms per feature. Kernel SHAP samples coalitions and solves a weighted regression; TreeSHAP computes exact values for tree models in polynomial time, \(O(TLD^2)\) for T trees with L leaves and depth D.</p>`,
 

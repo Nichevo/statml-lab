@@ -202,6 +202,20 @@ It spans exactly one full season with weights summing to 1, so any fixed seasona
 <h3>Why it can beat every single level</h3>
 <p>\(\mathbf S\mathbf G\) is a projection: it pulls the base forecasts onto the set where totals equal the sum of their parts. If the base forecasts are unbiased and \(\mathbf S\mathbf G\mathbf S = \mathbf S\), the result stays unbiased. Combining information from all levels lowers variance, the same reason ensembles help.</p>`,
 
+  "joint-futures": String.raw`
+<h3>Futures from replayed errors</h3>
+<p>Let \(\mathbf e_t\) be the vector of errors of all items in past week t, and \(\hat{\mathbf b}_h\) the item forecasts for week h ahead. For a start week s, the future over a lead time of L weeks is</p>
+\[ \mathbf d^{(s)} = \sum_{h=1}^{L} \left(\hat{\mathbf b}_h + \mathbf e_{s+h-1}\right), \qquad s = 1, \dots, W-L+1, \]
+<p>cut off at zero. With the summing matrix S, \(\mathbf y^{(s)} = \mathbf S\,\mathbf d^{(s)}\) holds every level, so each future adds up. Percentiles are read per row of \(\mathbf y\).</p>
+<h3>The right answer on this page</h3>
+<p>The made-up errors have spread \(\sigma_i\), correlation \(\rho\) between items and \(\phi\) from one week to the next. The variance of the total miss over L weeks is</p>
+\[ V = \Big(\sum_i \sigma_i^2 + 2\rho\sum_{i<j}\sigma_i\sigma_j\Big)\Big(L + 2\sum_{k=1}^{L-1}(L-k)\,\phi^k\Big), \]
+<p>and the right high is the total forecast plus \(z_p\sqrt V\). Replaying each item on its own drops the \(\rho\) term. Replaying single weeks drops the \(\phi\) term.</p>
+<h3>Flow matching</h3>
+<p>Draw noise \(\mathbf z \sim N(0, I)\) and a data point \(\mathbf m\), and join them by \(\mathbf x_t = (1-t)\mathbf z + t\,\mathbf m\). A network \(v_\theta\) is trained to predict the direction of travel:</p>
+\[ \min_\theta \; E\left\| v_\theta(\mathbf x_t, t) - (\mathbf m - \mathbf z) \right\|^2 . \]
+<p>New points come from solving \(d\mathbf x/dt = v_\theta(\mathbf x, t)\) from t = 0 to 1. The best possible \(v\) is the average direction given where you are, \(E[\mathbf m - \mathbf z \mid \mathbf x_t = \mathbf x]\). For a small set of past weeks, each blurred a little, that average has a closed form, and the chart on this page uses it with 60 steps.</p>`,
+
   "backtesting": String.raw`
 <h3>Rolling origin</h3>
 <p>For origins \(t = n_0, n_0 + s, \dots\), fit on \(y_1..y_t\) only, forecast \(h = 1..H\) ahead, and record \(e_{t,h} = y_{t+h} - \hat y_{t+h|t}\). Accuracy at horizon h is averaged over origins:</p>
