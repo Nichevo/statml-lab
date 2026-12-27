@@ -917,7 +917,7 @@ Lab.research = {
       topics: ["Forecasting", "Uncertainty", "Deep learning"],
       summary: "A neural network that forecasts every level of a hierarchy (such as SKU, region and total) in one go, giving a spread of possible futures in which the levels always add up. On six public benchmarks it had the lowest range-forecast error (CRPS) on four and was comparable to the previous best on the other two. The authors report an average 13.4% lower error than an earlier method called CLOVER.",
       why: "It points to a future where the ranges, not just the single numbers, agree between SKU and total, but for now it is research and standard reconciliation is the practical choice.",
-      related: ["reconciliation", "rollup", "pinball-crps"],
+      related: ["joint-futures", "reconciliation", "pinball-crps"],
     },
     {
       date: "2026-12-14", type: "paper", title: "Importance is not influence: separating what matters from what is favourable in explainable AI",

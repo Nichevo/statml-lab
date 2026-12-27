@@ -341,6 +341,21 @@
       ],
       p: ["Top-down proportions from history that hide a mix shift", "Negative reconciled forecasts for small items (use a non-negative variant or set them to zero and say so)"],
     },
+    "joint-futures": {
+      k: "forecast",
+      thing: "set of joint demand scenarios",
+      t: "Build demand scenarios that add up across items, regions and the total, by replaying whole weeks of my past forecast errors, and use them to set stock, production or material levels.",
+      q: ["Which levels are decisions made at (store, region, warehouse, material), and what is the lead time for each?", "Do you have past forecasts as they were at the time, with how far ahead each was made, for all items over the same weeks?", "How many weeks of history overlap for all items, and were there stockouts or promotions in them?", "What service level or limit (space, capacity) should the scenarios be checked against?"],
+      m: [
+        "Compute errors as actual minus the forecast made the right number of weeks ahead, and check each item for a lean before replaying.",
+        "Replay whole rows (all items together) and runs of consecutive weeks as long as the lead time; scale errors by the forecast when volumes have changed.",
+        "Sum every scenario to regions and the total, assert that each one adds up exactly, then read percentiles per level.",
+        "Compare with two baselines: adding up item-level highs, and treating items as independent.",
+        "Back-test: on earlier dates count how often actual totals stayed under the high, at every level, and report the shortfall honestly.",
+        "Only if there are many related series, compare a generative model (for example flow matching or a factor model) with the replay on the same back-test, using CRPS at each level and the energy score.",
+      ],
+      p: ["Drawing a different week for each item, which loses shared bad weeks", "Extreme percentiles from a short history", "In-sample errors, which are too small", "Sales capped by stockouts treated as demand"],
+    },
     "promo-regression": {
       k: "forecast",
       t: "Build a demand model with promotions as drivers, separating baseline from uplift and capturing pull-forward, post-promo dips and cannibalisation.",

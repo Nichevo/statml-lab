@@ -109,7 +109,7 @@ Lab.register({
             <li>Look at the tree with "Base" selected: the red notes show by how much the numbers fail to add up.</li>
             <li>OLS is rarely the very best at any single level, but it is rarely bad at any level. That robustness is why it's popular.</li>
           </ol>
-          <p>The same idea works for time levels, such as weeks adding up to months: see <a href="#monthly-to-weekly">splitting monthly forecasts</a>.</p>
+          <p>The same idea works for time levels, such as weeks adding up to months: see <a href="#monthly-to-weekly">splitting monthly forecasts</a>. For ranges instead of single numbers, see <a href="#joint-futures">futures that add up</a>.</p>
         </section>
         <section>
           <h2>Temporal hierarchies</h2>

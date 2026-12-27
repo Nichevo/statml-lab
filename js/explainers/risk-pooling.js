@@ -67,7 +67,7 @@ Lab.register({
         <section>
           <h2>Why it works</h2>
           <p>Variances of independent demands add, but standard deviations don't. Ten stores with SD 30 each have a combined SD of 30√10 ≈ 95, not 300. The combined average grows ten times while the wobble grows only about three times, so the coefficient of variation (CV = SD / mean) falls by √10.</p>
-          <p>The same reasoning is behind the <a href="#central-limit">central limit theorem</a> and behind <a href="#ensemble-forecasts">ensemble forecasts</a>: averaging independent errors shrinks them.</p>
+          <p>The same reasoning is behind the <a href="#central-limit">central limit theorem</a> and behind <a href="#ensemble-forecasts">ensemble forecasts</a>: averaging independent errors shrinks them. If you have past forecast errors, <a href="#joint-futures">replaying whole weeks</a> gives the pooled buffer without a formula.</p>
         </section>
         <section>
           <h2>Try this</h2>

@@ -68,6 +68,7 @@
         ["How good is a range or distribution?", Q("What does the forecast give?", [
           ["Intervals (e.g. 80%)", L("Coverage and width", "prediction-intervals", "Share of actuals inside the interval, and how narrow it is.")],
           ["One quantile (e.g. P90)", L("Pinball loss", "pinball-crps", "Weights misses on the costly side by the quantile level.")],
+          ["Ranges for items and their total", L("Futures that add up", "joint-futures", "Replay whole weeks of past errors, then check how often the total stayed under its high.")],
           ["A full distribution", L("CRPS", "pinball-crps", "Scores the whole distribution in demand units.")],
         ])],
       ]),
