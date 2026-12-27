@@ -1,0 +1,56 @@
+<style>
+#tour { max-width: 1120px; margin: auto; padding: 24px 16px 0; }
+#tour .in { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+#tour ol { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px 24px; }
+#tour li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+#tour li p { margin: 0; flex: 1; font-size: 0.9rem; }
+#tour pre { font-size: 12px; }
+@media print { #tour { display: none; } }
+</style>
+<section id="tour" aria-label="How to use this page">
+  <div class="in">
+    <h2>Example: how to use the forecast explainer</h2>
+    <p>The report below is the real tool with example data loaded: a LightGBM model's forecasts for five ice cream products in four stores. The sales are made up. Press a button to see each part working.</p>
+    <ol>
+      <li><h3>1. Read the main graph</h3><p>The Actual bar is what sold. The coloured bar is the forecast, split into the parts that add up to it. Tap a week to explain it.</p><button class="btn" type="button" data-tour="week">Show a busy week</button></li>
+      <li><h3>2. Ask why a part is that size</h3><p>Open a part to see what the driver was, how much it added and which stores or products were behind it.</p><button class="btn" type="button" data-tour="part">Open Promotion</button></li>
+      <li><h3>3. Explain one store or product</h3><p>Use the lists at the top. Every number and chart changes to match.</p><button class="btn" type="button" data-tour="store">Show the Beach store</button></li>
+      <li><h3>4. Choose the weeks to show</h3><p>Pick a from and to date, or one month of every year. Weeks with only an Actual bar have no forecast in the file.</p><button class="btn" type="button" data-tour="june">Show every June</button></li>
+      <li><h3>5. Compare with past years</h3><p>See the change on earlier years, and how the season is worked out from past sales.</p><button class="btn" type="button" data-tour="past">Open Past years</button></li>
+      <li><h3>6. See what could change it</h3><p>A driver can add almost nothing this week and still matter. The bars show how far each one could move the forecast.</p><button class="btn" type="button" data-tour="reach">Open What could change it</button></li>
+    </ol>
+    <details><summary>Use it with your own model</summary>
+      <p>Save your model's output as a CSV with one row per item and date. These are three rows and some of the columns from the example file. The first row is a past week with sales only.</p>
+      <div class="scroll" id="tourRows"></div>
+      <p>The <b>shap_</b> columns say how much each driver added. The first screen has the Python code that makes this file. Your file stays on your device.</p>
+      <div class="bar-top"><button class="btn go" type="button" data-tour="own">Open my own file</button><button class="btn" type="button" data-tour="csv">Download the example CSV</button><button class="btn" type="button" data-tour="reset">Back to the start of the example</button></div>
+    </details>
+  </div>
+</section>
+<script>
+// The guided example: each button works the real page below, exactly as a person would
+(function () {
+  "use strict";
+  document.body.prepend(document.getElementById("tour")); // it is added after the tool has started, so saved reports leave it out
+  const $ = (s) => document.querySelector(s), X = () => window.explainer, WEEK = Date.UTC(2026, 5, 15) / 864e5;
+  const set = (s, v) => { const e = $(s); e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); };
+  const go = (s) => { const e = $(s); if (e) e.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const all = () => X().choose(X().R.dims.map(() => -1)), first = () => $("#quick button").click(), week = () => { const t = X().R.start.indexOf(WEEK); $(`#weeks [data-t="${t}"]`).click(); };
+  const part = (name) => { const b = [...document.querySelectorAll("#steps > button")].find((x) => x.textContent.startsWith(name)); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); };
+  const DO = {
+    week() { all(); first(); week(); go("#sels"); },
+    part() { all(); first(); week(); part("Promotion"); go("#steps"); },
+    store() { const R = X().R, d = R.dims.findIndex((x) => x.name === "store"); first(); X().choose(R.dims.map((x, i) => (i === d ? x.values.indexOf("Beach") : -1))); week(); go("#sels"); },
+    june() { all(); $("#quick button:last-child").click(); set("#ro", "5"); go("#range"); },
+    past() { all(); first(); week(); $('#views [data-v="past"]').click(); go("#views"); },
+    reach() { all(); first(); $("#weeks button").click(); $('#views [data-v="reach"]').click(); go("#views"); },
+    reset() { all(); first(); week(); go("#tour"); },
+    own() { $("#bBack").click(); $("#tour").hidden = true; },
+    csv() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("#sample").textContent], { type: "text/csv" })); a.download = "sample-model-output.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+  };
+  $("#tour").onclick = (e) => { const b = e.target.closest("[data-tour]"); if (b) DO[b.dataset.tour](); };
+  const rows = $("#sample").textContent.trim().split("\n").map((l) => l.trim().split(",")), H = rows[0], want = ["date", "product", "store", "actual", "forecast", "shap_base", "discount_pct", "shap_discount_pct", "avg_temp", "shap_avg_temp"].map((n) => H.indexOf(n)), of = (d) => rows.find((r) => r[0] === d && r[1] === "Vanilla tub" && r[2] === "Beach");
+  $("#tourRows").innerHTML = `<table><tr>${want.map((i) => `<th>${H[i]}</th>`).join("")}</tr>${["2023-06-12", "2026-06-08", "2026-06-15"].map((d) => `<tr>${want.map((i) => `<td>${of(d)[i]}</td>`).join("")}</tr>`).join("")}</table>`;
+  week();
+})();
+</script>

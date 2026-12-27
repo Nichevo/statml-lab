@@ -1575,7 +1575,7 @@
         </section>
         <section>
         <h2>Use it on your own model</h2>
-        <p>The <a href="tools/forecast-explainer/model-explainer.html" target="_blank" rel="noopener">forecast explainer</a> does this for a model you already have. Give it a CSV with your forecasts and how much each driver added, such as SHAP values. It explains them without training or running a model, and your file stays on your device. To use it offline, <a href="tools/forecast-explainer/model-explainer.html" download>download the page</a> and open it in your browser. There is a <a href="tools/forecast-explainer/sample-model-output.csv" download>sample file</a> too.</p>
+        <p>The <a href="tools/forecast-explainer/model-explainer.html" target="_blank" rel="noopener">forecast explainer</a> does this for a model you already have. Give it a CSV with your forecasts and how much each driver added, such as SHAP values. It explains them without training or running a model, and your file stays on your device. The <a href="tools/forecast-explainer/model-explainer-example.html" target="_blank" rel="noopener">example</a> has data loaded and a short guided tour. To use it offline, <a href="tools/forecast-explainer/model-explainer.html" download>download the page</a> and open it in your browser. There is a <a href="tools/forecast-explainer/sample-model-output.csv" download>sample file</a> too.</p>
         </section>
         <section>
         <h2>Traps</h2>
