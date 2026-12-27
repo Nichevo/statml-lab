@@ -881,7 +881,7 @@ Lab.research = {
       topics: ["Forecasting", "Uncertainty", "Inventory & supply chain"],
       summary: "A walk-through, with a workbook to download, of forecasting the chance of selling 0, 1, 2 or more units instead of a single number. It averages past sales for the same month (leaving out months with stockouts), turns that rate into probabilities with Excel's POISSON function, then adds up the chances of selling more than you have to get the stockout risk. It warns that the method understates risk when customers buy whole cartons. Lokad sells forecasting software, and the post gives no accuracy results.",
       why: "You can go from sales history to 'what is the chance we run out?' in a spreadsheet you already know how to read.",
-      related: ["distributions", "reorder-point", "censored-demand"],
+      related: ["probabilistic-forecast", "reorder-point", "censored-demand"],
     },
     {
       date: "2026-12-19", type: "paper", title: "Decision-TabPFN: Ordering Perishables under Unknown Demand Cycles",

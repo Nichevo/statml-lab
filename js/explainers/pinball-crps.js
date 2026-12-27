@@ -78,7 +78,7 @@ Lab.register({
             <li>Add bias (mean 115). The CRPS curve's minimum shifts to a wider spread: an unbiased forecast is best, but if you can't fix the bias, widening helps.</li>
             <li>Set τ = 0.5 and compare the minimum of the average pinball loss with half the MAE.</li>
           </ol>
-          <p>Related: <a href="#prediction-intervals">prediction intervals and quantile forecasts</a>, <a href="#forecast-accuracy">point accuracy measures</a>, <a href="#newsvendor">the newsvendor</a> (which needs exactly the right quantile) and <a href="#reorder-point">safety stock</a>.</p>
+          <p>Related: <a href="#probabilistic-forecast">making and checking a probabilistic forecast</a>, <a href="#prediction-intervals">prediction intervals and quantile forecasts</a>, <a href="#forecast-accuracy">point accuracy measures</a>, <a href="#newsvendor">the newsvendor</a> (which needs exactly the right quantile) and <a href="#reorder-point">safety stock</a>.</p>
         </section>`,
     });
 

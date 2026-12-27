@@ -133,7 +133,8 @@ Lab.mapData = {
     "planner-judgment": ["accuracy", "Planner judgment", { first: ["forecast-accuracy"], with: ["forecast-value-added"] }],
     "forecast-value": ["accuracy", "What accuracy is worth", { first: ["forecast-accuracy", "carrying-cost"], with: ["roi", "forecast-value-added", "service-level-cost"] }],
 
-    "prediction-intervals": ["ranges", "Prediction intervals", { first: ["distributions", "forecast-accuracy"], with: ["ts-anomalies"] }],
+    "probabilistic-forecast": ["ranges", "Probabilistic forecasts", { first: ["distributions", "forecast-accuracy"], with: ["newsvendor", "intermittent-demand", "joint-futures", "pinball-crps"] }],
+    "prediction-intervals": ["ranges", "Prediction intervals", { first: ["probabilistic-forecast", "distributions", "forecast-accuracy"], with: ["ts-anomalies"] }],
     "conformal-prediction": ["ranges", "Conformal prediction", { first: ["prediction-intervals"], with: ["decision-focused"] }],
     "pinball-crps": ["ranges", "Scoring forecast ranges", { first: ["prediction-intervals"], with: ["conformal-prediction"], vs: ["forecast-accuracy"] }],
 

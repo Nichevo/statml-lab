@@ -161,6 +161,10 @@
 
     "https://arxiv.org/abs/2612.21883": "Argues that SHAP mixes up how much an input matters with whether its current value is favourable, so an important input can score close to zero when its value is near SHAP's comparison point. Proposes CIU, which reports the two separately. Among groups of inputs that clearly mattered, SHAP was close to zero in 25% of cases for a credit model and 56% for a house-price model. A preprint by the developer of CIU, not yet tested on forecasts over time.",
 
+    "https://doi.org/10.1111/j.1467-9868.2007.00587.x": "Sets the rule most people now follow: make forecasts as narrow as possible, provided they stay honest. Offers charts and scores to check both, shown on wind speed forecasts.",
+    "https://doi.org/10.1016/j.ijforecast.2015.12.004": "Argues that slow-selling retail items need a full forecast of whole-number outcomes, and that common accuracy measures such as MAD, MASE and wMAPE mislead for them. Compares models on two sets of daily store sales.",
+    "https://doi.org/10.1111/j.1541-0420.2009.01191.x": "Adapts the honesty chart (PIT histogram) and scoring rules to counts, where one outcome can cover several tenths of the forecast. The chart on this page uses that version.",
+
     // Pareto analysis
     "https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf": "Juran, who coined 'the vital few and the trivial many', explains that he put the wrong name on the principle: Pareto only studied how wealth is spread, and the cumulative curves should have been credited to Lorenz.",
     "https://ideas.repec.org/a/bes/amstat/v60y2006mnovemberp332-334.html": "Adds a range to each bar of a Pareto chart, simulated as if every category were equally likely and then sorted. Bars outside their range are the ones worth acting on, since sorting makes even pure noise look like a ranking.",

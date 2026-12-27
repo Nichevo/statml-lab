@@ -137,6 +137,21 @@
       ],
       p: ["Choosing ensemble members because they did well on the test windows", "Combining near-identical models, which adds little"],
     },
+    "probabilistic-forecast": {
+      k: "forecast",
+      thing: "probabilistic demand forecast",
+      t: "Produce a full probability forecast of demand per item, show that it is honest on past weeks, and turn it into stock levels.",
+      q: ["What decision will use it (order size, safety stock, capacity), and over what period (one week, or the whole lead time)?", "How fast do the items sell: mostly tens or more per period, or often 0 to 5?", "What do a missed sale and a leftover unit cost?", "Are there trends, seasons, promotions or stockouts in the history?"],
+      m: [
+        "Sort items by average and by variance ÷ average, and pick candidate distributions per class: replayed errors, normal, Poisson, negative binomial, and a quantile model when there are drivers.",
+        "With trend or season, build the spread from past forecast errors at the same distance ahead, not from raw sales.",
+        "Test on rolling origins: PIT histogram (non-randomised for counts), promised against actual coverage at P10, P50, P90 and P95, and CRPS or average pinball loss against a simple baseline.",
+        "Forecast lead-time demand by simulation; don't add up weekly percentiles.",
+        "Recommend stock at the percentile cu / (cu + co), and report the chance of running out, expected missed sales and expected leftovers in plain words.",
+        "Report results per item class, since an average over all items hides slow sellers.",
+      ],
+      p: ["A normal distribution for slow sellers, which allows negative sales", "Judging the forecast on one week", "In-sample errors, which make the forecast too narrow", "Treating P90 as a maximum", "Stockout weeks counted as low demand"],
+    },
     "prediction-intervals": {
       k: "forecast",
       t: "Produce prediction intervals and quantile forecasts that are well calibrated, so they can be used for safety stock and risk decisions.",

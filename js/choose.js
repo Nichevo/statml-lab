@@ -46,7 +46,7 @@
           ])],
         ])],
       ]),
-      after: [["Read the series with ACF/PACF", "acf-pacf"], ["Combine several methods", "ensemble-forecasts"], ["Back-test on rolling origins", "backtesting"], ["Add prediction intervals", "prediction-intervals"], ["Calibrate the intervals so they keep their promise", "conformal-prediction"], ["Track a drifting level with a Kalman filter", "kalman-filter"], ["Retrain when the world changes", "model-drift"], ["Check value added over naive", "forecast-value-added"], ["Try methods side by side", "forecast-lab"]],
+      after: [["Read the series with ACF/PACF", "acf-pacf"], ["Combine several methods", "ensemble-forecasts"], ["Back-test on rolling origins", "backtesting"], ["Turn it into a probabilistic forecast", "probabilistic-forecast"], ["Add prediction intervals", "prediction-intervals"], ["Calibrate the intervals so they keep their promise", "conformal-prediction"], ["Track a drifting level with a Kalman filter", "kalman-filter"], ["Retrain when the world changes", "model-drift"], ["Check value added over naive", "forecast-value-added"], ["Try methods side by side", "forecast-lab"]],
     },
     {
       key: "accuracy", name: "Forecast accuracy measure",

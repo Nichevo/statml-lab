@@ -70,6 +70,7 @@ Lab.register({
       notes: `
         <section>
           <h2>What the numbers mean</h2>
+          <p>New to this? <a href="#probabilistic-forecast">Probabilistic forecasts</a> shows where such ranges come from and how to make one from your own sales.</p>
           <ul>
             <li>A <b>quantile forecast</b> q<sub>0.9</sub> = 119 means demand should be at or below 119 in 90% of weeks.</li>
             <li>An <b>80% prediction interval</b> runs from the 10% quantile to the 90% quantile.</li>
