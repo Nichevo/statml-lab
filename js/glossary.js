@@ -218,6 +218,8 @@ Lab.terms = [
   ["1 − xMAPE", "An accuracy score: the average of 1 − |actual − forecast| / max(actual, forecast). Runs from 0% to 100%, higher is better, symmetric for over- and under-forecasts, and safe with zeros.", "forecast-accuracy"],
   ["Croston's method", "A forecast for intermittent demand that smooths order size and the gap between orders separately, then divides one by the other.", "intermittent-demand"],
   ["Intermittent demand", "Demand that is zero in many periods, with occasional orders of varying size. Typical of spare parts and slow sellers.", "intermittent-demand"],
+  ["Probabilistic forecast", "A forecast that gives a chance to every possible outcome instead of a single number. Any range, percentile or chance of running out can be read from it.", "probabilistic-forecast"],
+  ["PIT histogram", "A chart that checks whether a probabilistic forecast is honest: it counts how often actuals landed in each tenth of the forecast. Level bars are good, a U shape means too narrow, a hump means too wide.", "probabilistic-forecast"],
   ["Prediction interval", "A range that should contain a future value with a stated probability, such as 80%. Wider than a confidence interval because it includes the noise of a single outcome.", "prediction-intervals"],
   ["Joint futures (scenarios)", "Possible futures that hold a value for every item at once, so each one adds up to its regions and total. Percentiles at any level then come from the same set.", "joint-futures"],
   ["Block bootstrap", "Resampling runs of neighbouring values instead of single ones, so that patterns lasting several periods are kept.", "joint-futures"],

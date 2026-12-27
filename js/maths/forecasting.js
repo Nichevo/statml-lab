@@ -147,6 +147,25 @@ It spans exactly one full season with weights summing to 1, so any fixed seasona
 <h3>Scoring</h3>
 <p>For mostly-zero series the median is often 0, so MAE rewards a forecast of zero. Prefer MSE-type measures, scaled errors (MASE) or measures of stock outcome instead.</p>`,
 
+  "probabilistic-forecast": String.raw`
+<h3>The forecast as a running total</h3>
+<p>Write \(F(k) = P(Y \le k)\) for next week's sales Y. Everything on the page is read from F: the level q is the smallest k with \(F(k) \ge q\), and the chance of running out with stock S is \(1 - F(S)\).</p>
+<h3>Three shapes</h3>
+<p>With mean m and variance v of past sales (or of past errors around a forecast):</p>
+<ul>
+<li>Bell curve: \(F(k) = \Phi\big((k + \tfrac12 - m)/\sqrt v\big)\). The half is a correction for whole units.</li>
+<li>Poisson: \(P(Y = k) = e^{-m} m^k / k!\), with variance m.</li>
+<li>Negative binomial: \(P(Y = k) = \dfrac{\Gamma(k + r)}{\Gamma(r)\,k!}\,p^r (1-p)^k\), with \(r = m^2/(v - m)\) and \(p = m/v\). It needs \(v > m\). It is a Poisson count whose average itself varies from week to week.</li>
+</ul>
+<h3>Expected leftovers, missed sales and the best stock</h3>
+\[ E[(S - Y)^+] = \sum_{k=0}^{S-1} F(k), \qquad E[(Y - S)^+] = E[Y] - S + E[(S - Y)^+]. \]
+<p>One more unit of stock is worth it while \(c_u\,(1 - F(S)) > c_o\,F(S)\), so the cheapest stock is the level \(c_u/(c_u + c_o)\).</p>
+<h3>The honesty check</h3>
+<p>If F is right and Y is continuous, \(F(Y)\) is equally likely to be anywhere from 0 to 1. For counts, week t adds to each tenth the share of the interval from \(F_t(y_t - 1)\) to \(F_t(y_t)\) that lies in it. Averaged over weeks, every tenth should hold 10%.</p>
+<h3>The range score</h3>
+\[ \text{CRPS}(F, y) = \sum_{k \ge 0} \big(F(k) - \mathbf 1\{k \ge y\}\big)^2 . \]
+<p>For a single-number forecast this is the absolute error. It is smallest on average when F is the true distribution.</p>`,
+
   "prediction-intervals": String.raw`
 <h3>Normal intervals from forecast errors</h3>
 <p>If h-step errors are roughly normal with standard deviation \(\sigma_h\):</p>
